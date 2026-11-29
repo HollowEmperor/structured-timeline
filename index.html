@@ -89,36 +89,6 @@
       --color-pocket-archive: #8A8A94;
     }
 
-    .carrom-pocket-btn {
-      background-color: rgb(var(--color-cardbg) / 0.92);
-      border-width: 1px;
-      border-style: solid;
-      border-color: rgb(var(--color-borderline) / 0.78);
-      color: rgb(var(--color-secondarytext));
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease;
-    }
-    .carrom-pocket-btn:hover {
-      background-color: rgb(var(--color-pillbg));
-      border-color: rgb(var(--color-borderline));
-      color: rgb(var(--color-primarytext));
-    }
-    .carrom-pocket-btn[data-carrom-flick="scheduling"] {
-      color: rgb(var(--color-accent));
-      border-color: color-mix(in srgb, rgb(var(--color-accent)) 46%, rgb(var(--color-borderline)));
-    }
-    .carrom-pocket-btn[data-carrom-flick="notes"] {
-      color: rgb(var(--color-primarytext));
-      border-color: rgb(var(--color-borderline) / 0.78);
-    }
-    .carrom-pocket-btn[data-carrom-flick="journal"] {
-      color: rgb(var(--color-primarytext));
-      border-color: rgb(var(--color-borderline) / 0.78);
-    }
-    .carrom-pocket-btn[data-carrom-flick="archive"] {
-      color: rgb(var(--color-mutedtext));
-      border-color: rgb(var(--color-borderline) / 0.72);
-    }
-
     body {
       background-color: rgb(var(--color-outerbg));
       color: rgb(var(--color-primarytext));
@@ -1913,118 +1883,114 @@
         <div id="hourly-grid-container" class="hidden relative select-none lg:max-w-[740px] lg:mx-auto"></div>
       </section>
 
-      <!-- VIEW 2: BRAIN DUMP (Flat Embedded 4-Pocket Carrom + Collapsible Archive Footer) -->
-      <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-14 pt-3 lg:pt-5">
-        <div class="max-w-[440px] mx-auto">
-          <!-- Top: Theme-Matched Matte Active Thought Bar with Switcher & Queue Dots -->
-          <div id="carrom-active-coin-bar" class="mb-2.5 rounded-[22px] bg-cardbg/92 border border-borderline/75 px-2.5 py-2.5">
-            <div class="flex items-center justify-between gap-2">
+      <!-- VIEW 2: BRAIN DUMP (4-Way Swipe Card Deck + Collapsible Archive Footer) -->
+      <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-14 pt-3 lg:pt-6">
+        <div class="max-w-[390px] mx-auto flex flex-col items-center pt-2 pb-1 space-y-6">
+          <!-- Primary: Clean 4-Way Swipe Card Stack (Matches Schedule Swipe Deck) -->
+          <div id="brain-dump-swipe-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
+
+          <!-- Minimal Circular Swipe Action Buttons (Monochrome Matte + Single Accent) -->
+          <div class="flex items-center justify-center gap-3.5 sm:gap-4">
+            <div class="flex flex-col items-center gap-1.5">
               <button
                 type="button"
-                id="carrom-prev-coin-btn"
-                onclick="cycleActiveBrainDumpCoin(-1)"
-                aria-label="Previous thought"
-                class="tactile-btn w-9 h-9 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
+                data-inbox-swipe-btn="left"
+                onclick="triggerBrainDumpSwipe('left')"
+                title="Send to Journal (Left)"
+                aria-label="Send to Journal"
+                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <path d="M15 18l-6-6 6-6"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                 </svg>
               </button>
+              <span class="text-[10.5px] font-medium text-secondarytext">Journal</span>
+            </div>
 
-              <div class="flex-1 min-w-0 text-center px-1">
-                <p id="carrom-active-coin-text" class="font-display text-[17px] sm:text-lg font-bold tracking-tight text-primarytext leading-snug break-words">No coins on board</p>
-                <p id="carrom-active-coin-desc" class="hidden text-xs text-secondarytext leading-snug mt-0.5 break-words"></p>
-                <div class="mt-1.5 flex items-center justify-center gap-2 text-[11px] font-medium text-mutedtext tabular-nums">
-                  <span id="carrom-active-coin-meta" class="truncate">Drag coin to pocket</span>
-                  <span aria-hidden="true">·</span>
-                  <span id="carrom-coins-remaining" class="whitespace-nowrap">0 left</span>
-                </div>
-                <div id="carrom-queue-dots" class="hidden mt-2 flex items-center justify-center gap-1.5" aria-label="Queued thoughts"></div>
-              </div>
-
+            <div class="flex flex-col items-center gap-1.5">
               <button
                 type="button"
-                id="carrom-next-coin-btn"
-                onclick="cycleActiveBrainDumpCoin(1)"
-                aria-label="Next thought"
-                class="tactile-btn w-9 h-9 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
+                data-inbox-swipe-btn="up"
+                onclick="triggerBrainDumpSwipe('up')"
+                title="Save as Note (Up)"
+                aria-label="Save as Note"
+                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <path d="M9 18l6-6-6-6"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="13" y2="17"/>
                 </svg>
               </button>
+              <span class="text-[10.5px] font-medium text-secondarytext">Notes</span>
             </div>
-          </div>
 
-          <!-- Middle: Theme-Matched Carrom Board -->
-          <div class="py-1">
-            <div class="relative w-full aspect-square select-none">
-              <canvas
-                id="carrom-board-canvas"
-                width="420"
-                height="420"
-                style="touch-action: none;"
-                class="w-full h-full block cursor-crosshair"
-              ></canvas>
-              <div id="carrom-empty-overlay" class="hidden absolute inset-5 rounded-2xl bg-cardbg/95 border border-borderline/75 flex flex-col items-center justify-center p-5 text-center space-y-2.5">
-                <p class="font-display text-base font-bold text-primarytext">Brain Dump Cleared</p>
-                <p class="text-xs text-secondarytext max-w-[230px] leading-relaxed">Tap + to drop a thought onto the board or open Schedule to batch queued tasks.</p>
-                <button
-                  type="button"
-                  onclick="openTaskSwipeScheduler()"
-                  class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap"
-                >
-                  Open Schedule
-                </button>
-              </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                id="inbox-swipe-undo-btn"
+                onclick="undoLastBrainDumpSwipe()"
+                disabled
+                title="Undo last swipe (Z)"
+                aria-label="Undo last swipe"
+                class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                </svg>
+              </button>
+              <span class="text-[10.5px] font-medium text-mutedtext">Undo</span>
             </div>
-          </div>
 
-          <!-- Below Board: Theme-Adaptive Pocket Action Strip -->
-          <div id="carrom-pocket-actions" class="pt-2.5 pb-2.5 grid grid-cols-4 gap-2">
-            <button
-              type="button"
-              data-carrom-flick="scheduling"
-              onclick="flickSelectedCoinToPocket('scheduling')"
-              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
-            >
-              Schedule
-            </button>
-            <button
-              type="button"
-              data-carrom-flick="notes"
-              onclick="flickSelectedCoinToPocket('notes')"
-              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
-            >
-              Notes
-            </button>
-            <button
-              type="button"
-              data-carrom-flick="journal"
-              onclick="flickSelectedCoinToPocket('journal')"
-              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
-            >
-              Journal
-            </button>
-            <button
-              type="button"
-              data-carrom-flick="archive"
-              onclick="flickSelectedCoinToPocket('archive')"
-              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
-            >
-              Archive
-            </button>
+            <div class="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                data-inbox-swipe-btn="down"
+                onclick="triggerBrainDumpSwipe('down')"
+                title="Archive thought (Down)"
+                aria-label="Archive thought"
+                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <polyline points="21 8 21 21 3 21 3 8"/>
+                  <rect x="1" y="3" width="22" height="5" rx="1"/>
+                  <line x1="10" y1="12" x2="14" y2="12"/>
+                </svg>
+              </button>
+              <span class="text-[10.5px] font-medium text-secondarytext">Archive</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                data-inbox-swipe-btn="right"
+                onclick="triggerBrainDumpSwipe('right')"
+                title="Queue for Schedule (Right)"
+                aria-label="Queue for Schedule"
+                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-coral/60 text-coral hover:bg-coral/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="3"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </button>
+              <span class="text-[10.5px] font-medium text-secondarytext">Schedule</span>
+            </div>
           </div>
 
           <!-- Collapsible Archived Footer Row -->
-          <div id="carrom-archive-footer" class="mt-2 border-t border-borderline/60 pt-1">
+          <div id="inbox-archive-footer" class="w-full border-t border-borderline/60 pt-1">
             <button
               type="button"
               id="inbox-archive-toggle-btn"
               onclick="toggleInboxArchiveFooter()"
               aria-expanded="false"
               aria-controls="inbox-archive-drawer"
-              class="w-full min-h-[40px] px-1 py-2 flex items-center justify-between gap-2 text-left text-secondarytext hover:text-primarytext transition-colors"
+              class="w-full min-h-[44px] px-1 py-2 flex items-center justify-between gap-2 text-left text-secondarytext hover:text-primarytext transition-colors"
             >
               <span class="font-display text-xs font-bold text-primarytext/85">Archived</span>
               <span class="flex items-center gap-2">
@@ -9857,7 +9823,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!document.getElementById('journal-energy-modal')?.classList.contains('hidden')) renderJournalEnergyModal();
       if (!document.getElementById('journal-mood-modal')?.classList.contains('hidden')) renderJournalMoodModal();
       if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
-      if (typeof drawCarromBoard === 'function' && state.activeTab === 'inbox') drawCarromBoard();
+      if (typeof renderInboxDeck === 'function' && state.activeTab === 'inbox') renderInboxDeck();
       saveState();
     }
 
@@ -17637,226 +17603,88 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     window.applyRestoredPlannerBackup = applyRestoredPlannerBackup;
 
     // =========================================================================
-    // BRAIN DUMP — THEME-MATCHED 4-POCKET CARROM BOARD (ONE COIN AT A TIME)
-    // Pockets:
-    //   TL -> Schedule (unscheduledQueue)
-    //   TR -> Notes    (Step-by-Step Sticky Note in state.routines)
-    //   BL -> Journal  (Today's Journal entry in state.journalDays)
-    //   BR -> Archive  (state.archivedDumps)
+    // BRAIN DUMP — 4-WAY SWIPE CARD DECK (MATCHES SCHEDULE SWIPE)
+    // Directions:
+    //   RIGHT -> Schedule (unscheduledQueue)
+    //   UP    -> Notes    (Step-by-Step Sticky Note in state.routines)
+    //   LEFT  -> Journal  (Today's Journal entry in state.journalDays)
+    //   DOWN  -> Archive  (state.archivedDumps)
     // =========================================================================
-    const carromGame = {
-      coins: [],
-      selectedCoinId: null,
-      aiming: false,
-      aimTarget: null, // coinId
-      dragMode: 'coin', // 'coin' | 'board'
-      dragStartX: 210,
-      dragStartY: 210,
-      pointerX: 210,
-      pointerY: 210,
-      rafId: null,
-      particles: [],
-      popups: [],
-      spawnScale: 1,
-      lastClackMs: 0,
-      boundCanvas: null,
-      activeIndex: 0,
+    const brainDumpSwipeSession = {
+      animating: false,
+      gesture: { active: false, startX: 0, startY: 0, dx: 0, dy: 0 },
     };
 
-    function getCarromLogic() {
-      return window.CarromBrainDumpLogic || null;
-    }
+    const BRAIN_DUMP_DIR_TO_ROUTE = {
+      right: 'scheduling',
+      up: 'notes',
+      left: 'journal',
+      down: 'archive',
+    };
 
-    function readCssRgbTriplet(varName, fallback = '35 35 37') {
-      try {
-        const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-        return raw || fallback;
-      } catch (_) {
-        return fallback;
+    function classifyBrainDumpSwipe(dx, dy, threshold = 62) {
+      const logic = window.TaskBatchSwipeLogic;
+      if (logic && typeof logic.classifyFourWaySwipe === 'function') {
+        return logic.classifyFourWaySwipe(dx, dy, threshold);
       }
+      const absX = Math.abs(dx || 0);
+      const absY = Math.abs(dy || 0);
+      if (Math.max(absX, absY) < threshold) return null;
+      if (absX >= absY) return dx > 0 ? 'right' : 'left';
+      return dy > 0 ? 'down' : 'up';
     }
 
-    function rgbVar(varName, alpha = 1, fallback = '35 35 37') {
-      const triplet = readCssRgbTriplet(varName, fallback).replace(/\s+/g, ', ');
-      return alpha >= 1 ? `rgb(${triplet})` : `rgba(${triplet}, ${alpha})`;
-    }
-
-    function getCarromThemePalette() {
-      const readHexVar = (varName, fallback) => {
-        try {
-          const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-          if (raw) return raw;
-        } catch (_) {}
-        return fallback;
-      };
-      const accentHex = readHexVar('--color-accent-hex', '#F28B82');
-      const isLight =
-        document.documentElement.dataset.themeMode === 'light' ||
-        document.documentElement.dataset.theme === 'paper';
-      return {
-        isLight,
-        outerBg: rgbVar('--color-outerbg', 1, '13 13 14'),
-        appBg: rgbVar('--color-appbg', 1, '20 20 20'),
-        sheetBg: rgbVar('--color-sheetbg', 1, '35 35 37'),
-        cardBg: rgbVar('--color-cardbg', 1, '43 43 46'),
-        pillBg: rgbVar('--color-pillbg', 1, '51 51 55'),
-        border: rgbVar('--color-borderline', 1, '58 58 63'),
-        borderSoft: rgbVar('--color-borderline', 0.55, '58 58 63'),
-        primaryText: rgbVar('--color-primarytext', 1, '245 245 247'),
-        secondaryText: rgbVar('--color-secondarytext', 1, '154 154 160'),
-        mutedText: rgbVar('--color-mutedtext', 1, '110 110 117'),
-        onAccent: rgbVar('--color-on-accent', 1, '20 20 20'),
-        accent: accentHex,
-        accentSoft: rgbVar('--color-accent', 0.24, '242 139 130'),
-        accentMid: rgbVar('--color-accent', 0.55, '242 139 130'),
-        pockets: {
-          scheduling: readHexVar('--color-pocket-schedule', accentHex),
-          notes: readHexVar('--color-pocket-notes', '#D4D4D8'),
-          journal: readHexVar('--color-pocket-journal', '#B4B4BC'),
-          archive: readHexVar('--color-pocket-archive', rgbVar('--color-mutedtext', 1, '110 110 117')),
-        },
-      };
-    }
-
-    function syncCarromCoinsFromState(forceRelayout = false) {
-      const logic = getCarromLogic();
-      if (!logic) return;
-      const allItems = state.inboxItems || [];
-      const prevHeadId = carromGame.coins[0] ? String(carromGame.coins[0].id) : null;
-
-      if (allItems.length === 0) {
-        carromGame.activeIndex = 0;
-        carromGame.coins = [];
-        carromGame.selectedCoinId = null;
-        carromGame.spawnScale = 1;
-        return;
+    function computeBrainDumpStampOpacities(dx, dy) {
+      const logic = window.TaskBatchSwipeLogic;
+      if (logic && typeof logic.computeSwipeStampOpacities === 'function') {
+        return logic.computeSwipeStampOpacities(dx, dy);
       }
-
-      let activeIdx = allItems.findIndex((it) => String(it.id) === String(carromGame.selectedCoinId));
-      if (activeIdx < 0) {
-        activeIdx = Math.max(0, Math.min(carromGame.activeIndex || 0, allItems.length - 1));
-      }
-      carromGame.activeIndex = activeIdx;
-      const activeItem = allItems[activeIdx];
-
-      carromGame.coins = logic.layoutBrainDumpCoins(
-        [activeItem],
-        forceRelayout ? [] : carromGame.coins,
-        { singleCoin: true }
-      );
-      if (carromGame.coins.length > 0) {
-        const nextHeadId = String(carromGame.coins[0].id);
-        carromGame.selectedCoinId = carromGame.coins[0].id;
-        if (prevHeadId !== nextHeadId || forceRelayout) {
-          carromGame.spawnScale = 0.25;
-        }
+      const absX = Math.abs(dx || 0);
+      const absY = Math.abs(dy || 0);
+      const scale = (v) => Math.max(0, Math.min(1, (v - 16) / 66));
+      const out = { up: 0, right: 0, down: 0, left: 0 };
+      if (absX >= absY) {
+        if (dx > 0) out.right = scale(dx);
+        else if (dx < 0) out.left = scale(-dx);
       } else {
-        carromGame.selectedCoinId = null;
-        carromGame.spawnScale = 1;
+        if (dy > 0) out.down = scale(dy);
+        else if (dy < 0) out.up = scale(-dy);
       }
+      return out;
     }
 
-    function cycleActiveBrainDumpCoin(delta) {
-      const allItems = state.inboxItems || [];
-      if (allItems.length <= 1) return;
-      const len = allItems.length;
-      const curIdx = Math.max(0, Math.min(carromGame.activeIndex || 0, len - 1));
-      const nextIdx = (curIdx + delta + len) % len;
-      carromGame.activeIndex = nextIdx;
-      carromGame.selectedCoinId = allItems[nextIdx].id;
-      playSfx('tick');
-      renderInboxDeck(true);
-    }
+    function commitBrainDumpSwipe(direction) {
+      brainDumpSwipeSession.animating = false;
+      const routeId = BRAIN_DUMP_DIR_TO_ROUTE[direction];
+      if (!routeId || !Array.isArray(state.inboxItems) || state.inboxItems.length === 0) return;
 
-    function selectBrainDumpCoinAt(index) {
-      const allItems = state.inboxItems || [];
-      if (index < 0 || index >= allItems.length) return;
-      if (index === carromGame.activeIndex && String(carromGame.selectedCoinId) === String(allItems[index].id)) return;
-      carromGame.activeIndex = index;
-      carromGame.selectedCoinId = allItems[index].id;
-      playSfx('tick');
-      renderInboxDeck(true);
-    }
-
-    function stopCarromLoop() {
-      if (carromGame.rafId !== null) {
-        cancelAnimationFrame(carromGame.rafId);
-        carromGame.rafId = null;
-      }
-    }
-
-    function ensureCarromLoop() {
-      if (state.activeTab !== 'inbox') {
-        stopCarromLoop();
-        return;
-      }
-      if (carromGame.rafId !== null) return;
-      const tick = () => {
-        if (state.activeTab !== 'inbox') {
-          carromGame.rafId = null;
-          return;
-        }
-        const keepRunning = stepAndDrawCarromBoard();
-        if (keepRunning) {
-          carromGame.rafId = requestAnimationFrame(tick);
-        } else {
-          carromGame.rafId = null;
-        }
-      };
-      carromGame.rafId = requestAnimationFrame(tick);
-    }
-
-    function spawnCarromPocketBurst(x, y, color, label) {
-      for (let i = 0; i < 14; i += 1) {
-        const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.25;
-        const speed = 1.4 + Math.random() * 3.0;
-        carromGame.particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: 2 + Math.random() * 2.2,
-          color,
-          life: 1,
-        });
-      }
-      carromGame.popups.push({
-        x: Math.max(82, Math.min(338, x)),
-        y: Math.max(66, Math.min(358, y)),
-        label,
-        color,
-        life: 1,
-      });
-    }
-
-    function routePocketedBrainDumpCoin(coin, pocket) {
-      const idx = (state.inboxItems || []).findIndex((item) => String(item.id) === String(coin.id));
-      const item = idx >= 0
-        ? state.inboxItems.splice(idx, 1)[0]
-        : { id: coin.id, text: coin.text, tag: coin.tag || 'Thought', added: 'Just now' };
+      const item = state.inboxItems.shift();
+      if (!item) return;
 
       const record = {
         item,
-        pocketId: pocket.id,
+        pocketId: routeId,
+        direction,
         createdId: null,
         journalEntryId: null,
         journalPrevText: null,
       };
 
-      if (pocket.id === 'scheduling') {
+      if (routeId === 'scheduling') {
         const qId = Date.now() + Math.floor(Math.random() * 1000);
         state.unscheduledQueue.unshift({ id: qId, text: item.text });
         record.createdId = qId;
         playSfx('swipeKeep');
-      } else if (pocket.id === 'notes') {
+      } else if (routeId === 'notes') {
         const noteId = Date.now() + Math.floor(Math.random() * 1000);
         if (!Array.isArray(state.routines)) state.routines = [];
+        const noteColor = typeof pickRandomSecondaryColorKey === 'function' ? pickRandomSecondaryColorKey() : 'sky';
         state.routines.unshift({
           id: noteId,
           title: item.text,
           window: 'Brain Dump Note',
-          color: 'sky',
-          note: 'Pocketed from Brain Dump Carrom',
+          color: noteColor,
+          note: item.desc ? String(item.desc).trim() : 'Swiped from Brain Dump',
           expanded: true,
           driveFiles: [],
           steps: [
@@ -17872,7 +17700,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         record.createdId = noteId;
         if (typeof syncProfileActionCounts === 'function') syncProfileActionCounts();
         playSfx('create');
-      } else if (pocket.id === 'journal') {
+      } else if (routeId === 'journal') {
         const entry = typeof getActiveJournalTargetEntry === 'function' ? getActiveJournalTargetEntry() : null;
         if (entry) {
           record.journalEntryId = entry.id;
@@ -17891,38 +17719,68 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!Array.isArray(state.swipeHistory)) state.swipeHistory = [];
       state.swipeHistory.push(record);
 
-      const burstPal = getCarromThemePalette();
-      const burstColor = (burstPal.pockets && burstPal.pockets[pocket.id]) || pocket.color;
-      spawnCarromPocketBurst(pocket.x, pocket.y, burstColor, `+ ${pocket.label.toUpperCase()}`);
-
-      // Drop the next queued thought coin cleanly onto the center of the board
-      syncCarromCoinsFromState(true);
-
       saveState();
       syncTimelineScheduleBadge();
-      updateCarromHudAndArchive();
-      ensureCarromLoop();
+      renderInboxDeck();
     }
 
-    function undoLastCarromPocket() {
+    function animateBrainDumpCardOut(card, direction) {
+      if (brainDumpSwipeSession.animating) return;
+      brainDumpSwipeSession.animating = true;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!card || reducedMotion) {
+        commitBrainDumpSwipe(direction);
+        return;
+      }
+
+      const fly = {
+        right: 'translate3d(340px, 0px, 0) rotate(14deg)',
+        left: 'translate3d(-340px, 0px, 0) rotate(-14deg)',
+        up: 'translate3d(0px, -290px, 0) scale(0.94)',
+        down: 'translate3d(0px, 290px, 0) scale(0.94)',
+      };
+
+      const stamp = card.querySelector(`[data-inbox-stamp="${direction}"]`);
+      if (stamp) stamp.style.opacity = '1';
+
+      card.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
+      card.style.transform = fly[direction] || fly.right;
+      card.style.opacity = '0';
+
+      setTimeout(() => commitBrainDumpSwipe(direction), 170);
+    }
+
+    function triggerBrainDumpSwipe(direction) {
+      if (brainDumpSwipeSession.animating) return;
+      if (!BRAIN_DUMP_DIR_TO_ROUTE[direction]) return;
+      if (!Array.isArray(state.inboxItems) || state.inboxItems.length === 0) return;
+
+      const stage = document.getElementById('brain-dump-swipe-stage');
+      const topCard = stage ? stage.querySelector('[data-inbox-top-card="true"]') : null;
+      animateBrainDumpCardOut(topCard, direction);
+    }
+
+    function undoLastBrainDumpSwipe() {
+      if (brainDumpSwipeSession.animating) return;
       if (!Array.isArray(state.swipeHistory) || state.swipeHistory.length === 0) return;
       const last = state.swipeHistory.pop();
       if (!last || !last.item) return;
 
-      const pocketId = last.pocketId || (last.direction === 'right' ? 'scheduling' : 'archive');
-      if (pocketId === 'scheduling') {
+      const routeId = last.pocketId || (last.direction === 'right' ? 'scheduling' : 'archive');
+      if (routeId === 'scheduling') {
         if (last.createdId != null) {
           state.unscheduledQueue = state.unscheduledQueue.filter((q) => q.id !== last.createdId);
         } else {
           const idx = state.unscheduledQueue.findIndex((q) => q.text === last.item.text);
           if (idx >= 0) state.unscheduledQueue.splice(idx, 1);
         }
-      } else if (pocketId === 'notes') {
+      } else if (routeId === 'notes') {
         if (last.createdId != null && Array.isArray(state.routines)) {
           state.routines = state.routines.filter((r) => r.id !== last.createdId);
           if (typeof syncProfileActionCounts === 'function') syncProfileActionCounts();
         }
-      } else if (pocketId === 'journal') {
+      } else if (routeId === 'journal') {
         if (last.journalEntryId != null && Array.isArray(state.journalDays)) {
           const entry = state.journalDays.find((d) => d.id === last.journalEntryId);
           if (entry && typeof last.journalPrevText === 'string') {
@@ -17935,479 +17793,78 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       state.inboxItems.unshift(last.item);
-      carromGame.selectedCoinId = last.item.id;
       playSfx('select');
       saveState();
       syncTimelineScheduleBadge();
-      renderInboxDeck(true);
+      renderInboxDeck();
     }
 
-    function resetCarromBoardLayout() {
-      const logic = getCarromLogic();
-      if (!logic) return;
-      syncCarromCoinsFromState(true);
-      playSfx('select');
-      ensureCarromLoop();
-      updateCarromHudAndArchive();
+    const undoLastCarromPocket = undoLastBrainDumpSwipe;
+
+    function handleInboxSwipeCardDown(e) {
+      if (brainDumpSwipeSession.animating) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      brainDumpSwipeSession.gesture.active = true;
+      brainDumpSwipeSession.gesture.startX = e.clientX;
+      brainDumpSwipeSession.gesture.startY = e.clientY;
+      brainDumpSwipeSession.gesture.dx = 0;
+      brainDumpSwipeSession.gesture.dy = 0;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
     }
 
-    function selectCarromCoin(id) {
-      const idx = (state.inboxItems || []).findIndex((item) => String(item.id) === String(id));
-      if (idx > 0) {
-        const [picked] = state.inboxItems.splice(idx, 1);
-        state.inboxItems.unshift(picked);
-        saveState();
-      }
-      carromGame.selectedCoinId = id;
-      syncCarromCoinsFromState(true);
-      playSfx('tick');
-      updateCarromHudAndArchive();
-      ensureCarromLoop();
-    }
+    function handleInboxSwipeCardMove(e) {
+      if (!brainDumpSwipeSession.gesture.active) return;
+      const dx = e.clientX - brainDumpSwipeSession.gesture.startX;
+      const dy = e.clientY - brainDumpSwipeSession.gesture.startY;
+      brainDumpSwipeSession.gesture.dx = dx;
+      brainDumpSwipeSession.gesture.dy = dy;
 
-    function flickSelectedCoinToPocket(pocketId) {
-      const logic = getCarromLogic();
-      if (!logic || carromGame.coins.length === 0) return;
-      const coin = carromGame.coins[0];
-      if (!coin) return;
-      const impulse = logic.computeAssistedPocketImpulse(coin, pocketId, 16.5);
-      coin.vx = impulse.vx;
-      coin.vy = impulse.vy;
-      playSfx('tick');
-      ensureCarromLoop();
-    }
+      const card = e.currentTarget;
+      const rot = dx * 0.048;
+      card.style.transition = 'none';
+      card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot.toFixed(1)}deg)`;
 
-    function getCanvasBoardCoords(canvas, clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = 420 / Math.max(1, rect.width);
-      const scaleY = 420 / Math.max(1, rect.height);
-      return {
-        x: (clientX - rect.left) * scaleX,
-        y: (clientY - rect.top) * scaleY,
-      };
-    }
-
-    function bindCarromCanvasEvents() {
-      const canvas = document.getElementById('carrom-board-canvas');
-      if (!canvas || carromGame.boundCanvas === canvas) return;
-      carromGame.boundCanvas = canvas;
-
-      canvas.addEventListener('pointerdown', (e) => {
-        const logic = getCarromLogic();
-        if (!logic || carromGame.coins.length === 0) return;
-        const coin = carromGame.coins[0];
-        if (!coin) return;
-        // Wait until the dumped coin settles before aiming the next flick
-        if (Math.hypot(coin.vx || 0, coin.vy || 0) > 0.25) return;
-
-        const pt = getCanvasBoardCoords(canvas, e.clientX, e.clientY);
-        carromGame.pointerX = pt.x;
-        carromGame.pointerY = pt.y;
-
-        const distCoin = Math.hypot(pt.x - coin.x, pt.y - coin.y);
-        const insideBoard = pt.x >= logic.PLAY_MIN && pt.x <= logic.PLAY_MAX && pt.y >= logic.PLAY_MIN && pt.y <= logic.PLAY_MAX;
-        if (distCoin <= coin.r + 34 || insideBoard) {
-          carromGame.selectedCoinId = coin.id;
-          carromGame.aiming = true;
-          carromGame.aimTarget = coin.id;
-          carromGame.dragMode = distCoin <= coin.r + 34 ? 'coin' : 'board';
-          carromGame.dragStartX = pt.x;
-          carromGame.dragStartY = pt.y;
-          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-          ensureCarromLoop();
-        }
+      const ops = computeBrainDumpStampOpacities(dx, dy);
+      ['up', 'right', 'down', 'left'].forEach((dir) => {
+        const stamp = card.querySelector(`[data-inbox-stamp="${dir}"]`);
+        if (stamp) stamp.style.opacity = String(ops[dir] || 0);
       });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!carromGame.aiming) return;
-        const pt = getCanvasBoardCoords(canvas, e.clientX, e.clientY);
-        carromGame.pointerX = pt.x;
-        carromGame.pointerY = pt.y;
-        drawCarromBoard();
-      });
-
-      const releaseAim = () => {
-        if (!carromGame.aiming) return;
-        const logic = getCarromLogic();
-        const target = carromGame.aimTarget;
-        const mode = carromGame.dragMode || 'coin';
-        carromGame.aiming = false;
-        carromGame.aimTarget = null;
-        if (!logic) return;
-
-        const coin = carromGame.coins.find((c) => String(c.id) === String(target)) || carromGame.coins[0];
-        if (coin) {
-          const originX = mode === 'board' ? carromGame.dragStartX : coin.x;
-          const originY = mode === 'board' ? carromGame.dragStartY : coin.y;
-          const shot = logic.computeStrikerShotVelocity(
-            originX,
-            originY,
-            carromGame.pointerX,
-            carromGame.pointerY,
-            105
-          );
-          if (shot.power > 0.05) {
-            coin.vx = shot.vx;
-            coin.vy = shot.vy;
-            playSfx('tick');
-            ensureCarromLoop();
-            return;
-          }
-        }
-        drawCarromBoard();
-      };
-
-      canvas.addEventListener('pointerup', releaseAim);
-      canvas.addEventListener('pointercancel', releaseAim);
     }
 
-    function stepAndDrawCarromBoard() {
-      const logic = getCarromLogic();
-      if (!logic) return false;
+    function handleInboxSwipeCardUp(e) {
+      if (!brainDumpSwipeSession.gesture.active) return;
+      brainDumpSwipeSession.gesture.active = false;
+      const { dx, dy } = brainDumpSwipeSession.gesture;
+      const card = e.currentTarget;
+      const dir = classifyBrainDumpSwipe(dx, dy, 62);
 
-      const res = logic.stepCarromPhysics(carromGame.coins, null);
-
-      if ((res.collisions > 0 || res.wallHits > 0) && Date.now() - carromGame.lastClackMs > 55) {
-        carromGame.lastClackMs = Date.now();
-        playSfx('tick');
-      }
-
-      if (res.pocketed.length > 0) {
-        res.pocketed.forEach(({ coin, pocket }) => {
-          routePocketedBrainDumpCoin(coin, pocket);
+      if (dir) {
+        animateBrainDumpCardOut(card, dir);
+      } else {
+        card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
+        ['up', 'right', 'down', 'left'].forEach((d) => {
+          const stamp = card.querySelector(`[data-inbox-stamp="${d}"]`);
+          if (stamp) stamp.style.opacity = '0';
         });
       }
-
-      if (carromGame.spawnScale < 1) {
-        carromGame.spawnScale = Math.min(1, carromGame.spawnScale + 0.14);
-      }
-
-      // Step particles & floating popups
-      for (let i = carromGame.particles.length - 1; i >= 0; i -= 1) {
-        const p = carromGame.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.91;
-        p.vy *= 0.91;
-        p.life -= 0.048;
-        if (p.life <= 0) carromGame.particles.splice(i, 1);
-      }
-      for (let i = carromGame.popups.length - 1; i >= 0; i -= 1) {
-        const pop = carromGame.popups[i];
-        pop.y -= 0.65;
-        pop.life -= 0.025;
-        if (pop.life <= 0) carromGame.popups.splice(i, 1);
-      }
-
-      drawCarromBoard();
-
-      return (
-        !res.allStopped ||
-        carromGame.aiming ||
-        carromGame.spawnScale < 1 ||
-        carromGame.particles.length > 0 ||
-        carromGame.popups.length > 0
-      );
     }
 
-    function drawRoundedRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
+    function updateInboxArchiveAndControls() {
+      const items = state.inboxItems || [];
+      const hasItems = items.length > 0;
 
-    function drawCarromBoard() {
-      const canvas = document.getElementById('carrom-board-canvas');
-      const logic = getCarromLogic();
-      if (!canvas || !logic) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const pal = getCarromThemePalette();
-      const S = logic.BOARD_SIZE;
-      const F = logic.FRAME_WIDTH;
-      const P0 = logic.PLAY_MIN;
-      const P1 = logic.PLAY_MAX;
-      const C = logic.PLAY_CENTER;
-
-      ctx.clearRect(0, 0, S, S);
-
-      // 1. Transparent Outer Margin (lets the Zen courtyard ambient backdrop breathe cleanly behind the board)
-      // 2. Playing Surface (Gently recessed matte studio surface with crisp hairline border)
-      drawRoundedRectPath(ctx, P0, P0, P1 - P0, P1 - P0, 20);
-      ctx.save();
-      ctx.globalAlpha = 0.94;
-      ctx.fillStyle = pal.appBg;
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // 3. Minimal Architectural Center Reticle (Dead-Center)
-      ctx.save();
-      ctx.translate(C, C);
-      ctx.strokeStyle = pal.border;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 56, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = pal.borderSoft;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, 32, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Subtle crosshair ticks
-      ctx.strokeStyle = pal.borderSoft;
-      ctx.beginPath();
-      ctx.moveTo(-64, 0);
-      ctx.lineTo(-40, 0);
-      ctx.moveTo(40, 0);
-      ctx.lineTo(64, 0);
-      ctx.moveTo(0, -64);
-      ctx.lineTo(0, -40);
-      ctx.moveTo(0, 40);
-      ctx.lineTo(0, 64);
-      ctx.stroke();
-
-      ctx.fillStyle = pal.accent;
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // 4. Clean Hairline Diagonal Vectors to Each Corner Pocket
-      ctx.strokeStyle = pal.borderSoft;
-      ctx.lineWidth = 1.25;
-      logic.CARROM_POCKETS.forEach((p) => {
-        const dx = p.x - C;
-        const dy = p.y - C;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len;
-        const uy = dy / len;
-        const sx = C + ux * 68;
-        const sy = C + uy * 68;
-        const ex = p.x - ux * 32;
-        const ey = p.y - uy * 32;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(ex, ey);
-        ctx.stroke();
-
-        const ah = 6;
-        const ang = Math.atan2(uy, ux);
-        ctx.beginPath();
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - Math.cos(ang - 0.5) * ah, ey - Math.sin(ang - 0.5) * ah);
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - Math.cos(ang + 0.5) * ah, ey - Math.sin(ang + 0.5) * ah);
-        ctx.stroke();
+      document.querySelectorAll('[data-inbox-swipe-btn]').forEach((btn) => {
+        btn.disabled = !hasItems;
       });
 
-      // 5. Four Corner Pockets (strictly inside playing field, color-ring indicators only)
-      logic.CARROM_POCKETS.forEach((p) => {
-        const rimR = logic.POCKET_RIM_RADIUS || (logic.POCKET_RADIUS + 2);
-
-        // Recessed pocket well
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, logic.POCKET_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = pal.outerBg;
-        ctx.fill();
-
-        // Crisp theme-matched destination ring (strictly inside playing surface)
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, rimR, 0, Math.PI * 2);
-        ctx.strokeStyle = (pal.pockets && pal.pockets[p.id]) || p.color;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      // 6. Direct Thought Coin Aiming Slingshot Vector
-      if (carromGame.aiming && carromGame.coins.length > 0) {
-        const coin = carromGame.coins.find((c) => String(c.id) === String(carromGame.aimTarget)) || carromGame.coins[0];
-        if (coin) {
-          const originX = carromGame.dragMode === 'board' ? carromGame.dragStartX : coin.x;
-          const originY = carromGame.dragMode === 'board' ? carromGame.dragStartY : coin.y;
-          const shot = logic.computeStrikerShotVelocity(
-            originX,
-            originY,
-            carromGame.pointerX,
-            carromGame.pointerY,
-            105
-          );
-          if (shot.power > 0.05) {
-            const aimLen = 48 + shot.power * 175;
-            const tx = coin.x + Math.cos(shot.angle) * aimLen;
-            const ty = coin.y + Math.sin(shot.angle) * aimLen;
-            const pullBackLen = 18 + shot.power * 58;
-            const px = coin.x - Math.cos(shot.angle) * pullBackLen;
-            const py = coin.y - Math.sin(shot.angle) * pullBackLen;
-
-            ctx.save();
-            ctx.strokeStyle = pal.accentMid;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(coin.x, coin.y);
-            ctx.lineTo(px, py);
-            ctx.stroke();
-
-            ctx.setLineDash([5, 5]);
-            ctx.strokeStyle = pal.primaryText;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(coin.x, coin.y);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.strokeStyle = pal.accent;
-            ctx.lineWidth = 2.6;
-            ctx.beginPath();
-            ctx.arc(coin.x, coin.y, coin.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * shot.power);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
+      const undoBtn = document.getElementById('inbox-swipe-undo-btn');
+      if (undoBtn) {
+        undoBtn.disabled = !Array.isArray(state.swipeHistory) || state.swipeHistory.length === 0;
       }
 
-      // 7. Single Active Thought Coin (Directly Controllable Matte Puck)
-      carromGame.coins.forEach((coin) => {
-        const r = coin.r * carromGame.spawnScale;
-
-        // Soft drop shadow
-        ctx.beginPath();
-        ctx.arc(coin.x + 1.2, coin.y + 2.8, r, 0, Math.PI * 2);
-        ctx.fillStyle = pal.isLight ? 'rgba(20, 20, 24, 0.16)' : 'rgba(0, 0, 0, 0.38)';
-        ctx.fill();
-
-        // Main matte puck body
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = pal.cardBg;
-        ctx.fill();
-        ctx.strokeStyle = pal.accent;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        // Inner concentric precision ring
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y, Math.max(4, r - 5.5), 0, Math.PI * 2);
-        ctx.fillStyle = pal.pillBg;
-        ctx.fill();
-        ctx.strokeStyle = pal.border;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      });
-
-      // 8. Pocket Celebration Particles & Floating Labels
-      carromGame.particles.forEach((p) => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      carromGame.popups.forEach((pop) => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pop.life);
-        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = pal.outerBg;
-        ctx.fillText(pop.label, pop.x + 1, pop.y + 1);
-        ctx.fillStyle = pop.color;
-        ctx.fillText(pop.label, pop.x, pop.y);
-        ctx.restore();
-      });
-    }
-
-    function updateCarromHudAndArchive() {
-      const emptyOverlay = document.getElementById('carrom-empty-overlay');
       const archiveList = document.getElementById('archived-dump-list');
       const archiveCount = document.getElementById('archive-count-label');
-      const activeMeta = document.getElementById('carrom-active-coin-meta');
-      const activeText = document.getElementById('carrom-active-coin-text');
-      const activeDesc = document.getElementById('carrom-active-coin-desc');
-      const remainingEl = document.getElementById('carrom-coins-remaining');
-
-      const allItems = state.inboxItems || [];
-      const activeCoin = carromGame.coins[0] || null;
-
-      if (emptyOverlay) emptyOverlay.classList.toggle('hidden', allItems.length > 0);
-
-      if (remainingEl) {
-        remainingEl.textContent = `${allItems.length} left`;
-      }
-      if (activeText) {
-        if (activeCoin) {
-          const fullItem = allItems.find((it) => String(it.id) === String(activeCoin.id));
-          const descStr = fullItem && fullItem.desc ? String(fullItem.desc).trim() : '';
-          if (activeMeta) activeMeta.textContent = `Current Coin · ${activeCoin.tag || 'Thought'}`;
-          activeText.textContent = activeCoin.text;
-          if (activeDesc) {
-            activeDesc.textContent = descStr;
-            activeDesc.classList.toggle('hidden', !descStr);
-          }
-        } else {
-          if (activeMeta) activeMeta.textContent = 'Board clear';
-          activeText.textContent = 'Tap + to drop the next coin.';
-          if (activeDesc) {
-            activeDesc.textContent = '';
-            activeDesc.classList.add('hidden');
-          }
-        }
-      }
-
-      const prevBtn = document.getElementById('carrom-prev-coin-btn');
-      const nextBtn = document.getElementById('carrom-next-coin-btn');
-      const dotsEl = document.getElementById('carrom-queue-dots');
-
-      if (prevBtn) prevBtn.disabled = allItems.length <= 1;
-      if (nextBtn) nextBtn.disabled = allItems.length <= 1;
-
-      if (dotsEl) {
-        if (allItems.length <= 0) {
-          dotsEl.innerHTML = '';
-          dotsEl.classList.add('hidden');
-        } else {
-          const total = allItems.length;
-          const activeIdx = Math.max(0, Math.min(carromGame.activeIndex || 0, total - 1));
-          const maxDots = 7;
-          let start = 0;
-          let end = total;
-          if (total > maxDots) {
-            start = Math.max(0, Math.min(activeIdx - Math.floor(maxDots / 2), total - maxDots));
-            end = start + maxDots;
-          }
-          let html = '';
-          for (let i = start; i < end; i += 1) {
-            const isActive = i === activeIdx;
-            html += `<button
-              type="button"
-              onclick="selectBrainDumpCoinAt(${i})"
-              aria-label="Thought ${i + 1} of ${total}"
-              class="${isActive ? 'w-4 h-1.5 bg-coral' : 'w-1.5 h-1.5 bg-borderline hover:bg-secondarytext'} rounded-full transition-all duration-150"
-            ></button>`;
-          }
-          dotsEl.innerHTML = html;
-          dotsEl.classList.remove('hidden');
-        }
-      }
-
-      document.querySelectorAll('[data-carrom-flick]').forEach((btn) => {
-        btn.disabled = !activeCoin;
-        btn.classList.toggle('opacity-40', !activeCoin);
-      });
-
       if (archiveCount) {
         archiveCount.textContent = `${state.archivedDumps.length} ${state.archivedDumps.length === 1 ? 'item' : 'items'}`;
       }
@@ -18488,10 +17945,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         tag: 'Thought',
         added: 'Just now',
       });
-      carromGame.selectedCoinId = newId;
       playSfx('create');
       saveState();
-      renderInboxDeck(true);
+      renderInboxDeck();
 
       if (input) {
         input.value = '';
@@ -18504,23 +17960,139 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (idx < 0) return;
       const [item] = state.archivedDumps.splice(idx, 1);
       state.inboxItems.unshift(item);
-      carromGame.selectedCoinId = item.id;
       playSfx('select');
       saveState();
-      renderInboxDeck(true);
+      renderInboxDeck();
     }
 
-    function renderInboxDeck(forceRelayout = false) {
-      syncCarromCoinsFromState(forceRelayout);
-      bindCarromCanvasEvents();
-      drawCarromBoard();
-      updateCarromHudAndArchive();
-      if (carromGame.spawnScale < 1) ensureCarromLoop();
+    function renderInboxDeck() {
+      const stage = document.getElementById('brain-dump-swipe-stage');
+      const items = state.inboxItems || [];
+      const queueCount = (state.unscheduledQueue || []).length;
+
+      if (stage) {
+        if (items.length === 0) {
+          stage.innerHTML = `
+            <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+              <p class="font-display text-lg font-bold text-primarytext">Brain Dump Cleared</p>
+              <p class="text-xs text-secondarytext max-w-[230px] leading-relaxed">
+                ${
+                  queueCount > 0
+                    ? `${queueCount} queued ${queueCount === 1 ? 'task is' : 'tasks are'} ready to batch in Schedule.`
+                    : 'Tap + to capture a thought or open Schedule to batch your tasks.'
+                }
+              </p>
+              <div class="pt-1 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onclick="openTaskSwipeScheduler()"
+                  class="tactile-btn min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap"
+                >
+                  Open Schedule
+                </button>
+                <button
+                  type="button"
+                  onclick="openInboxQuickAddPanel()"
+                  class="tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-primarytext hover:border-coral/60 whitespace-nowrap"
+                >
+                  Add Thought
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          const visible = items.slice(0, 3).reverse();
+          stage.innerHTML = visible
+            .map((item, revIdx) => {
+              const depth = visible.length - 1 - revIdx;
+              const isTop = depth === 0;
+              const scale = 1 - depth * 0.045;
+              const offsetY = depth * 11;
+              const descStr = item.desc ? String(item.desc).trim() : '';
+              const subLine = descStr || (item.added ? String(item.added) : 'Brain Dump');
+              return `
+                <div
+                  ${
+                    isTop
+                      ? `data-inbox-top-card="true" onpointerdown="handleInboxSwipeCardDown(event)" onpointermove="handleInboxSwipeCardMove(event)" onpointerup="handleInboxSwipeCardUp(event)" onpointercancel="handleInboxSwipeCardUp(event)"`
+                      : ''
+                  }
+                  style="touch-action: none; transform: translateY(${offsetY}px) scale(${scale}); z-index: ${20 - depth};"
+                  class="tinder-card absolute inset-x-0 top-1 h-[284px] rounded-[28px] bg-cardbg border ${
+                    isTop ? 'border-borderline cursor-grab active:cursor-grabbing shadow-xl' : 'border-borderline/60 opacity-70 pointer-events-none'
+                  } p-6 flex flex-col justify-between select-none"
+                >
+                  <div class="flex items-center justify-between gap-2 text-xs text-secondarytext">
+                    <span class="font-semibold text-coral truncate">${escapeHtml(item.tag || 'Thought')}</span>
+                    <span class="tabular-nums text-mutedtext whitespace-nowrap">${items.length - depth} left</span>
+                  </div>
+
+                  <div class="relative my-auto py-3">
+                    <span data-inbox-stamp="up" style="opacity:0;" class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                      ↑ Notes
+                    </span>
+                    <span data-inbox-stamp="right" style="opacity:0;" class="pointer-events-none absolute -top-4 left-0 px-2.5 py-0.5 rounded-lg border-2 border-coral text-coral text-xs font-extrabold uppercase tracking-wider -rotate-6 whitespace-nowrap">
+                      Schedule →
+                    </span>
+                    <span data-inbox-stamp="left" style="opacity:0;" class="pointer-events-none absolute -top-4 right-0 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider rotate-6 whitespace-nowrap">
+                      ← Journal
+                    </span>
+                    <span data-inbox-stamp="down" style="opacity:0;" class="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-secondarytext text-secondarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                      ↓ Archive
+                    </span>
+
+                    <p class="font-display text-2xl font-bold text-primarytext leading-snug line-clamp-3 break-words">
+                      ${escapeHtml(item.text)}
+                    </p>
+                    <p class="text-xs text-secondarytext mt-2 line-clamp-2">
+                      ${escapeHtml(subLine)}
+                    </p>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[11px] text-mutedtext">
+                    <span>← Journal</span>
+                    <span>↑ Notes · ↓ Archive</span>
+                    <span>Schedule →</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      updateInboxArchiveAndControls();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'inbox') return;
+      if (typeof taskSwipeSession !== 'undefined' && taskSwipeSession.open) return;
+      const quickModal = document.getElementById('inbox-quick-add-modal');
+      if (quickModal && !quickModal.classList.contains('hidden')) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        triggerBrainDumpSwipe('up');
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        triggerBrainDumpSwipe('right');
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        triggerBrainDumpSwipe('down');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        triggerBrainDumpSwipe('left');
+      } else if (e.key.toLowerCase() === 'z' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        undoLastBrainDumpSwipe();
+      }
+    });
 
     function initCarromBoardIfActive() {
       if (state.activeTab === 'inbox') {
-        renderInboxDeck(false);
+        renderInboxDeck();
       }
     }
     window.initCarromBoardIfActive = initCarromBoardIfActive;
@@ -18557,7 +18129,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const dateKey = state.selectedDate || getTodayDateKey();
       const items = [];
 
-      // 1. Queued unscheduled tasks (e.g. from Brain Dump Carrom Schedule pocket)
+      // 1. Queued unscheduled tasks (e.g. swiped into Schedule from Brain Dump)
       (state.unscheduledQueue || []).forEach((q) => {
         items.push({
           uid: `q-${q.id}`,
@@ -18856,7 +18428,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 ${
                   batchedCount > 0
                     ? 'Apply your batches to schedule them on today’s timeline.'
-                    : 'Add tasks in Timeline or pocket thoughts into Schedule from Brain Dump.'
+                    : 'Add tasks in Timeline or swipe thoughts into Schedule from Brain Dump.'
                 }
               </p>
               ${
@@ -28549,7 +28121,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         closeJournalToolModal();
       }
       if (tab !== 'inbox') {
-        stopCarromLoop();
         closeInboxQuickAddPanel({ silent: true });
       }
       if (tab === 'timeline') {
@@ -29613,16 +29184,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             `
             )
             .join('')
-        : `<p class="text-xs text-mutedtext leading-relaxed">Pocket Carrom coins into the top-left Schedule pocket to queue them for 4-way batch scheduling.</p>`;
+        : `<p class="text-xs text-mutedtext leading-relaxed">Swipe thoughts right into Schedule to queue them for 4-way batch scheduling.</p>`;
 
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
-            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Board Overview</p>
+            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Brain Dump Overview</p>
             <div class="grid grid-cols-3 gap-2">
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-primarytext tabular-nums">${(state.inboxItems || []).length}</p>
-                <p class="text-[11px] text-secondarytext">On Board</p>
+                <p class="text-[11px] text-secondarytext">In Deck</p>
               </div>
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-coral tabular-nums">${queue.length}</p>
@@ -30632,7 +30203,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       setMode('docked');
     })();
   </script>
-  <script type="module" src="/carrom-braindump-logic.js"></script>
   <script type="module" src="/task-batch-swipe-logic.js"></script>
   <script type="module" src="/habit-task-link-logic.js"></script>
   <script type="module" src="/routines-automation-logic.js"></script>
