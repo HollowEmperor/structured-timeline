@@ -816,16 +816,20 @@ function renderClosetWorkspace() {
     }
   }
 
-  // Sync Drive header button
+  // Sync Drive header button (calm borderless status when linked)
   const driveActionBtn = document.getElementById('ai-closet-drive-header-btn');
   if (driveActionBtn) {
     if (connected) {
+      driveActionBtn.className =
+        'tactile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl hover:bg-cardbg text-xs font-medium text-secondarytext hover:text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition';
       driveActionBtn.innerHTML = `
-        <svg class="w-3.5 h-3.5 text-lime flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        <svg class="w-3.5 h-3.5 text-lime flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
         <span class="truncate max-w-[110px]">Drive Linked</span>
       `;
       driveActionBtn.title = `Connected: ${driveUser?.email || 'Google Drive'} — Open Structured AI Closet folder`;
     } else {
+      driveActionBtn.className =
+        'tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral text-xs font-medium text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition';
       driveActionBtn.innerHTML = `
         ${googleGIconSvg()}
         <span>Connect Drive</span>
@@ -839,7 +843,7 @@ function renderClosetWorkspace() {
     const btn = document.getElementById(`ai-closet-tab-${tabId}`);
     if (!btn) return;
     const active = ui.activeTab === tabId;
-    btn.className = `tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
+    btn.className = `tactile-btn min-h-[36px] py-1.5 px-2.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
       active
         ? 'bg-coral text-onaccent font-semibold'
         : 'text-secondarytext hover:text-primarytext font-medium'
@@ -883,34 +887,22 @@ function renderClosetTabHtml(data, connected, driveUser) {
 
   const driveBanner = !connected
     ? `
-      <div class="bg-cardbg border border-borderline rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="min-w-0 space-y-0.5">
-          <p class="font-display text-[13.5px] font-bold text-primarytext">Keep your wardrobe photos in Google Drive</p>
-          <p class="text-xs text-secondarytext leading-relaxed">Sign in once to save uploaded garments, cutouts, and try-on looks inside your <span class="text-primarytext font-medium">Structured AI Closet</span> Drive folder.</p>
+      <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[13px] font-semibold text-primarytext truncate">Store photos in Google Drive</p>
+          <p class="text-xs text-secondarytext truncate">Uploads &amp; try-ons save to Structured AI Closet</p>
         </div>
         <button
           type="button"
           data-closet-action="connect-drive"
-          class="tactile-btn min-h-[42px] px-4 py-2 rounded-xl bg-sheetbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+          class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline/75 hover:border-coral text-xs font-medium text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
         >
           ${googleGIconSvg()}
-          <span>Sign in with Google</span>
+          <span>Sign in</span>
         </button>
       </div>
     `
-    : `
-      <div class="bg-cardbg/70 border border-borderline/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-        <div class="min-w-0">
-          <p class="text-xs font-medium text-primarytext truncate">Google Drive · Structured AI Closet</p>
-          <p class="text-[11px] text-secondarytext truncate">${escapeHtml(driveUser?.email || 'Connected')} · Photos stay in your Drive</p>
-        </div>
-        ${
-          ui.folderInfo?.webViewLink
-            ? `<a href="${escapeHtml(ui.folderInfo.webViewLink)}" target="_blank" rel="noopener noreferrer" class="tactile-btn px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-[11px] font-semibold text-primarytext whitespace-nowrap shrink-0">Open Folder</a>`
-            : `<button type="button" data-closet-action="open-drive-folder" class="tactile-btn px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-[11px] font-semibold text-primarytext whitespace-nowrap shrink-0">Open Folder</button>`
-        }
-      </div>
-    `;
+    : '';
 
   const categoryButtons = ['All', ...CLOSET_CATEGORIES]
     .map((cat) => {
@@ -919,10 +911,10 @@ function renderClosetTabHtml(data, connected, driveUser) {
         <button
           type="button"
           data-closet-cat="${escapeHtml(cat)}"
-          class="tactile-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 border transition ${
+          class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
             active
-              ? 'bg-coral text-onaccent border-coral font-semibold'
-              : 'bg-cardbg border-borderline text-secondarytext hover:text-primarytext font-medium'
+              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
+              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
           }"
         >${escapeHtml(cat)}</button>
       `;
@@ -1018,7 +1010,7 @@ function renderClosetTabHtml(data, connected, driveUser) {
     <div class="space-y-3.5">
       ${driveBanner}
 
-      <div class="flex flex-col sm:flex-row gap-2">
+      <div class="flex items-center gap-2">
         <div class="relative flex-1 min-w-0">
           <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -1027,32 +1019,25 @@ function renderClosetTabHtml(data, connected, driveUser) {
             id="ai-closet-search-input"
             type="search"
             value="${escapeHtml(ui.searchQuery)}"
-            placeholder="Search pieces, colors, fabrics..."
-            class="w-full min-h-[42px] bg-cardbg border border-borderline focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+            placeholder="Search wardrobe..."
+            class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
           />
         </div>
-        <div class="flex items-center gap-2">
-          <select
-            id="ai-closet-season-select"
-            aria-label="Filter by season"
-            class="min-h-[42px] bg-cardbg border border-borderline focus:border-coral rounded-xl px-3 py-2 text-xs font-medium text-primarytext focus:outline-none"
-          >
-            ${CLOSET_SEASONS.map(
-              (s) =>
-                `<option value="${escapeHtml(s)}" ${ui.seasonFilter === s ? 'selected' : ''}>${
-                  s === 'All' ? 'All Seasons' : escapeHtml(s)
-                }</option>`
-            ).join('')}
-          </select>
-          <button
-            type="button"
-            data-closet-action="open-add"
-            class="tactile-btn min-h-[42px] px-3.5 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap shrink-0"
-          >+ Add Piece</button>
-        </div>
+        <select
+          id="ai-closet-season-select"
+          aria-label="Filter by season"
+          class="min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl px-3 py-2 text-xs font-medium text-primarytext focus:outline-none shrink-0"
+        >
+          ${CLOSET_SEASONS.map(
+            (s) =>
+              `<option value="${escapeHtml(s)}" ${ui.seasonFilter === s ? 'selected' : ''}>${
+                s === 'All' ? 'All Seasons' : escapeHtml(s)
+              }</option>`
+          ).join('')}
+        </select>
       </div>
 
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
         ${categoryButtons}
       </div>
 

@@ -2056,7 +2056,7 @@
 
       <!-- VIEW 5: PROFILE -->
       <section id="view-profile" class="hidden flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-5 lg:pt-7 space-y-6 lg:max-w-[860px] lg:w-full lg:mx-auto">
-        <div class="flex items-center justify-between gap-3">
+        <div id="profile-top-header" class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-full bg-cardbg border border-borderline flex items-center justify-center text-primarytext font-display font-bold text-base flex-shrink-0">
               N
@@ -2187,110 +2187,119 @@
           </div>
         </div>
 
-        <!-- Topics Skill Tree Sub-View Inside Profile -->
-        <div id="profile-topics-content" class="hidden space-y-3 pb-20">
-          <div id="profile-topics-list-view" class="space-y-3">
-            <div class="flex items-center justify-between pb-1">
-              <div class="flex items-center gap-2">
+        <!-- Topics Skill Tree Sub-View Inside Profile (De-Boxed Matte Ledger) -->
+        <div id="profile-topics-content" class="hidden space-y-4 pb-20">
+          <div id="profile-topics-list-view" class="space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-0.5">
+              <div class="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onclick="openProfileSubView('main')"
-                  title="Back to Karma"
-                  class="tactile-btn w-7 h-7 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center"
+                  title="Back to Profile"
+                  aria-label="Back to Profile"
+                  class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
                 >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                   </svg>
                 </button>
-                <p class="text-xs font-semibold uppercase tracking-wider text-coral whitespace-nowrap">Topics • Skill Trees</p>
+                <div class="min-w-0">
+                  <h3 class="font-display text-lg font-bold text-primarytext leading-tight truncate">Topics</h3>
+                  <p id="topics-header-summary" class="text-xs text-secondarytext tabular-nums truncate">Skill trees &amp; mastery</p>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  onclick="openTopicProgressCalendarModal(null)"
-                  title="Topics Progress Calendar"
-                  aria-label="Open Topics Progress Calendar"
-                  class="tactile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cardbg border border-borderline hover:border-coral text-[11px] font-semibold text-primarytext hover:text-coral transition"
-                >
-                  <svg class="w-3.5 h-3.5 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h17M8 3v4M16 3v4"/>
-                  </svg>
-                  <span>Calendar</span>
-                </button>
-                <button type="button" onclick="openProfileSubView('main')" class="text-xs text-secondarytext hover:text-primarytext whitespace-nowrap">
-                  ← Karma
-                </button>
-              </div>
-            </div>
-
-            <div id="topics-area-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-            <div id="profile-topics-list" class="space-y-2.5"></div>
-          </div>
-
-          <div id="profile-topic-detail-view" class="hidden space-y-3.5 pb-20">
-            <div class="flex items-center justify-between gap-2">
               <button
                 type="button"
-                onclick="closeTopicDetail()"
-                class="tactile-btn inline-flex items-center gap-1 text-xs font-medium text-secondarytext hover:text-primarytext truncate"
+                onclick="openTopicProgressCalendarModal(null)"
+                title="Topics Progress Calendar"
+                aria-label="Open Topics Progress Calendar"
+                class="tactile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl hover:bg-cardbg text-xs font-medium text-secondarytext hover:text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
               >
-                <span id="topic-detail-back-label">← Back to Topics</span>
+                <svg class="w-4 h-4 text-secondarytext" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h17M8 3v4M16 3v4"/>
+                </svg>
+                <span>Calendar</span>
               </button>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
+            </div>
+
+            <div id="topics-area-filter-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="profile-topics-list"></div>
+          </div>
+
+          <div id="profile-topic-detail-view" class="hidden space-y-4 pb-20">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <button
+                  type="button"
+                  onclick="closeTopicDetail()"
+                  title="Back"
+                  aria-label="Back"
+                  class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                  </svg>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <h3 id="topic-detail-title" class="font-display text-lg font-bold text-primarytext leading-tight truncate">Architectural Drafting</h3>
+                  <p id="topic-detail-back-label" class="text-xs text-secondarytext truncate">Topics</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span id="topic-detail-level-pill" class="text-xs font-semibold text-coral tabular-nums whitespace-nowrap">
+                  LVL 1 / 10
+                </span>
                 <button
                   type="button"
                   onclick="openTopicProgressCalendarModal(state.activeTopicId)"
                   title="Topic Progress Calendar"
                   aria-label="Open Topic Progress Calendar"
-                  class="tactile-btn w-7 h-7 rounded-full bg-cardbg border border-borderline hover:border-coral text-coral flex items-center justify-center flex-shrink-0"
+                  class="tactile-btn w-9 h-9 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
                 >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h17M8 3v4M16 3v4"/>
                   </svg>
                 </button>
-                <span id="topic-detail-level-pill" class="px-2.5 py-0.5 rounded-full bg-pillbg border border-borderline text-coral text-[11px] font-bold whitespace-nowrap flex-shrink-0">
-                  LVL 1 / 10
-                </span>
               </div>
             </div>
 
-            <nav id="topic-detail-breadcrumbs" aria-label="Topic hierarchy" class="hidden flex items-center gap-1 flex-wrap text-[11px] text-secondarytext px-0.5"></nav>
+            <nav id="topic-detail-breadcrumbs" aria-label="Topic hierarchy" class="hidden flex items-center gap-1.5 flex-wrap text-xs text-secondarytext px-0.5"></nav>
 
-            <div class="bg-cardbg border border-borderline rounded-[24px] p-4 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div id="topic-detail-area-row" class="flex items-center gap-1.5 mb-1">
-                    <span id="topic-detail-area-prefix" class="text-[10px] font-semibold uppercase tracking-wider text-secondarytext whitespace-nowrap">Area:</span>
-                    <select
-                      id="topic-detail-area-select"
-                      onchange="updateTopicLifeArea(this.value)"
-                      aria-label="Area of Life"
-                      class="bg-pillbg text-[10.5px] font-bold uppercase tracking-wider text-coral px-2 py-0.5 rounded-full border border-borderline focus:border-coral focus:outline-none cursor-pointer"
-                    >
-                      <option value="Karma">Karma</option>
-                      <option value="Social">Social</option>
-                      <option value="Knowledge">Knowledge</option>
-                      <option value="Personality">Personality</option>
-                      <option value="Strength">Strength</option>
-                      <option value="Portfolio">Portfolio</option>
-                      <option value="Aesthetic">Aesthetic</option>
-                    </select>
-                    <span id="topic-detail-subtopic-badge" class="hidden px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-bold uppercase tracking-wider text-coral">Skill</span>
-                  </div>
-                  <h3 id="topic-detail-title" class="font-display text-base font-bold text-primarytext truncate">Architectural Drafting</h3>
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div id="topic-detail-area-row" class="flex items-center gap-1.5">
+                  <span id="topic-detail-area-prefix" class="text-xs text-mutedtext whitespace-nowrap">Area</span>
+                  <select
+                    id="topic-detail-area-select"
+                    onchange="updateTopicLifeArea(this.value)"
+                    aria-label="Area of Life"
+                    class="bg-transparent text-xs font-semibold text-primarytext hover:text-coral focus:outline-none cursor-pointer"
+                  >
+                    <option value="Karma">Karma</option>
+                    <option value="Social">Social</option>
+                    <option value="Knowledge">Knowledge</option>
+                    <option value="Personality">Personality</option>
+                    <option value="Strength">Strength</option>
+                    <option value="Portfolio">Portfolio</option>
+                    <option value="Aesthetic">Aesthetic</option>
+                  </select>
+                  <span id="topic-detail-subtopic-badge" class="hidden text-xs font-medium text-secondarytext">Skill</span>
                 </div>
-                <span id="topic-detail-xp-label" class="text-[11px] font-semibold text-secondarytext whitespace-nowrap">0/0 milestones</span>
+                <span id="topic-detail-xp-label" class="text-xs text-secondarytext tabular-nums whitespace-nowrap">0/0 milestones</span>
               </div>
 
-              <div id="topic-detail-progress-track" class="pt-1 pb-0.5"></div>
+              <div id="topic-detail-progress-track"></div>
             </div>
 
-            <div class="bg-cardbg border border-borderline rounded-2xl p-1 grid grid-cols-3 gap-1">
-              <button type="button" onclick="setTopicDetailTab('branches')" id="topic-tab-branches" class="tactile-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-coral text-onaccent truncate">Skills</button>
-              <button type="button" onclick="setTopicDetailTab('drills')" id="topic-tab-drills" class="tactile-btn py-1.5 px-1.5 rounded-xl text-[11px] font-medium text-secondarytext hover:text-primarytext truncate">Drills</button>
-              <button type="button" onclick="setTopicDetailTab('resources')" id="topic-tab-resources" class="tactile-btn py-1.5 px-1.5 rounded-xl text-[11px] font-medium text-secondarytext hover:text-primarytext truncate">Resources</button>
+            <!-- Unified 5-Tab Underline Bar (Eliminates Competing Tab Bars) -->
+            <div class="border-b border-borderline/70 flex items-center gap-5 overflow-x-auto no-scrollbar">
+              <button type="button" onclick="setTopicDetailTab('branches')" id="topic-tab-branches" class="tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] font-semibold border-b-2 border-coral text-primarytext whitespace-nowrap shrink-0 transition">Skills</button>
+              <button type="button" onclick="setTopicDetailTab('drills')" id="topic-tab-drills" class="tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Drills</button>
+              <button type="button" onclick="setTopicDetailTab('milestone')" id="topic-tab-milestone" class="tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Milestones</button>
+              <button type="button" onclick="setTopicDetailTab('achievement')" id="topic-tab-achievement" class="tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Achievements</button>
+              <button type="button" onclick="setTopicDetailTab('resources')" id="topic-tab-resources" class="tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Resources</button>
             </div>
 
             <div id="topic-detail-tab-body" class="space-y-3"></div>
@@ -2298,48 +2307,49 @@
         </div>
 
         <!-- Inventory Sub-View Inside Profile (Fashion AI Closet · Tools · Personal Care & Health · Shopping Cart) -->
-        <div id="profile-inventory-content" class="hidden space-y-3.5 pb-20">
+        <div id="profile-inventory-content" class="hidden space-y-4 pb-20">
           <div class="flex items-center justify-between gap-2 pb-0.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onclick="openProfileSubView('main')"
-                title="Back to Karma"
-                class="tactile-btn w-8 h-8 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center flex-shrink-0"
+                title="Back to Profile"
+                aria-label="Back to Profile"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
               </button>
               <div class="min-w-0">
-                <p id="inventory-header-title" class="font-display text-base font-bold text-primarytext leading-tight truncate">Inventory</p>
-                <p id="ai-closet-header-summary" class="text-[11px] text-secondarytext tabular-nums truncate">6 pieces · 2 outfits</p>
+                <h3 id="inventory-header-title" class="font-display text-lg font-bold text-primarytext leading-tight truncate">Inventory</h3>
+                <p id="ai-closet-header-summary" class="text-xs text-secondarytext tabular-nums truncate">6 pieces · 2 outfits</p>
               </div>
             </div>
             <button
               type="button"
               id="ai-closet-drive-header-btn"
-              class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral text-xs font-medium text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
             >
               <span>Connect Drive</span>
             </button>
           </div>
 
-          <!-- Top-Level 4-Section Inventory Switcher -->
-          <div class="bg-cardbg border border-borderline rounded-2xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button type="button" id="inventory-sec-fashion" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-semibold bg-coral text-onaccent whitespace-nowrap shrink-0">Fashion</button>
-            <button type="button" id="inventory-sec-tools" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Tools</button>
-            <button type="button" id="inventory-sec-care" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Care &amp; Health</button>
-            <button type="button" id="inventory-sec-cart" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Cart</button>
+          <!-- Top-Level 4-Section Underline Navigation (Zero Stacked Segmented Bars) -->
+          <div class="border-b border-borderline/70 flex items-center gap-5 overflow-x-auto no-scrollbar">
+            <button type="button" id="inventory-sec-fashion" class="tactile-btn min-h-[40px] pb-2.5 pt-1 px-0.5 text-[13px] font-semibold border-b-2 border-coral text-primarytext whitespace-nowrap shrink-0 transition">Fashion</button>
+            <button type="button" id="inventory-sec-tools" class="tactile-btn min-h-[40px] pb-2.5 pt-1 px-0.5 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Tools</button>
+            <button type="button" id="inventory-sec-care" class="tactile-btn min-h-[40px] pb-2.5 pt-1 px-0.5 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Care &amp; Health</button>
+            <button type="button" id="inventory-sec-cart" class="tactile-btn min-h-[40px] pb-2.5 pt-1 px-0.5 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0 transition">Cart</button>
           </div>
 
           <!-- Fashion (AI Closet) Pane -->
           <div id="inventory-fashion-pane" class="space-y-3.5">
             <!-- 3-Tab Segmented Switcher: Closet | Outfits | Try-On -->
-            <div class="bg-cardbg border border-borderline rounded-2xl p-1 grid grid-cols-3 gap-1">
-              <button type="button" id="ai-closet-tab-closet" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-semibold bg-coral text-onaccent whitespace-nowrap shrink-0">Closet</button>
-              <button type="button" id="ai-closet-tab-outfits" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Outfits</button>
-              <button type="button" id="ai-closet-tab-tryon" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Try-On</button>
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-1 grid grid-cols-3 gap-1">
+              <button type="button" id="ai-closet-tab-closet" class="tactile-btn min-h-[36px] py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-coral text-onaccent whitespace-nowrap shrink-0">Closet</button>
+              <button type="button" id="ai-closet-tab-outfits" class="tactile-btn min-h-[36px] py-1.5 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Outfits</button>
+              <button type="button" id="ai-closet-tab-tryon" class="tactile-btn min-h-[36px] py-1.5 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Try-On</button>
             </div>
 
             <div id="ai-closet-workspace" class="space-y-4"></div>
@@ -2349,114 +2359,97 @@
           <div id="inventory-hub-workspace" class="hidden space-y-4"></div>
         </div>
 
-        <!-- Routines Sub-View Inside Profile (Unified Sticky Notes + Automate Hub — ONLY Entry Point for Notes) -->
-        <div id="profile-routines-content" class="hidden space-y-3.5 pb-16">
-          <div class="flex items-center justify-between pb-1">
-            <div class="flex items-center gap-2">
+        <!-- Routines Sub-View Inside Profile (De-Boxed Sticky Notes + Automate Ledger) -->
+        <div id="profile-routines-content" class="hidden space-y-4 pb-20">
+          <div class="flex items-center justify-between gap-2 pb-0.5">
+            <div class="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onclick="openProfileSubView('main')"
-                title="Back to Karma"
-                class="tactile-btn w-7 h-7 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center"
+                title="Back to Profile"
+                aria-label="Back to Profile"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
               </button>
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-coral">Routines</p>
-                <p class="text-[10.5px] text-secondarytext">Step-by-Step Sticky Notes &amp; If → Then Automate</p>
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-bold text-primarytext leading-tight truncate">Routines</h3>
+                <p class="text-xs text-secondarytext truncate">Step-by-step guides &amp; automations</p>
               </div>
             </div>
-            <button type="button" onclick="openProfileSubView('main')" class="text-xs text-secondarytext hover:text-primarytext">
-              ← Back to Karma
-            </button>
           </div>
 
-          <!-- Segmented Switcher: Sticky Notes | Automate (If -> Then) -->
-          <div class="grid grid-cols-2 gap-1.5 bg-cardbg border border-borderline rounded-2xl p-1">
+          <!-- Clean Underline Sub-Tabs: Sticky Notes | Automate -->
+          <div class="border-b border-borderline/70 flex items-center gap-6">
             <button
               type="button"
               id="routines-tab-notes-btn"
               onclick="switchRoutinesSubTab('notes')"
-              class="tactile-btn py-2 px-3 rounded-xl text-xs font-bold bg-coral text-onaccent flex items-center justify-center gap-1.5 transition"
+              class="tactile-btn min-h-[40px] pb-2.5 pt-1 text-[13px] font-semibold border-b-2 border-coral text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z"/>
-              </svg>
               <span>Sticky Notes</span>
-              <span id="routines-tab-notes-count" class="text-[10px] opacity-85"></span>
+              <span id="routines-tab-notes-count" class="text-xs text-mutedtext tabular-nums"></span>
             </button>
             <button
               type="button"
               id="routines-tab-automate-btn"
               onclick="switchRoutinesSubTab('automate')"
-              class="tactile-btn py-2 px-3 rounded-xl text-xs font-semibold text-secondarytext hover:text-primarytext flex items-center justify-center gap-1.5 transition"
+              class="tactile-btn min-h-[40px] pb-2.5 pt-1 text-[13px] font-medium border-b-2 border-transparent text-secondarytext hover:text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
-              </svg>
               <span>Automate</span>
-              <span id="routines-tab-automate-count" class="text-[10px] opacity-85"></span>
+              <span id="routines-tab-automate-count" class="text-xs text-mutedtext tabular-nums"></span>
             </button>
           </div>
 
           <!-- Tab 1: Step-by-Step Sticky Notes -->
           <div id="routines-panel-notes" class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-secondarytext">Step-by-Step Guides</p>
-              <button
-                type="button"
-                onclick="openRoutineAddModal('routine')"
-                class="tactile-btn px-3 py-1.5 rounded-xl bg-coral text-onaccent text-[11px] font-bold flex items-center gap-1"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                <span>New Sticky Note</span>
-              </button>
-            </div>
-            <div id="profile-routines-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+            <div id="profile-routines-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
           </div>
 
-          <!-- Tab 2: Android / Samsung-Style Automate (If -> Then) -->
+          <!-- Tab 2: If -> Then Automations -->
           <div id="routines-panel-automate" class="hidden space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-secondarytext">If → Then Automations</p>
-              <button
-                type="button"
-                onclick="openAutomationModal()"
-                class="tactile-btn px-3 py-1.5 rounded-xl bg-coral text-onaccent text-[11px] font-bold flex items-center gap-1"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                <span>New Routine Rule</span>
-              </button>
-            </div>
-
-            <div id="profile-automations-list" class="space-y-2.5"></div>
+            <div id="profile-automations-list"></div>
           </div>
         </div>
 
-        <!-- Prompts Sub-View Inside Profile -->
-        <div id="profile-prompts-content" class="hidden space-y-3 pb-16">
-          <div class="flex items-center justify-between pb-1">
-            <div class="flex items-center gap-2">
+        <!-- Prompts Sub-View Inside Profile (De-Boxed Reflection Library) -->
+        <div id="profile-prompts-content" class="hidden space-y-4 pb-20">
+          <div class="flex items-center justify-between gap-2 pb-0.5">
+            <div class="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onclick="openProfileSubView('main')"
-                title="Back to Karma"
-                class="tactile-btn w-7 h-7 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center"
+                title="Back to Profile"
+                aria-label="Back to Profile"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
               </button>
-              <p class="text-xs font-semibold uppercase tracking-wider text-coral">Prompts</p>
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-bold text-primarytext leading-tight truncate">Prompts</h3>
+                <p id="prompts-header-summary" class="text-xs text-secondarytext tabular-nums truncate">Journal reflection questions</p>
+              </div>
             </div>
-            <button type="button" onclick="openProfileSubView('main')" class="text-xs text-secondarytext hover:text-primarytext">
-              ← Back to Karma
-            </button>
           </div>
 
-          <div id="profile-prompts-list" class="space-y-2"></div>
+          <div class="relative">
+            <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              id="prompts-search-input"
+              type="search"
+              oninput="renderProfilePrompts()"
+              placeholder="Search prompts..."
+              class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+            />
+          </div>
+
+          <div id="profile-prompts-list"></div>
         </div>
 
         <!-- Settings Sub-View Inside Profile (Grouped Matte Ledger Lists, De-Boxed) -->
@@ -2982,17 +2975,17 @@
         <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[88%] overflow-y-auto no-scrollbar">
           <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
           <div class="flex items-center justify-between">
-            <h3 class="font-display text-lg font-bold text-primarytext">Add Reflection Prompt</h3>
+            <h3 id="prompt-modal-title" class="font-display text-lg font-bold text-primarytext">Add Reflection Prompt</h3>
             <button type="button" onclick="closePromptAddModal()" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition" title="Close">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
           <form onsubmit="handleAddProfilePrompt(event)" class="space-y-4">
             <div class="space-y-1.5">
-              <label class="text-xs font-medium text-secondarytext">Prompt question</label>
+              <label for="new-prompt-input" class="text-xs font-medium text-secondarytext">Prompt question</label>
               <input id="new-prompt-input" type="text" required placeholder="e.g. What gave me the most clarity today?" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
             </div>
-            <button type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Add Prompt</button>
+            <button id="prompt-modal-submit-btn" type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Save Prompt</button>
           </form>
         </div>
       </div>
@@ -23850,6 +23843,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         settings: document.getElementById('profile-settings-content'),
       };
 
+      const topHeaderEl = document.getElementById('profile-top-header');
+      if (topHeaderEl) topHeaderEl.classList.toggle('hidden', viewName !== 'main');
+
       Object.entries(views).forEach(([key, el]) => {
         if (el) el.classList.toggle('hidden', key !== viewName);
       });
@@ -23926,14 +23922,23 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (modalEl) modalEl.classList.toggle('hidden', !(showFab && state.promptAddModalOpen));
     }
 
-    function openPromptAddModal() {
+    function openPromptAddModal(editIdx = null) {
+      state.editingPromptIndex = typeof editIdx === 'number' && editIdx >= 0 && editIdx < state.journalPrompts.length ? editIdx : null;
       state.promptAddModalOpen = true;
+      const titleEl = document.getElementById('prompt-modal-title');
+      const submitEl = document.getElementById('prompt-modal-submit-btn');
+      const inputEl = document.getElementById('new-prompt-input');
+      const isEditing = state.editingPromptIndex !== null;
+      if (titleEl) titleEl.textContent = isEditing ? 'Edit Reflection Prompt' : 'Add Reflection Prompt';
+      if (submitEl) submitEl.textContent = isEditing ? 'Save Changes' : 'Add Prompt';
+      if (inputEl) inputEl.value = isEditing ? state.journalPrompts[state.editingPromptIndex] || '' : '';
       syncPromptsFabVisibility();
       setTimeout(() => document.getElementById('new-prompt-input')?.focus(), 40);
     }
 
     function closePromptAddModal() {
       state.promptAddModalOpen = false;
+      state.editingPromptIndex = null;
       syncPromptsFabVisibility();
     }
 
@@ -24884,6 +24889,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return;
       }
 
+      const summaryEl = document.getElementById('topics-header-summary');
+      if (summaryEl) {
+        const totalSkills = state.topics.reduce((acc, t) => acc + (computeTopicStats(t).subtopicCount || 0), 0);
+        summaryEl.textContent = `${state.topics.length} ${state.topics.length === 1 ? 'topic' : 'topics'} · ${totalSkills} skills`;
+      }
+
       if (filterBarEl) {
         filterBarEl.innerHTML = ['All', ...LIFE_AREAS]
           .map((area) => {
@@ -24893,12 +24904,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <button
                 type="button"
                 onclick="setTopicAreaFilter('${area}')"
-                class="tactile-btn px-3 py-1 rounded-full text-[11px] whitespace-nowrap transition flex items-center gap-1.5 ${
-                  active ? 'bg-coral text-onaccent font-semibold' : 'bg-cardbg border border-borderline text-secondarytext hover:text-primarytext font-medium'
+                class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 transition inline-flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
+                    : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
                 }"
               >
                 <span>${area}</span>
-                <span class="text-[10px] ${active ? 'text-onaccent/80' : 'text-mutedtext'}">${count}</span>
+                <span class="text-[11px] tabular-nums ${active ? 'text-secondarytext' : 'text-mutedtext'}">${count}</span>
               </button>
             `;
           })
@@ -24912,75 +24925,77 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           : state.topics.filter((t) => t.lifeArea === state.activeTopicAreaFilter);
 
       if (filteredTopics.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-mutedtext text-center py-6">No topics in ${escapeHtml(state.activeTopicAreaFilter)} yet.</p>`;
+        listEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
+            <p class="font-display text-sm font-bold text-primarytext">No topics in ${escapeHtml(state.activeTopicAreaFilter)}</p>
+            <p class="text-xs text-secondarytext">Tap the + button to start a new skill tree.</p>
+          </div>
+        `;
         return;
       }
 
       const sorted = [...filteredTopics].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || a.id - b.id);
-      listEl.innerHTML = sorted
-        .map((topic) => {
-          const stats = computeTopicStats(topic);
-          const barPct = stats.isMaxLevel ? 100 : stats.levelProgressPct;
-          const levelColor = stats.isMaxLevel ? 'text-lime' : 'text-coral';
-          const barBg = stats.isMaxLevel ? 'bg-lime' : 'bg-coral';
-          return `
-            <div
-              data-topic-card-id="${topic.id}"
-              onpointerdown="startTopicCardDrag(event, ${topic.id})"
-              onclick="if (!state.topicDragDidMove) openTopicDetail(${topic.id})"
-              class="select-none touch-pan-y cursor-pointer bg-cardbg border ${topic.pinned ? 'border-coral/50' : 'border-borderline hover:border-coral/60'} rounded-2xl p-3.5 space-y-2.5 transition-shadow"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span class="w-8 h-8 rounded-xl bg-pillbg border border-borderline ${levelColor} text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-                    L${stats.level}
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[9.5px] font-bold uppercase tracking-wider text-coral flex-shrink-0">
-                        ${escapeHtml(topic.lifeArea)}
-                      </span>
-                      ${
-                        stats.subtopicCount > 0
-                          ? `<span class="text-[9.5px] font-semibold text-secondarytext whitespace-nowrap">${stats.subtopicCount} sub</span>`
-                          : ''
-                      }
+      listEl.innerHTML = `
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+          ${sorted
+            .map((topic) => {
+              const stats = computeTopicStats(topic);
+              const barPct = stats.isMaxLevel ? 100 : stats.levelProgressPct;
+              const levelColor = stats.isMaxLevel ? 'text-lime' : 'text-coral';
+              const barBg = stats.isMaxLevel ? 'bg-lime' : 'bg-coral';
+              const metaParts = [
+                topic.lifeArea,
+                stats.subtopicCount > 0 ? `${stats.subtopicCount} ${stats.subtopicCount === 1 ? 'skill' : 'skills'}` : null,
+                `${stats.doneMilestones}/${stats.totalMilestones} milestones`,
+                topic.pinned ? 'Pinned' : null,
+              ].filter(Boolean);
+              return `
+                <div
+                  data-topic-card-id="${topic.id}"
+                  onpointerdown="startTopicCardDrag(event, ${topic.id})"
+                  onclick="if (!state.topicDragDidMove) openTopicDetail(${topic.id})"
+                  class="select-none touch-pan-y cursor-pointer px-4 py-3.5 space-y-2.5 hover:bg-pillbg/30 transition"
+                >
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                      <p class="font-display text-[14.5px] font-bold text-primarytext truncate leading-snug">${escapeHtml(topic.title)}</p>
+                      <p class="text-xs text-secondarytext truncate tabular-nums">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
                     </div>
-                    <p class="text-xs font-semibold text-primarytext truncate mt-0.5">${escapeHtml(topic.title)}</p>
+                    <div class="flex items-center gap-1 flex-shrink-0" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                      <span class="text-xs font-semibold ${levelColor} tabular-nums mr-1 whitespace-nowrap">
+                        L${stats.level}${stats.isMaxLevel ? ' · MAX' : ` · ${stats.levelProgressPct}%`}
+                      </span>
+                      <button
+                        type="button"
+                        onclick="toggleTopicPin(${topic.id})"
+                        title="${topic.pinned ? 'Unpin topic' : 'Pin topic'}"
+                        aria-label="${topic.pinned ? 'Unpin' : 'Pin'} ${escapeHtml(topic.title)}"
+                        class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg flex items-center justify-center transition ${
+                          topic.pinned ? 'text-coral' : 'text-mutedtext hover:text-primarytext'
+                        }"
+                      >
+                        <svg class="w-4 h-4" fill="${topic.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="removeTopic(${topic.id})"
+                        aria-label="Delete topic ${escapeHtml(topic.title)}"
+                        title="Delete topic"
+                        class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center transition"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
+                    <div class="h-full rounded-full ${barBg} transition-all duration-300" style="width: ${barPct}%;"></div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1 flex-shrink-0" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-                  <button
-                    type="button"
-                    onclick="toggleTopicPin(${topic.id})"
-                    class="tactile-btn px-2 py-1 rounded-full text-[10px] font-semibold border ${
-                      topic.pinned ? 'bg-appbg border-coral/55 text-coral' : 'bg-pillbg border-borderline text-secondarytext hover:text-primarytext'
-                    }"
-                  >${topic.pinned ? 'Pinned' : 'Pin'}</button>
-                  <button
-                    type="button"
-                    onclick="removeTopic(${topic.id})"
-                    aria-label="Delete topic ${escapeHtml(topic.title)}"
-                    title="Delete topic"
-                    class="tactile-btn p-1.5 rounded-full bg-pillbg border border-borderline text-secondarytext hover:text-coral"
-                  >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-[10px]">
-                  <span class="text-secondarytext font-medium">${stats.doneMilestones}/${stats.totalMilestones} milestones · LVL ${stats.level}/${stats.maxLevel}</span>
-                  <span class="font-bold ${levelColor}">${stats.isMaxLevel ? 'MAX' : `${stats.levelProgressPct}%`}</span>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-                  <div class="h-full rounded-full ${barBg} transition-all duration-300" style="width: ${barPct}%;"></div>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+              `;
+            })
+            .join('')}
+        </div>
+      `;
     }
 
     function setTopicsFabBinState(isDragging, isHoveringBin) {
@@ -25153,7 +25168,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const bodyEl = document.getElementById('topic-detail-tab-body');
 
       if (backLabelEl) {
-        backLabelEl.textContent = isSubtopic ? `← Back to ${parentNode.title}` : '← Back to Topics';
+        backLabelEl.textContent = isSubtopic ? parentNode.title : 'Topics';
       }
 
       if (breadcrumbsEl) {
@@ -25163,10 +25178,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             .map((node, idx) => {
               const isLast = idx === chain.length - 1;
               if (isLast) {
-                return `<span class="font-semibold text-primarytext truncate max-w-[140px]">${escapeHtml(node.title)}</span>`;
+                return `<span class="font-semibold text-primarytext truncate max-w-[160px]">${escapeHtml(node.title)}</span>`;
               }
               return `
-                <button type="button" onclick="navigateTopicBreadcrumb(${idx})" class="hover:text-coral transition truncate max-w-[120px]">${escapeHtml(node.title)}</button>
+                <button type="button" onclick="navigateTopicBreadcrumb(${idx})" class="hover:text-coral transition truncate max-w-[140px]">${escapeHtml(node.title)}</button>
                 <span class="text-mutedtext">/</span>
               `;
             })
@@ -25179,10 +25194,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (levelPill) {
         levelPill.textContent = stats.isMaxLevel ? 'LVL 10 · MAX' : `LVL ${stats.level} / ${stats.maxLevel}`;
-        levelPill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap flex-shrink-0 border ${
-          stats.isMaxLevel
-            ? 'bg-pillbg border-borderline text-lime'
-            : 'bg-pillbg border-borderline text-coral'
+        levelPill.className = `text-xs font-semibold tabular-nums whitespace-nowrap flex-shrink-0 ${
+          stats.isMaxLevel ? 'text-lime' : 'text-coral'
         }`;
       }
 
@@ -25196,73 +25209,41 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         subtopicBadgeEl.textContent = `Skill · ${rootTopic.lifeArea}`;
       }
 
+      const unlockedAchievements = topic.achievements.filter((a) => a.unlocked).length;
       if (titleEl) titleEl.textContent = topic.title;
-      if (xpLabelEl) xpLabelEl.textContent = `${stats.doneMilestones}/${stats.totalMilestones} milestones`;
+      if (xpLabelEl) {
+        xpLabelEl.textContent = `${stats.doneMilestones}/${stats.totalMilestones} milestones · ${unlockedAchievements}/${topic.achievements.length} badges`;
+      }
 
       if (progressTrackEl) {
-        const unlockedAchievements = topic.achievements.filter((a) => a.unlocked).length;
-        const isMilestoneActive = state.activeTopicTab === 'milestone';
-        const isAchievementActive = state.activeTopicTab === 'achievement';
         const barPct = stats.isMaxLevel ? 100 : stats.levelProgressPct;
         const levelLabelText = stats.isMaxLevel
-          ? 'Max Level Reached (LVL 10)'
-          : `Level ${stats.level} → Level ${stats.level + 1} (${stats.levelProgressPct}%)`;
+          ? 'Max Level Reached'
+          : `Level ${stats.level} → ${stats.level + 1} · ${stats.levelProgressPct}%`;
 
         progressTrackEl.innerHTML = `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[10.5px] gap-2">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs gap-2 tabular-nums">
               <span class="text-secondarytext font-medium truncate">${levelLabelText}</span>
-              <span class="font-bold ${stats.isMaxLevel ? 'text-lime' : 'text-coral'} whitespace-nowrap">${stats.rawCompletionPct}% total</span>
+              <span class="font-semibold ${stats.isMaxLevel ? 'text-lime' : 'text-coral'} whitespace-nowrap">${stats.rawCompletionPct}% overall</span>
             </div>
             <div class="w-full h-2 rounded-full bg-pillbg overflow-hidden">
               <div id="topic-detail-xp-bar" class="h-full rounded-full ${stats.isMaxLevel ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${barPct}%;"></div>
             </div>
-            <p class="text-[9.5px] text-mutedtext">Starts slow at Level 1 · Accelerates toward Level 10</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-2.5">
-            <button
-              type="button"
-              onclick="setTopicDetailTab('milestone')"
-              class="tactile-btn px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between transition ${
-                isMilestoneActive
-                  ? 'bg-appbg border-coral text-coral font-semibold'
-                  : 'bg-pillbg border-borderline text-secondarytext hover:border-coral hover:text-primarytext font-medium'
-              }"
-            >
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-coral"></span>
-                <span>Milestones</span>
-              </span>
-              <span class="font-bold ${isMilestoneActive ? 'text-coral' : 'text-primarytext'}">${stats.doneMilestones}/${stats.totalMilestones}</span>
-            </button>
-            <button
-              type="button"
-              onclick="setTopicDetailTab('achievement')"
-              class="tactile-btn px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between transition ${
-                isAchievementActive
-                  ? 'bg-appbg border-amber text-amber font-semibold'
-                  : 'bg-pillbg border-borderline text-secondarytext hover:border-amber hover:text-primarytext font-medium'
-              }"
-            >
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber"></span>
-                <span>Achievements</span>
-              </span>
-              <span class="font-bold ${isAchievementActive ? 'text-amber' : 'text-primarytext'}">${unlockedAchievements}/${topic.achievements.length}</span>
-            </button>
           </div>
         `;
       }
 
-      ['branches', 'drills', 'resources'].forEach((t) => {
+      const activeTabNorm = state.activeTopicTab === 'subtopics' ? 'branches' : state.activeTopicTab;
+      ['branches', 'drills', 'milestone', 'achievement', 'resources'].forEach((t) => {
         const btn = document.getElementById(`topic-tab-${t}`);
         if (!btn) return;
-        const active = state.activeTopicTab === t;
-        btn.classList.toggle('bg-coral', active);
-        btn.classList.toggle('text-onaccent', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('text-secondarytext', !active);
-        btn.classList.toggle('font-medium', !active);
+        const active = activeTabNorm === t;
+        btn.className = `tactile-btn min-h-[38px] pb-2.5 pt-1 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition ${
+          active
+            ? 'border-coral text-primarytext font-semibold'
+            : 'border-transparent text-secondarytext hover:text-primarytext font-medium'
+        }`;
       });
 
       if (!bodyEl) return;
@@ -26892,17 +26873,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const autoCountEl = document.getElementById('routines-tab-automate-count');
 
       const isAutomate = state.routinesSubTab === 'automate';
-      if (notesCountEl) notesCountEl.textContent = `(${state.routines.length})`;
-      if (autoCountEl) autoCountEl.textContent = `(${(state.automations || []).length})`;
+      if (notesCountEl) notesCountEl.textContent = String(state.routines.length);
+      if (autoCountEl) autoCountEl.textContent = String((state.automations || []).length);
 
       if (notesBtn) {
-        notesBtn.className = `tactile-btn py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition ${
-          !isAutomate ? 'bg-coral text-onaccent font-bold' : 'text-secondarytext hover:text-primarytext font-semibold'
+        notesBtn.className = `tactile-btn min-h-[40px] pb-2.5 pt-1 text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border-b-2 transition ${
+          !isAutomate ? 'border-coral text-primarytext font-semibold' : 'border-transparent text-secondarytext hover:text-primarytext font-medium'
         }`;
       }
       if (autoBtn) {
-        autoBtn.className = `tactile-btn py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition ${
-          isAutomate ? 'bg-coral text-onaccent font-bold' : 'text-secondarytext hover:text-primarytext font-semibold'
+        autoBtn.className = `tactile-btn min-h-[40px] pb-2.5 pt-1 text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border-b-2 transition ${
+          isAutomate ? 'border-coral text-primarytext font-semibold' : 'border-transparent text-secondarytext hover:text-primarytext font-medium'
         }`;
       }
       if (notesPanel) notesPanel.classList.toggle('hidden', isAutomate);
@@ -26925,31 +26906,32 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             activeIndex: steps.findIndex((s) => !s.done),
             isComplete: steps.length > 0 && steps.every((s) => s.done),
           };
-      const colorInfo = getStickyNoteColor(r.color);
       const activeStep = prog.activeIndex >= 0 ? steps[prog.activeIndex] : null;
       const driveFiles = Array.isArray(r.driveFiles) ? r.driveFiles : [];
+      const stepSummary =
+        prog.total === 0
+          ? 'No steps yet'
+          : prog.isComplete
+            ? `All ${prog.total} done`
+            : `Step ${prog.activeIndex + 1} of ${prog.total}`;
 
       return `
-        <div data-sticky-note-card="${r.id}" class="bg-cardbg border border-borderline rounded-[22px] overflow-hidden flex flex-col justify-between transition">
-          <div class="h-1.5 w-full" style="background-color:${colorInfo.hex};"></div>
-          <div class="p-3.5 space-y-3 flex-1 flex flex-col">
-            <!-- Header -->
+        <div data-sticky-note-card="${r.id}" class="bg-cardbg/90 border border-borderline/75 rounded-2xl overflow-hidden flex flex-col">
+          <!-- Card Header -->
+          <div class="px-4 pt-3.5 pb-3 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <button
                 type="button"
                 onclick="toggleRoutineExpanded(${r.id})"
-                class="tactile-btn flex-1 min-w-0 text-left space-y-1"
+                class="tactile-btn flex-1 min-w-0 text-left space-y-0.5"
               >
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-pillbg border border-borderline" style="color:${colorInfo.hex};">
-                    ${escapeHtml(r.window || 'Daily')}
-                  </span>
-                  <span class="text-[10px] font-semibold ${prog.isComplete ? 'text-lime' : 'text-secondarytext'}">
-                    ${prog.total === 0 ? 'No steps yet' : prog.isComplete ? 'All steps done ✓' : `Step ${prog.activeIndex + 1} of ${prog.total}`}
-                  </span>
-                </div>
-                <p class="text-sm font-bold text-primarytext leading-snug">${escapeHtml(r.title)}</p>
-                ${r.note ? `<p class="text-[11px] text-secondarytext leading-snug">${escapeHtml(r.note)}</p>` : ''}
+                <p class="font-display text-[15px] font-bold text-primarytext leading-snug truncate">${escapeHtml(r.title)}</p>
+                <p class="text-xs text-secondarytext tabular-nums truncate">
+                  <span>${escapeHtml(r.window || 'Daily')}</span>
+                  <span aria-hidden="true" class="text-mutedtext"> · </span>
+                  <span class="${prog.isComplete ? 'text-lime font-medium' : ''}">${stepSummary}</span>
+                </p>
+                ${r.note ? `<p class="text-xs text-mutedtext leading-snug pt-0.5">${escapeHtml(r.note)}</p>` : ''}
               </button>
 
               <div class="flex items-center gap-0.5 flex-shrink-0">
@@ -26957,159 +26939,159 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   type="button"
                   onclick="openRoutineAddModal('routine', ${r.id})"
                   title="Edit routine"
-                  class="tactile-btn p-1.5 rounded-full text-secondarytext hover:text-primarytext"
+                  aria-label="Edit ${escapeHtml(r.title)}"
+                  class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg text-secondarytext hover:text-primarytext flex items-center justify-center transition"
                 >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                 </button>
                 <button
                   type="button"
                   onclick="toggleRoutineExpanded(${r.id})"
                   title="${r.expanded ? 'Collapse steps' : 'Expand all steps'}"
-                  class="tactile-btn p-1.5 rounded-full text-secondarytext hover:text-primarytext"
+                  aria-label="${r.expanded ? 'Collapse' : 'Expand'} ${escapeHtml(r.title)}"
+                  class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg text-secondarytext hover:text-primarytext flex items-center justify-center transition"
                 >
-                  <svg class="w-3.5 h-3.5 transition-transform ${r.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  <svg class="w-4 h-4 transition-transform ${r.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <button
                   type="button"
                   onclick="removeRoutine(${r.id})"
                   title="Delete routine"
-                  class="tactile-btn p-1.5 rounded-full text-secondarytext hover:text-coral"
+                  aria-label="Delete ${escapeHtml(r.title)}"
+                  class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center transition"
                 >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </div>
             </div>
 
-            <!-- Progress Bar -->
+            <!-- Slim Progress Hairline -->
             <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-300" style="width: ${prog.pct}%; background-color:${colorInfo.hex};"></div>
+              <div class="h-full rounded-full ${prog.isComplete ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${prog.pct}%;"></div>
             </div>
+          </div>
 
-            <!-- Current Active Step Spotlight -->
-            ${
-              activeStep
+          <!-- Next Step Action Row (Flat, Hairline-Separated — No Nested Boxes or Left Stripes) -->
+          ${
+            activeStep
+              ? `
+              <div class="px-4 py-3 border-t border-borderline/60 flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <p class="text-[11px] font-medium text-secondarytext tabular-nums">
+                    Next up${activeStep.duration ? ` · ${escapeHtml(activeStep.duration)}` : ''}
+                  </p>
+                  <p class="text-[13.5px] font-semibold text-primarytext leading-snug">${escapeHtml(activeStep.title)}</p>
+                  ${activeStep.note ? `<p class="text-xs text-mutedtext">${escapeHtml(activeStep.note)}</p>` : ''}
+                </div>
+                <button
+                  type="button"
+                  onclick="completeCurrentStickyNoteStep(${r.id})"
+                  class="tactile-btn min-h-[36px] px-3.5 py-1.5 rounded-xl bg-coral/15 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap shrink-0 transition"
+                >
+                  ${prog.activeIndex + 1 < prog.total ? 'Done' : 'Finish'}
+                </button>
+              </div>
+            `
+              : prog.isComplete
                 ? `
-                <div class="rounded-2xl bg-pillbg border border-borderline p-3 space-y-2" style="border-left: 3px solid ${colorInfo.hex};">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${colorInfo.hex};">Current Step ${prog.activeIndex + 1}</span>
-                    ${activeStep.duration ? `<span class="text-[10px] font-semibold text-secondarytext">${escapeHtml(activeStep.duration)}</span>` : ''}
-                  </div>
-                  <p class="text-xs font-semibold text-primarytext leading-snug">${escapeHtml(activeStep.title)}</p>
-                  ${activeStep.note ? `<p class="text-[11px] text-secondarytext">${escapeHtml(activeStep.note)}</p>` : ''}
-                  <button
-                    type="button"
-                    onclick="completeCurrentStickyNoteStep(${r.id})"
-                    class="tactile-btn w-full py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
-                    style="background-color:${colorInfo.hex}; color:#141414;"
-                  >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                    <span>${prog.activeIndex + 1 < prog.total ? 'Complete &amp; Next Step →' : 'Complete Final Step ✓'}</span>
+                <div class="px-4 py-3 border-t border-borderline/60 flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-lime">Completed all ${prog.total} steps</span>
+                  <button type="button" onclick="resetRoutineSteps(${r.id})" class="tactile-btn min-h-[34px] px-3 py-1 rounded-lg hover:bg-pillbg text-xs font-medium text-secondarytext hover:text-primarytext transition">
+                    Restart
                   </button>
                 </div>
               `
-                : prog.isComplete
-                  ? `
-                  <div class="rounded-2xl bg-pillbg border border-borderline px-3 py-2.5 flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-lime">All ${prog.total} steps completed!</span>
-                    <button type="button" onclick="resetRoutineSteps(${r.id})" class="tactile-btn px-2.5 py-1 rounded-lg bg-cardbg border border-borderline text-[10.5px] font-semibold text-primarytext hover:border-coral">
-                      Restart
-                    </button>
-                  </div>
-                `
-                  : ''
-            }
+                : ''
+          }
 
-            <!-- Full Step-by-Step Sequence (Expanded) -->
-            ${
-              r.expanded
-                ? `
-                <div class="space-y-1.5 pt-0.5">
-                  ${steps
-                    .map(
-                      (s, idx) => `
-                      <div class="bg-pillbg border ${idx === prog.activeIndex ? 'border-coral' : 'border-borderline'} rounded-xl px-2.5 py-2 flex items-start justify-between gap-2">
-                        <button
-                          type="button"
-                          onclick="toggleRoutineStepDone(${r.id}, '${s.id}')"
-                          class="tactile-btn flex items-start gap-2 min-w-0 flex-1 text-left"
-                        >
-                          <span class="w-5 h-5 mt-0.5 rounded-full border-2 flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition ${
-                            s.done ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-cardbg text-secondarytext'
-                          }">
-                            ${s.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : idx + 1}
-                          </span>
-                          <div class="min-w-0 flex-1">
-                            <p class="text-xs leading-snug ${s.done ? 'line-through text-secondarytext' : 'text-primarytext font-medium'}">${escapeHtml(s.title)}</p>
-                            ${s.note ? `<p class="text-[10.5px] text-mutedtext mt-0.5">${escapeHtml(s.note)}</p>` : ''}
-                          </div>
-                        </button>
-                        <div class="flex items-center gap-0.5 flex-shrink-0">
-                          ${s.duration ? `<span class="text-[10px] text-secondarytext mr-1">${escapeHtml(s.duration)}</span>` : ''}
-                          ${idx > 0 ? `<button type="button" onclick="moveRoutineStep(${r.id}, '${s.id}', -1)" title="Move step up" class="p-1 text-secondarytext hover:text-primarytext"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>` : ''}
-                          ${idx < steps.length - 1 ? `<button type="button" onclick="moveRoutineStep(${r.id}, '${s.id}', 1)" title="Move step down" class="p-1 text-secondarytext hover:text-primarytext"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>` : ''}
-                          <button type="button" onclick="removeRoutineStep(${r.id}, '${s.id}')" title="Remove step" class="p-1 text-secondarytext hover:text-coral">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                          </button>
+          <!-- Expanded Step Sequence (Clean Hairline Rows) -->
+          ${
+            r.expanded
+              ? `
+              <div class="border-t border-borderline/60 divide-y divide-borderline/45">
+                ${steps
+                  .map(
+                    (s, idx) => `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 ${idx === prog.activeIndex ? 'bg-pillbg/35' : ''}">
+                      <button
+                        type="button"
+                        onclick="toggleRoutineStepDone(${r.id}, '${s.id}')"
+                        class="tactile-btn flex items-start gap-2.5 min-w-0 flex-1 text-left"
+                      >
+                        <span class="w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center text-[10px] font-semibold flex-shrink-0 transition ${
+                          s.done
+                            ? 'bg-coral border-coral text-onaccent'
+                            : idx === prog.activeIndex
+                              ? 'border-coral text-coral'
+                              : 'border-borderline text-mutedtext'
+                        }">
+                          ${s.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : idx + 1}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                          <p class="text-[13px] leading-snug ${s.done ? 'line-through text-mutedtext' : 'text-primarytext font-medium'}">${escapeHtml(s.title)}</p>
+                          ${s.note ? `<p class="text-xs text-mutedtext mt-0.5">${escapeHtml(s.note)}</p>` : ''}
                         </div>
+                      </button>
+                      <div class="flex items-center gap-0.5 flex-shrink-0">
+                        ${s.duration ? `<span class="text-[11px] text-mutedtext tabular-nums mr-1">${escapeHtml(s.duration)}</span>` : ''}
+                        ${idx > 0 ? `<button type="button" onclick="moveRoutineStep(${r.id}, '${s.id}', -1)" title="Move step up" aria-label="Move step up" class="w-7 h-7 rounded-full hover:bg-pillbg text-mutedtext hover:text-primarytext flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>` : ''}
+                        ${idx < steps.length - 1 ? `<button type="button" onclick="moveRoutineStep(${r.id}, '${s.id}', 1)" title="Move step down" aria-label="Move step down" class="w-7 h-7 rounded-full hover:bg-pillbg text-mutedtext hover:text-primarytext flex items-center justify-center transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>` : ''}
+                        <button type="button" onclick="removeRoutineStep(${r.id}, '${s.id}')" title="Remove step" aria-label="Remove step" class="w-7 h-7 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center transition">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                       </div>
-                    `
-                    )
-                    .join('')}
+                    </div>
+                  `
+                  )
+                  .join('')}
 
-                  <form onsubmit="handleAddRoutineStep(event, ${r.id})" class="flex items-center gap-1.5 pt-1">
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                  <form onsubmit="handleAddRoutineStep(event, ${r.id})" class="flex items-center gap-1.5 flex-1 min-w-0">
                     <input
                       id="${idPrefix}new-routine-step-${r.id}"
                       data-step-title="1"
                       type="text"
-                      placeholder="Add next step..."
-                      class="flex-1 bg-pillbg text-[11px] text-primarytext placeholder-mutedtext px-3 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none"
+                      placeholder="Add step..."
+                      class="flex-1 min-w-0 bg-transparent text-xs text-primarytext placeholder-mutedtext py-1.5 focus:outline-none"
                     />
                     <input
                       id="${idPrefix}new-routine-step-dur-${r.id}"
                       data-step-dur="1"
                       type="text"
                       placeholder="5m"
-                      class="w-12 bg-pillbg text-[11px] text-primarytext placeholder-mutedtext px-2 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none text-center"
+                      class="w-11 bg-pillbg/60 text-[11px] text-primarytext placeholder-mutedtext px-1.5 py-1.5 rounded-lg focus:outline-none text-center tabular-nums"
                     />
-                    <button type="submit" title="Add step" class="tactile-btn w-8 h-8 rounded-xl bg-coral text-onaccent flex items-center justify-center flex-shrink-0">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    </button>
+                    <button type="submit" title="Add step" class="tactile-btn min-h-[32px] px-2.5 rounded-lg hover:bg-pillbg text-xs font-semibold text-coral transition whitespace-nowrap">Add</button>
                   </form>
+                  ${
+                    prog.done > 0 && !prog.isComplete
+                      ? `<button type="button" onclick="resetRoutineSteps(${r.id})" class="tactile-btn min-h-[32px] px-2 rounded-lg hover:bg-pillbg text-xs font-medium text-mutedtext hover:text-primarytext whitespace-nowrap transition">Reset</button>`
+                      : ''
+                  }
                 </div>
-              `
-                : ''
-            }
+              </div>
+            `
+              : ''
+          }
 
-            <!-- Attached Google Drive Files -->
-            ${
-              driveFiles.length > 0
-                ? `<div class="flex flex-wrap gap-1.5 pt-1 border-t border-borderline/60">
-                    ${driveFiles
-                      .map(
-                        (f) => `
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-pillbg border border-borderline text-[10.5px] text-primarytext max-w-full">
-                          ${f.iconLink ? `<img src="${escapeHtml(f.iconLink)}" alt="" class="w-3 h-3 flex-shrink-0" />` : ''}
-                          <a href="${escapeHtml(f.webViewLink || '#')}" target="_blank" rel="noopener noreferrer" class="truncate max-w-[140px] hover:text-coral transition">${escapeHtml(f.name || 'Drive File')}</a>
-                          <button type="button" onclick="removeRoutineNoteDriveFile(${r.id}, '${escapeHtml(f.id)}')" class="text-secondarytext hover:text-coral font-bold">&times;</button>
-                        </span>
-                      `
-                      )
-                      .join('')}
-                  </div>`
-                : ''
-            }
-
-            <!-- Card Footer Actions -->
-            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-borderline/60 mt-auto flex-wrap">
-              <button
-                type="button"
-                onclick="resetRoutineSteps(${r.id})"
-                class="tactile-btn px-2 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-[10.5px] font-semibold text-secondarytext hover:text-primarytext"
-              >
-                Reset Steps
-              </button>
-            </div>
-          </div>
+          <!-- Attached Google Drive Files -->
+          ${
+            driveFiles.length > 0
+              ? `<div class="px-4 py-2.5 border-t border-borderline/60 flex flex-wrap gap-2">
+                  ${driveFiles
+                    .map(
+                      (f) => `
+                      <span class="inline-flex items-center gap-1.5 text-xs text-secondarytext max-w-full">
+                        ${f.iconLink ? `<img src="${escapeHtml(f.iconLink)}" alt="" class="w-3.5 h-3.5 flex-shrink-0" />` : ''}
+                        <a href="${escapeHtml(f.webViewLink || '#')}" target="_blank" rel="noopener noreferrer" class="truncate max-w-[160px] hover:text-coral transition">${escapeHtml(f.name || 'Drive File')}</a>
+                        <button type="button" onclick="removeRoutineNoteDriveFile(${r.id}, '${escapeHtml(f.id)}')" class="text-mutedtext hover:text-coral px-1">&times;</button>
+                      </span>
+                    `
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
         </div>
       `;
     }
@@ -27355,131 +27337,111 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const rules = Array.isArray(state.automations) ? state.automations : [];
       if (rules.length === 0) {
         listEl.innerHTML = `
-          <div class="bg-cardbg border border-borderline rounded-[22px] p-6 text-center space-y-2">
-            <p class="text-xs font-semibold text-primarytext">No Automations yet</p>
-            <p class="text-[11px] text-secondarytext">Build If → Then rules using Google Maps places, schedule times, or day compartments to launch your Step-by-Step Sticky Notes automatically.</p>
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
+            <p class="font-display text-sm font-bold text-primarytext">No automations yet</p>
+            <p class="text-xs text-secondarytext">Tap the + button to build If → Then rules from places, times, or day windows.</p>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = rules
-        .map((rule) => {
-          const actions = Array.isArray(rule.actions) ? rule.actions : [];
-          const needsGps =
-            rule.trigger?.type === 'location_arrive' ||
-            rule.trigger?.type === 'location_leave' ||
-            rule.trigger?.type === 'task_arrive';
+      listEl.innerHTML = `
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+          ${rules
+            .map((rule) => {
+              const actions = Array.isArray(rule.actions) ? rule.actions : [];
+              const needsGps =
+                rule.trigger?.type === 'location_arrive' ||
+                rule.trigger?.type === 'location_leave' ||
+                rule.trigger?.type === 'task_arrive';
 
-          let liveDistHtml = '';
-          const logic = getRoutinesLogic();
-          if (
-            logic &&
-            state.liveLocation?.active &&
-            state.liveLocation.position &&
-            (rule.trigger?.type === 'location_arrive' || rule.trigger?.type === 'location_leave') &&
-            typeof rule.trigger.lat === 'number' &&
-            typeof rule.trigger.lng === 'number'
-          ) {
-            const dist = logic.haversineDistanceMeters(
-              state.liveLocation.position.lat,
-              state.liveLocation.position.lng,
-              rule.trigger.lat,
-              rule.trigger.lng
-            );
-            if (dist !== null) {
-              const inside = dist <= (Number(rule.trigger.radiusMeters) || 150);
-              liveDistHtml = `<span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${
-                inside ? 'bg-lime/20 text-lime' : 'bg-pillbg text-secondarytext'
-              }">${inside ? 'Inside zone' : `${logic.formatDistanceMeters(dist)} away`}</span>`;
-            }
-          }
+              let statusMeta = formatShortRunTime(rule.lastRunAt);
+              let statusTone = 'text-mutedtext';
+              const logic = getRoutinesLogic();
+              if (
+                logic &&
+                state.liveLocation?.active &&
+                state.liveLocation.position &&
+                (rule.trigger?.type === 'location_arrive' || rule.trigger?.type === 'location_leave') &&
+                typeof rule.trigger.lat === 'number' &&
+                typeof rule.trigger.lng === 'number'
+              ) {
+                const dist = logic.haversineDistanceMeters(
+                  state.liveLocation.position.lat,
+                  state.liveLocation.position.lng,
+                  rule.trigger.lat,
+                  rule.trigger.lng
+                );
+                if (dist !== null) {
+                  const inside = dist <= (Number(rule.trigger.radiusMeters) || 150);
+                  statusMeta = inside ? 'Inside zone' : `${logic.formatDistanceMeters(dist)} away`;
+                  statusTone = inside ? 'text-lime font-medium' : 'text-secondarytext';
+                }
+              } else if (needsGps && !state.liveLocation?.active) {
+                statusMeta = `${statusMeta} · Needs GPS`;
+                statusTone = 'text-amber';
+              }
 
-          return `
-            <div class="bg-cardbg border border-borderline rounded-[22px] p-3.5 space-y-3 ${rule.enabled ? '' : 'opacity-70'}">
-              <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <p class="text-sm font-bold text-primarytext truncate">${escapeHtml(rule.name)}</p>
-                    ${needsGps && !state.liveLocation?.active ? '<span class="px-1.5 py-0.5 rounded-md bg-amber/15 text-amber text-[9.5px] font-semibold">Needs GPS</span>' : ''}
-                    ${liveDistHtml}
+              const actionsSummary =
+                actions.length === 0
+                  ? 'No actions configured'
+                  : actions.map((act) => describeAutomationAction(act)).join(' · ');
+
+              return `
+                <div class="px-4 py-3.5 space-y-2.5 ${rule.enabled ? '' : 'opacity-65'}">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                      <p class="font-display text-[14.5px] font-bold text-primarytext truncate">${escapeHtml(rule.name)}</p>
+                      <p class="text-xs ${statusTone} truncate tabular-nums">${escapeHtml(statusMeta)}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onclick="toggleAutomationEnabled('${escapeHtml(rule.id)}')"
+                      role="switch"
+                      aria-checked="${rule.enabled ? 'true' : 'false'}"
+                      class="tactile-btn w-11 h-6 rounded-full border p-0.5 flex items-center flex-shrink-0 transition ${
+                        rule.enabled ? 'bg-coral border-coral justify-end' : 'bg-pillbg border-borderline justify-start'
+                      }"
+                    >
+                      <span class="w-4 h-4 rounded-full ${rule.enabled ? 'bg-onaccent' : 'bg-secondarytext'}"></span>
+                    </button>
                   </div>
-                  <p class="text-[10.5px] text-secondarytext mt-0.5">${escapeHtml(formatShortRunTime(rule.lastRunAt))}</p>
-                </div>
 
-                <button
-                  type="button"
-                  onclick="toggleAutomationEnabled('${escapeHtml(rule.id)}')"
-                  role="switch"
-                  aria-checked="${rule.enabled ? 'true' : 'false'}"
-                  class="tactile-btn w-11 h-6 rounded-full border p-0.5 flex items-center flex-shrink-0 transition ${
-                    rule.enabled ? 'bg-coral border-coral justify-end' : 'bg-pillbg border-borderline justify-start'
-                  }"
-                >
-                  <span class="w-4 h-4 rounded-full ${rule.enabled ? 'bg-onaccent' : 'bg-secondarytext'}"></span>
-                </button>
-              </div>
+                  <div class="space-y-1 text-xs leading-relaxed">
+                    <p class="text-secondarytext truncate">
+                      <span class="font-semibold text-primarytext mr-1.5">If</span>${escapeHtml(describeAutomationTrigger(rule.trigger))}
+                    </p>
+                    <p class="text-secondarytext truncate">
+                      <span class="font-semibold text-primarytext mr-1.5">Then</span>${escapeHtml(actionsSummary)}
+                    </p>
+                  </div>
 
-              <!-- IF -> THEN Visual Flow -->
-              <div class="space-y-2">
-                <div class="bg-pillbg border border-borderline rounded-xl px-3 py-2 flex items-center gap-2">
-                  <span class="px-1.5 py-0.5 rounded bg-coral/20 text-coral text-[9.5px] font-extrabold uppercase tracking-wider flex-shrink-0">IF</span>
-                  <span class="text-xs font-medium text-primarytext truncate">${escapeHtml(describeAutomationTrigger(rule.trigger))}</span>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onclick="runAutomationNow('${escapeHtml(rule.id)}')"
+                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-lg bg-coral/15 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap transition"
+                    >Run now</button>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onclick="openAutomationModal('${escapeHtml(rule.id)}')"
+                        class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium text-secondarytext hover:text-primarytext transition"
+                      >Edit</button>
+                      <button
+                        type="button"
+                        onclick="deleteAutomationRule('${escapeHtml(rule.id)}')"
+                        class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium text-mutedtext hover:text-red-400 transition"
+                      >Delete</button>
+                    </div>
+                  </div>
                 </div>
-
-                <div class="pl-3 flex items-center gap-1.5 text-[10px] font-bold text-mutedtext">
-                  <span>↓</span>
-                  <span>THEN</span>
-                </div>
-
-                <div class="space-y-1">
-                  ${
-                    actions.length === 0
-                      ? `<p class="text-[11px] text-mutedtext px-2">No actions configured.</p>`
-                      : actions
-                          .map(
-                            (act, idx) => `
-                            <div class="bg-pillbg/75 border border-borderline rounded-xl px-3 py-1.5 flex items-center gap-2">
-                              <span class="w-4 h-4 rounded-full bg-lime/20 text-lime text-[9.5px] font-extrabold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                              <span class="text-xs text-primarytext truncate">${escapeHtml(describeAutomationAction(act))}</span>
-                            </div>
-                          `
-                          )
-                          .join('')
-                  }
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderline/60">
-                <button
-                  type="button"
-                  onclick="runAutomationNow('${escapeHtml(rule.id)}')"
-                  class="tactile-btn px-3 py-1.5 rounded-xl bg-coral text-onaccent text-[11px] font-bold flex items-center gap-1.5"
-                >
-                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <span>Run Now</span>
-                </button>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="openAutomationModal('${escapeHtml(rule.id)}')"
-                    class="tactile-btn px-2.5 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-[11px] font-semibold text-secondarytext hover:text-primarytext"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onclick="deleteAutomationRule('${escapeHtml(rule.id)}')"
-                    class="tactile-btn px-2.5 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-red-500/60 text-[11px] font-semibold text-red-400"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+              `;
+            })
+            .join('')}
+        </div>
+      `;
     }
 
     function toggleAutomationEnabled(ruleId) {
@@ -27973,46 +27935,66 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function renderProfilePrompts() {
       const listEl = document.getElementById('profile-prompts-list');
+      const summaryEl = document.getElementById('prompts-header-summary');
+      const searchEl = document.getElementById('prompts-search-input');
       if (!listEl) return;
 
-      if (state.journalPrompts.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-mutedtext text-center py-6">No prompts saved yet. Tap + to add one.</p>`;
+      const totalCount = state.journalPrompts.length;
+      if (summaryEl) {
+        summaryEl.textContent = `${totalCount} ${totalCount === 1 ? 'reflection prompt' : 'reflection prompts'}`;
+      }
+
+      const query = (searchEl?.value || '').trim().toLowerCase();
+      const filtered = state.journalPrompts
+        .map((text, idx) => ({ text, idx }))
+        .filter((item) => !query || item.text.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
+            <p class="font-display text-sm font-bold text-primarytext">${totalCount === 0 ? 'No prompts yet' : 'No matching prompts'}</p>
+            <p class="text-xs text-secondarytext">${totalCount === 0 ? 'Tap the + button to save reflection questions for your Journal.' : 'Try a different search term.'}</p>
+          </div>
+        `;
         return;
       }
 
-      listEl.innerHTML = state.journalPrompts
-        .map(
-          (prompt, idx) => `
-          <div class="bg-cardbg border border-borderline rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-start gap-2.5 min-w-0 flex-1">
-              <span class="w-7 h-7 rounded-xl bg-pillbg border border-borderline text-coral flex items-center justify-center flex-shrink-0 mt-0.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
-              </span>
-              <p class="text-xs font-medium text-primarytext leading-snug break-words">${escapeHtml(prompt)}</p>
-            </div>
+      listEl.innerHTML = `
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+          ${filtered
+            .map(
+              ({ text, idx }) => `
+              <div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-pillbg/30 transition">
+                <button
+                  type="button"
+                  onclick="openPromptAddModal(${idx})"
+                  title="Tap to edit prompt"
+                  class="min-w-0 flex-1 text-left text-[13.5px] font-medium text-primarytext hover:text-coral leading-relaxed break-words transition"
+                >${escapeHtml(text)}</button>
 
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <button
-                type="button"
-                onclick="useProfilePromptInJournal(${idx})"
-                title="Insert into Journal"
-                class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-[10.5px] font-semibold text-coral whitespace-nowrap"
-              >
-                Use
-              </button>
-              <button
-                type="button"
-                onclick="removeProfilePrompt(${idx})"
-                title="Remove prompt"
-                class="tactile-btn p-1.5 rounded-full text-secondarytext hover:text-coral flex-shrink-0"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    onclick="useProfilePromptInJournal(${idx})"
+                    title="Insert into Journal"
+                    class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-coral/12 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap transition"
+                  >Use</button>
+                  <button
+                    type="button"
+                    onclick="removeProfilePrompt(${idx})"
+                    title="Remove prompt"
+                    aria-label="Remove prompt"
+                    class="tactile-btn w-9 h-9 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center flex-shrink-0 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
     }
 
     function handleAddProfilePrompt(e) {
@@ -28020,8 +28002,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const input = document.getElementById('new-prompt-input');
       const val = input ? input.value.trim() : '';
       if (!val) return;
-      state.journalPrompts.unshift(val);
+      if (typeof state.editingPromptIndex === 'number' && state.editingPromptIndex >= 0 && state.editingPromptIndex < state.journalPrompts.length) {
+        state.journalPrompts[state.editingPromptIndex] = val;
+      } else {
+        state.journalPrompts.unshift(val);
+      }
       input.value = '';
+      state.editingPromptIndex = null;
       state.promptAddModalOpen = false;
       syncAllProfileFabs();
       syncProfileActionCounts();

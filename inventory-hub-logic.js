@@ -816,15 +816,15 @@ export function renderInventoryHub() {
   const fashionPane = document.getElementById('inventory-fashion-pane');
   const hubWorkspace = document.getElementById('inventory-hub-workspace');
 
-  // Sync top 4-section switcher styles
+  // Sync top 4-section underline tabs (eliminates double segmented-bar stacking)
   INVENTORY_SECTIONS.forEach((sec) => {
     const btn = document.getElementById(`inventory-sec-${sec}`);
     if (!btn) return;
     const active = hub.activeSection === sec;
-    btn.className = `tactile-btn min-h-[40px] py-2 px-2 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
+    btn.className = `tactile-btn min-h-[40px] pb-2.5 pt-1 px-0.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition ${
       active
-        ? 'bg-coral text-onaccent font-semibold'
-        : 'text-secondarytext hover:text-primarytext font-medium'
+        ? 'border-coral text-primarytext font-semibold'
+        : 'border-transparent text-secondarytext hover:text-primarytext font-medium'
     }`;
   });
 
@@ -865,12 +865,16 @@ function syncDriveHeaderButtonFallback() {
   const connected = isDriveConnected();
   if (connected) {
     const user = window.GoogleIntegrations?.getDriveUserInfo?.();
+    driveActionBtn.className =
+      'tactile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl hover:bg-cardbg text-xs font-medium text-secondarytext hover:text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition';
     driveActionBtn.innerHTML = `
-      <svg class="w-3.5 h-3.5 text-lime flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      <svg class="w-3.5 h-3.5 text-lime flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
       <span class="truncate max-w-[110px]">Drive Linked</span>
     `;
     driveActionBtn.title = `Connected: ${user?.email || 'Google Drive'}`;
   } else {
+    driveActionBtn.className =
+      'tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral text-xs font-medium text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition';
     driveActionBtn.innerHTML = `
       <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -900,9 +904,6 @@ function renderToolsSectionHtml(hub) {
     status: hubUi.toolStatus,
     query: hubUi.toolQuery,
   });
-  const readyCount = hub.tools.filter((t) => t.status === 'Ready').length;
-  const maintenanceCount = hub.tools.filter((t) => t.status === 'Needs Maintenance').length;
-  const lentCount = hub.tools.filter((t) => t.status === 'Lent Out').length;
 
   const categoryButtons = ['All', ...TOOL_CATEGORIES]
     .map((cat) => {
@@ -911,44 +912,26 @@ function renderToolsSectionHtml(hub) {
         <button
           type="button"
           data-tool-cat="${escapeHtml(cat)}"
-          class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition border ${
+          class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
             active
-              ? 'bg-coral text-onaccent border-coral font-semibold'
-              : 'bg-cardbg border-borderline text-secondarytext hover:text-primarytext font-medium'
+              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
+              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
           }"
         >${escapeHtml(cat)}</button>
       `;
     })
     .join('');
 
-  const statusButtons = ['All', ...TOOL_STATUSES]
-    .map((st) => {
-      const active = hubUi.toolStatus === st;
-      return `
-        <button
-          type="button"
-          data-tool-status-filter="${escapeHtml(st)}"
-          class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap shrink-0 transition ${
-            active
-              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
-              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
-          }"
-        >${escapeHtml(st)}</button>
-      `;
-    })
-    .join('');
-
-  const cardsHtml =
+  const listHtml =
     filtered.length === 0
       ? `
-        <div class="bg-cardbg border border-borderline rounded-2xl p-6 text-center space-y-2">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-2">
           <p class="font-display text-sm font-bold text-primarytext">No tools match this view</p>
-          <p class="text-xs text-secondarytext">Add hardware, tech gear, or everyday tools with the + button below.</p>
-          <button type="button" id="tools-empty-add-btn" class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">Add Tool</button>
+          <p class="text-xs text-secondarytext">Tap the + button to log hardware, tech gear, or everyday tools.</p>
         </div>
       `
       : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
           ${filtered
             .map((tool) => {
               const metaParts = [
@@ -958,44 +941,31 @@ function renderToolsSectionHtml(hub) {
                 tool.quantity > 1 ? `Qty ${tool.quantity}` : null,
               ].filter(Boolean);
               return `
-                <article class="bg-cardbg border border-borderline rounded-2xl p-3.5 flex flex-col gap-3">
-                  <div class="flex items-start gap-3 min-w-0">
-                    <button type="button" data-tool-edit="${escapeHtml(tool.id)}" class="flex-shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-xl" title="Edit ${escapeHtml(tool.name)}">
-                      ${renderItemThumbnailHtml(tool, 'tools')}
-                    </button>
-                    <div class="min-w-0 flex-1 space-y-1">
-                      <button type="button" data-tool-edit="${escapeHtml(tool.id)}" class="block w-full text-left font-display text-sm font-bold text-primarytext hover:text-coral transition truncate">
-                        ${escapeHtml(tool.name)}
-                      </button>
-                      <p class="text-xs text-secondarytext truncate tabular-nums">
-                        ${metaParts.map((m) => escapeHtml(m)).join(' · ')}
-                      </p>
-                      <p class="text-xs font-medium ${toolStatusToneClass(tool.status)}">
-                        ${escapeHtml(tool.status)}
-                      </p>
-                      ${tool.notes ? `<p class="text-xs text-mutedtext line-clamp-2 pt-0.5">${escapeHtml(tool.notes)}</p>` : ''}
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderline/60">
+                <div class="px-4 py-3.5 flex items-center gap-3 hover:bg-pillbg/30 transition">
+                  ${tool.driveFileId ? `<button type="button" data-tool-edit="${escapeHtml(tool.id)}" class="flex-shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">${renderItemThumbnailHtml(tool, 'tools')}</button>` : ''}
+                  <button type="button" data-tool-edit="${escapeHtml(tool.id)}" class="min-w-0 flex-1 text-left space-y-0.5">
+                    <p class="text-[14px] font-semibold text-primarytext truncate">${escapeHtml(tool.name)}</p>
+                    <p class="text-xs text-secondarytext truncate tabular-nums">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
+                    ${tool.notes ? `<p class="text-xs text-mutedtext truncate pt-0.5">${escapeHtml(tool.notes)}</p>` : ''}
+                  </button>
+                  <div class="flex items-center gap-1 flex-shrink-0">
                     <button
                       type="button"
                       data-tool-cycle-status="${escapeHtml(tool.id)}"
-                      class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-primarytext whitespace-nowrap"
-                    >Cycle Status</button>
-                    <div class="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        data-tool-to-cart="${escapeHtml(tool.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap"
-                      >Add to Cart</button>
-                      <button
-                        type="button"
-                        data-tool-edit="${escapeHtml(tool.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-primarytext whitespace-nowrap"
-                      >Edit</button>
-                    </div>
+                      title="Tap to cycle status"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium ${toolStatusToneClass(tool.status)} whitespace-nowrap transition"
+                    >${escapeHtml(tool.status)}</button>
+                    <button
+                      type="button"
+                      data-tool-to-cart="${escapeHtml(tool.id)}"
+                      title="Add replacement to Shopping Cart"
+                      aria-label="Add ${escapeHtml(tool.name)} to Cart"
+                      class="tactile-btn w-9 h-9 rounded-full hover:bg-pillbg text-secondarytext hover:text-primarytext flex items-center justify-center transition"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+                    </button>
                   </div>
-                </article>
+                </div>
               `;
             })
             .join('')}
@@ -1003,29 +973,34 @@ function renderToolsSectionHtml(hub) {
       `;
 
   return `
-    <div class="space-y-3.5">
-      <div class="flex items-center justify-between gap-2 text-xs text-secondarytext tabular-nums px-0.5">
-        <span>${readyCount} Ready · ${maintenanceCount} Maintenance · ${lentCount} Lent Out</span>
-        <button type="button" id="tools-quick-add-btn" class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-cardbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap">+ Tool</button>
+    <div class="space-y-3">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="tools-search-input"
+            type="search"
+            value="${escapeHtml(hubUi.toolQuery)}"
+            placeholder="Search tools or locations..."
+            class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+          />
+        </div>
+        <select
+          id="tools-status-select"
+          aria-label="Filter by status"
+          class="min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl px-3 py-2 text-xs font-medium text-primarytext focus:outline-none shrink-0"
+        >
+          ${['All', ...TOOL_STATUSES].map((st) => `<option value="${escapeHtml(st)}" ${hubUi.toolStatus === st ? 'selected' : ''}>${st === 'All' ? 'All Status' : escapeHtml(st)}</option>`).join('')}
+        </select>
       </div>
 
-      <div class="space-y-2">
-        <input
-          id="tools-search-input"
-          type="search"
-          value="${escapeHtml(hubUi.toolQuery)}"
-          placeholder="Search tools, locations, or brands..."
-          class="w-full min-h-[42px] bg-cardbg border border-borderline focus:border-coral rounded-xl px-3.5 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
-        />
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          ${categoryButtons}
-        </div>
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          ${statusButtons}
-        </div>
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+        ${categoryButtons}
       </div>
 
-      ${cardsHtml}
+      ${listHtml}
     </div>
   `;
 }
@@ -1046,20 +1021,15 @@ function bindToolsSectionEvents() {
     }
   });
 
-  document.getElementById('tools-quick-add-btn')?.addEventListener('click', () => openHubAddModal('tools'));
-  document.getElementById('tools-empty-add-btn')?.addEventListener('click', () => openHubAddModal('tools'));
+  document.getElementById('tools-status-select')?.addEventListener('change', (e) => {
+    hubUi.toolStatus = e.target.value || 'All';
+    playHubSfx('tick');
+    renderInventoryHub();
+  });
 
   root.querySelectorAll('[data-tool-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       hubUi.toolCategory = btn.getAttribute('data-tool-cat') || 'All';
-      playHubSfx('tick');
-      renderInventoryHub();
-    });
-  });
-
-  root.querySelectorAll('[data-tool-status-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      hubUi.toolStatus = btn.getAttribute('data-tool-status-filter') || 'All';
       playHubSfx('tick');
       renderInventoryHub();
     });
@@ -1121,9 +1091,6 @@ function renderCareSectionHtml(hub) {
     stockFilter: hubUi.careStock,
     query: hubUi.careQuery,
   });
-  const inStockCount = hub.care.filter((c) => c.stockLevel === 'In Stock').length;
-  const lowCount = hub.care.filter((c) => c.stockLevel === 'Running Low').length;
-  const outCount = hub.care.filter((c) => c.stockLevel === 'Out').length;
 
   const categoryButtons = ['All', ...CARE_CATEGORIES]
     .map((cat) => {
@@ -1132,48 +1099,26 @@ function renderCareSectionHtml(hub) {
         <button
           type="button"
           data-care-cat="${escapeHtml(cat)}"
-          class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition border ${
+          class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
             active
-              ? 'bg-coral text-onaccent border-coral font-semibold'
-              : 'bg-cardbg border-borderline text-secondarytext hover:text-primarytext font-medium'
+              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
+              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
           }"
         >${escapeHtml(cat)}</button>
       `;
     })
     .join('');
 
-  const stockFilters = [
-    { id: 'All', label: 'All Stock' },
-    { id: 'LowOrOut', label: 'Needs Restock' },
-    { id: 'In Stock', label: 'In Stock' },
-  ]
-    .map((f) => {
-      const active = hubUi.careStock === f.id;
-      return `
-        <button
-          type="button"
-          data-care-stock-filter="${escapeHtml(f.id)}"
-          class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap shrink-0 transition ${
-            active
-              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
-              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
-          }"
-        >${escapeHtml(f.label)}</button>
-      `;
-    })
-    .join('');
-
-  const cardsHtml =
+  const listHtml =
     filtered.length === 0
       ? `
-        <div class="bg-cardbg border border-borderline rounded-2xl p-6 text-center space-y-2">
-          <p class="font-display text-sm font-bold text-primarytext">No Personal Care & Health items here</p>
-          <p class="text-xs text-secondarytext">Track skincare, supplements, grooming, and health essentials with stock alerts.</p>
-          <button type="button" id="care-empty-add-btn" class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">Add Item</button>
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-2">
+          <p class="font-display text-sm font-bold text-primarytext">No Personal Care &amp; Health items</p>
+          <p class="text-xs text-secondarytext">Tap the + button to track skincare, supplements, grooming, and health essentials.</p>
         </div>
       `
       : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
           ${filtered
             .map((item) => {
               const exp = computeExpiryStatus(item.expiryDate);
@@ -1185,49 +1130,34 @@ function renderCareSectionHtml(hub) {
               const expColor =
                 exp.state === 'expired' ? 'text-coral font-medium' : exp.state === 'soon' ? 'text-amber font-medium' : 'text-mutedtext';
               return `
-                <article class="bg-cardbg border border-borderline rounded-2xl p-3.5 flex flex-col gap-3">
-                  <div class="flex items-start gap-3 min-w-0">
-                    <button type="button" data-care-edit="${escapeHtml(item.id)}" class="flex-shrink-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-xl" title="Edit ${escapeHtml(item.name)}">
-                      ${renderItemThumbnailHtml(item, 'care')}
-                    </button>
-                    <div class="min-w-0 flex-1 space-y-1">
-                      <button type="button" data-care-edit="${escapeHtml(item.id)}" class="block w-full text-left font-display text-sm font-bold text-primarytext hover:text-coral transition truncate">
-                        ${escapeHtml(item.name)}
-                      </button>
-                      <p class="text-xs text-secondarytext truncate">
-                        ${metaParts.map((m) => escapeHtml(m)).join(' · ')}
-                      </p>
-                      <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-xs tabular-nums">
-                        <span class="font-medium ${careStockToneClass(item.stockLevel)}">${escapeHtml(item.stockLevel)}</span>
-                        ${exp.label ? `<span class="text-mutedtext" aria-hidden="true">·</span><span class="${expColor}">${escapeHtml(exp.label)}</span>` : ''}
-                      </div>
-                      ${item.notes ? `<p class="text-xs text-mutedtext line-clamp-2 pt-0.5">${escapeHtml(item.notes)}</p>` : ''}
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderline/60">
+                <div class="px-4 py-3.5 flex items-center gap-3 hover:bg-pillbg/30 transition">
+                  ${item.driveFileId ? `<button type="button" data-care-edit="${escapeHtml(item.id)}" class="flex-shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral">${renderItemThumbnailHtml(item, 'care')}</button>` : ''}
+                  <button type="button" data-care-edit="${escapeHtml(item.id)}" class="min-w-0 flex-1 text-left space-y-0.5">
+                    <p class="text-[14px] font-semibold text-primarytext truncate">${escapeHtml(item.name)}</p>
+                    <p class="text-xs text-secondarytext truncate">
+                      ${metaParts.map((m) => escapeHtml(m)).join(' · ')}
+                      ${exp.label ? ` <span class="text-mutedtext" aria-hidden="true">·</span> <span class="${expColor} tabular-nums">${escapeHtml(exp.label)}</span>` : ''}
+                    </p>
+                    ${item.notes ? `<p class="text-xs text-mutedtext truncate pt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+                  </button>
+                  <div class="flex items-center gap-1 flex-shrink-0">
                     <button
                       type="button"
                       data-care-cycle-stock="${escapeHtml(item.id)}"
-                      class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-primarytext whitespace-nowrap"
-                    >Update Stock</button>
-                    <div class="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        data-care-to-cart="${escapeHtml(item.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                          needsRestock && !inCartAlready
-                            ? 'bg-coral text-onaccent'
-                            : 'bg-pillbg border border-borderline hover:border-coral text-primarytext'
-                        }"
-                      >${inCartAlready ? 'In Cart +1' : 'Add to Cart'}</button>
-                      <button
-                        type="button"
-                        data-care-edit="${escapeHtml(item.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-primarytext whitespace-nowrap"
-                      >Edit</button>
-                    </div>
+                      title="Tap to cycle stock level"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium ${careStockToneClass(item.stockLevel)} whitespace-nowrap transition"
+                    >${escapeHtml(item.stockLevel)}</button>
+                    <button
+                      type="button"
+                      data-care-to-cart="${escapeHtml(item.id)}"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+                        needsRestock && !inCartAlready
+                          ? 'bg-coral/15 hover:bg-coral text-coral hover:text-onaccent'
+                          : 'hover:bg-pillbg text-secondarytext hover:text-primarytext'
+                      }"
+                    >${inCartAlready ? 'In Cart' : 'Restock'}</button>
                   </div>
-                </article>
+                </div>
               `;
             })
             .join('')}
@@ -1235,29 +1165,36 @@ function renderCareSectionHtml(hub) {
       `;
 
   return `
-    <div class="space-y-3.5">
-      <div class="flex items-center justify-between gap-2 text-xs text-secondarytext tabular-nums px-0.5">
-        <span>${inStockCount} In Stock · ${lowCount} Low · ${outCount} Out</span>
-        <button type="button" id="care-quick-add-btn" class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-cardbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap">+ Care Item</button>
+    <div class="space-y-3">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="care-search-input"
+            type="search"
+            value="${escapeHtml(hubUi.careQuery)}"
+            placeholder="Search skincare, supplements..."
+            class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+          />
+        </div>
+        <select
+          id="care-stock-select"
+          aria-label="Filter by stock level"
+          class="min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl px-3 py-2 text-xs font-medium text-primarytext focus:outline-none shrink-0"
+        >
+          <option value="All" ${hubUi.careStock === 'All' ? 'selected' : ''}>All Stock</option>
+          <option value="LowOrOut" ${hubUi.careStock === 'LowOrOut' ? 'selected' : ''}>Needs Restock</option>
+          <option value="In Stock" ${hubUi.careStock === 'In Stock' ? 'selected' : ''}>In Stock</option>
+        </select>
       </div>
 
-      <div class="space-y-2">
-        <input
-          id="care-search-input"
-          type="search"
-          value="${escapeHtml(hubUi.careQuery)}"
-          placeholder="Search skincare, supplements, grooming..."
-          class="w-full min-h-[42px] bg-cardbg border border-borderline focus:border-coral rounded-xl px-3.5 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
-        />
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          ${categoryButtons}
-        </div>
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          ${stockFilters}
-        </div>
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+        ${categoryButtons}
       </div>
 
-      ${cardsHtml}
+      ${listHtml}
     </div>
   `;
 }
@@ -1278,20 +1215,15 @@ function bindCareSectionEvents() {
     }
   });
 
-  document.getElementById('care-quick-add-btn')?.addEventListener('click', () => openHubAddModal('care'));
-  document.getElementById('care-empty-add-btn')?.addEventListener('click', () => openHubAddModal('care'));
+  document.getElementById('care-stock-select')?.addEventListener('change', (e) => {
+    hubUi.careStock = e.target.value || 'All';
+    playHubSfx('tick');
+    renderInventoryHub();
+  });
 
   root.querySelectorAll('[data-care-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       hubUi.careCategory = btn.getAttribute('data-care-cat') || 'All';
-      playHubSfx('tick');
-      renderInventoryHub();
-    });
-  });
-
-  root.querySelectorAll('[data-care-stock-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      hubUi.careStock = btn.getAttribute('data-care-stock-filter') || 'All';
       playHubSfx('tick');
       renderInventoryHub();
     });
@@ -1365,10 +1297,10 @@ function renderCartSectionHtml(hub) {
         <button
           type="button"
           data-cart-target-filter="${escapeHtml(sec.id)}"
-          class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition border ${
+          class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
             active
-              ? 'bg-coral text-onaccent border-coral font-semibold'
-              : 'bg-cardbg border-borderline text-secondarytext hover:text-primarytext font-medium'
+              ? 'bg-pillbg text-primarytext font-semibold border border-borderline'
+              : 'text-secondarytext hover:text-primarytext font-medium border border-transparent'
           }"
         >${escapeHtml(sec.label)}</button>
       `;
@@ -1378,9 +1310,9 @@ function renderCartSectionHtml(hub) {
   const checkedBannerHtml =
     stats.checkedCount > 0
       ? `
-        <div class="bg-cardbg border border-borderline rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-primarytext tabular-nums">${stats.checkedCount} checked item${stats.checkedCount > 1 ? 's' : ''} ready</span>
-          <button type="button" id="cart-move-checked-btn" class="tactile-btn min-h-[38px] px-3.5 py-1.5 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-primarytext tabular-nums">${stats.checkedCount} checked item${stats.checkedCount > 1 ? 's' : ''}</span>
+          <button type="button" id="cart-move-checked-btn" class="tactile-btn min-h-[36px] px-3.5 py-1.5 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">
             Move Checked to Inventory
           </button>
         </div>
@@ -1390,34 +1322,28 @@ function renderCartSectionHtml(hub) {
   const listHtml =
     filtered.length === 0
       ? `
-        <div class="bg-cardbg border border-borderline rounded-2xl p-6 text-center space-y-2">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-2">
           <p class="font-display text-sm font-bold text-primarytext">Shopping Cart is clear</p>
-          <p class="text-xs text-secondarytext">Add items to buy here, or tap "Add to Cart" on any Tool or Personal Care item.</p>
-          <button type="button" id="cart-empty-add-btn" class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">Add to Cart</button>
+          <p class="text-xs text-secondarytext">Tap the + button to add items, or tap Restock from Tools or Care &amp; Health.</p>
         </div>
       `
       : `
-        <div class="space-y-2.5">
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
           ${filtered
             .map((item) => {
               const lineTotal = item.estimatedPrice > 0 ? formatPrice(item.estimatedPrice * item.quantity) : '';
               const metaParts = [
-                targetSectionLabel(item.targetSection),
-                item.category || null,
+                item.targetSection === 'care' ? 'Care & Health' : targetSectionLabel(item.targetSection),
                 item.store || null,
               ].filter(Boolean);
-              const moveLabel =
-                item.targetSection === 'other'
-                  ? 'Mark Bought'
-                  : `Bought → ${item.targetSection === 'care' ? 'Care' : targetSectionLabel(item.targetSection)}`;
               return `
-                <article class="bg-cardbg border border-borderline rounded-2xl p-3.5 space-y-3 ${item.checked ? 'opacity-80' : ''}">
+                <div class="px-4 py-3.5 space-y-2.5 hover:bg-pillbg/25 transition ${item.checked ? 'opacity-70' : ''}">
                   <div class="flex items-start gap-3 min-w-0">
                     <button
                       type="button"
                       data-cart-toggle-check="${escapeHtml(item.id)}"
                       aria-label="${item.checked ? 'Uncheck' : 'Check'} ${escapeHtml(item.name)}"
-                      class="tactile-btn w-6 h-6 mt-0.5 rounded-lg border flex items-center justify-center flex-shrink-0 transition ${
+                      class="tactile-btn w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center flex-shrink-0 transition ${
                         item.checked
                           ? 'bg-coral border-coral text-onaccent'
                           : 'bg-pillbg border-borderline hover:border-coral text-transparent'
@@ -1426,46 +1352,37 @@ function renderCartSectionHtml(hub) {
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     </button>
 
-                    ${item.driveFileId ? renderItemThumbnailHtml(item, 'cart') : ''}
+                    ${item.driveFileId ? `<button type="button" data-cart-edit="${escapeHtml(item.id)}" class="flex-shrink-0 rounded-xl">${renderItemThumbnailHtml(item, 'cart')}</button>` : ''}
 
-                    <div class="min-w-0 flex-1 space-y-1">
-                      <div class="flex items-start justify-between gap-2">
-                        <button type="button" data-cart-edit="${escapeHtml(item.id)}" class="text-left font-display text-sm font-bold text-primarytext hover:text-coral transition truncate ${item.checked ? 'line-through text-secondarytext' : ''}">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <button type="button" data-cart-edit="${escapeHtml(item.id)}" class="text-left text-[14px] font-semibold text-primarytext hover:text-coral transition truncate ${item.checked ? 'line-through text-secondarytext' : ''}">
                           ${escapeHtml(item.name)}
                         </button>
                         ${lineTotal ? `<span class="text-xs font-semibold text-primarytext tabular-nums flex-shrink-0">${escapeHtml(lineTotal)}</span>` : ''}
                       </div>
                       <p class="text-xs text-secondarytext truncate">
                         ${metaParts.map((m) => escapeHtml(m)).join(' · ')}
-                      </p>
-                      <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-xs">
+                        <span class="text-mutedtext" aria-hidden="true"> · </span>
                         <span class="font-medium ${priorityToneClass(item.priority)}">${escapeHtml(item.priority)}</span>
-                        ${item.url ? `<span class="text-mutedtext" aria-hidden="true">·</span><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-coral hover:underline">Open Link</a>` : ''}
-                      </div>
-                      ${item.notes ? `<p class="text-xs text-mutedtext line-clamp-2 pt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+                        ${item.url ? ` <span class="text-mutedtext" aria-hidden="true">·</span> <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-coral hover:underline">Link</a>` : ''}
+                      </p>
                     </div>
                   </div>
 
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderline/60 flex-wrap">
-                    <div class="inline-flex items-center gap-1 bg-pillbg border border-borderline rounded-xl p-0.5">
-                      <button type="button" data-cart-qty-dec="${escapeHtml(item.id)}" aria-label="Decrease quantity" class="tactile-btn w-8 h-8 rounded-lg hover:bg-cardbg text-sm font-semibold text-primarytext flex items-center justify-center">−</button>
-                      <span class="min-w-[26px] text-center text-xs font-semibold text-primarytext tabular-nums">${item.quantity}</span>
-                      <button type="button" data-cart-qty-inc="${escapeHtml(item.id)}" aria-label="Increase quantity" class="tactile-btn w-8 h-8 rounded-lg hover:bg-cardbg text-sm font-semibold text-primarytext flex items-center justify-center">+</button>
+                  <div class="flex items-center justify-between gap-2 pl-8">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-cart-qty-dec="${escapeHtml(item.id)}" aria-label="Decrease quantity" class="tactile-btn w-7 h-7 rounded-lg bg-pillbg/80 hover:bg-pillbg text-sm font-medium text-primarytext flex items-center justify-center">−</button>
+                      <span class="min-w-[24px] text-center text-xs font-semibold text-primarytext tabular-nums">${item.quantity}</span>
+                      <button type="button" data-cart-qty-inc="${escapeHtml(item.id)}" aria-label="Increase quantity" class="tactile-btn w-7 h-7 rounded-lg bg-pillbg/80 hover:bg-pillbg text-sm font-medium text-primarytext flex items-center justify-center">+</button>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        data-cart-purchase="${escapeHtml(item.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap"
-                      >${escapeHtml(moveLabel)}</button>
-                      <button
-                        type="button"
-                        data-cart-edit="${escapeHtml(item.id)}"
-                        class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-medium text-primarytext whitespace-nowrap"
-                      >Edit</button>
-                    </div>
+                    <button
+                      type="button"
+                      data-cart-purchase="${escapeHtml(item.id)}"
+                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-lg bg-coral/15 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap transition"
+                    >${item.targetSection === 'other' ? 'Mark Bought' : 'Bought → Move'}</button>
                   </div>
-                </article>
+                </div>
               `;
             })
             .join('')}
@@ -1473,25 +1390,24 @@ function renderCartSectionHtml(hub) {
       `;
 
   return `
-    <div class="space-y-3.5">
-      <div class="flex items-center justify-between gap-2 text-xs text-secondarytext tabular-nums px-0.5">
-        <span>${stats.totalUnits} unit${stats.totalUnits === 1 ? '' : 's'} · Est. $${stats.totalEstimated.toFixed(2)}</span>
-        <button type="button" id="cart-quick-add-btn" class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-cardbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap">+ Cart Item</button>
-      </div>
-
+    <div class="space-y-3">
       ${checkedBannerHtml}
 
-      <div class="space-y-2">
+      <div class="relative">
+        <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
         <input
           id="cart-search-input"
           type="search"
           value="${escapeHtml(hubUi.cartQuery)}"
           placeholder="Search shopping cart or store..."
-          class="w-full min-h-[42px] bg-cardbg border border-borderline focus:border-coral rounded-xl px-3.5 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+          class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
         />
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          ${targetFilters}
-        </div>
+      </div>
+
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+        ${targetFilters}
       </div>
 
       ${listHtml}
