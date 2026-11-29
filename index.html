@@ -37,11 +37,11 @@
             mutedtext: 'rgb(var(--color-mutedtext) / <alpha-value>)',
             coral: 'rgb(var(--color-accent) / <alpha-value>)',
             onaccent: 'rgb(var(--color-on-accent) / <alpha-value>)',
-            lime: '#81C953',
-            emerald: '#169859',
-            sky: '#6EA8D8',
-            amber: '#F6C244',
-            plum: '#C47B9B',
+            lime: 'rgb(var(--color-success) / <alpha-value>)',
+            emerald: 'rgb(var(--color-success) / <alpha-value>)',
+            sky: 'rgb(var(--color-accent) / <alpha-value>)',
+            amber: 'rgb(var(--color-warning) / <alpha-value>)',
+            plum: 'rgb(var(--color-secondarytext) / <alpha-value>)',
           },
         },
       },
@@ -62,25 +62,31 @@
       --color-accent: 242 139 130;
       --color-on-accent: 20 20 20;
       --color-accent-hex: #F28B82;
-      --color-secondary-1: 111 196 154;
-      --color-secondary-1-hex: #6FC49A;
-      --color-secondary-1-fg: 20 20 20;
-      --color-secondary-2: 126 168 214;
-      --color-secondary-2-hex: #7EA8D6;
+      --color-success: 110 176 128;
+      --color-success-hex: #6EB080;
+      --color-warning: 208 166 94;
+      --color-warning-hex: #D0A65E;
+      --color-danger: 224 108 108;
+      --color-danger-hex: #E06C6C;
+      --color-secondary-1: 196 112 105;
+      --color-secondary-1-hex: #C47069;
+      --color-secondary-1-fg: 245 245 247;
+      --color-secondary-2: 214 164 159;
+      --color-secondary-2-hex: #D6A49F;
       --color-secondary-2-fg: 20 20 20;
-      --color-secondary-3: 229 185 106;
-      --color-secondary-3-hex: #E5B96A;
-      --color-secondary-3-fg: 20 20 20;
-      --color-ring-physical: #6FC49A;
-      --color-ring-physical-soft: #4F9874;
+      --color-secondary-3: 134 134 142;
+      --color-secondary-3-hex: #86868E;
+      --color-secondary-3-fg: 245 245 247;
+      --color-ring-physical: #8A8A94;
+      --color-ring-physical-soft: #64646E;
       --color-ring-mental: #F28B82;
-      --color-ring-mental-soft: #C6675F;
-      --color-ring-gained: #E5B96A;
-      --color-ring-gained-soft: #BA8F46;
+      --color-ring-mental-soft: #C47069;
+      --color-ring-gained: #6EB080;
+      --color-ring-gained-soft: #528A62;
       --color-pocket-schedule: #F28B82;
-      --color-pocket-notes: #7EA8D6;
-      --color-pocket-journal: #6FC49A;
-      --color-pocket-archive: #E5B96A;
+      --color-pocket-notes: #D4D4D8;
+      --color-pocket-journal: #B4B4BC;
+      --color-pocket-archive: #8A8A94;
     }
 
     .carrom-pocket-btn {
@@ -88,26 +94,28 @@
       border-width: 1px;
       border-style: solid;
       border-color: rgb(var(--color-borderline));
-      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease;
+      color: rgb(var(--color-secondarytext));
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease;
     }
     .carrom-pocket-btn:hover {
       background-color: rgb(var(--color-pillbg));
+      color: rgb(var(--color-primarytext));
     }
     .carrom-pocket-btn[data-carrom-flick="scheduling"] {
-      color: var(--color-pocket-schedule);
-      border-color: color-mix(in srgb, var(--color-pocket-schedule) 48%, rgb(var(--color-borderline)));
+      color: rgb(var(--color-accent));
+      border-color: color-mix(in srgb, rgb(var(--color-accent)) 46%, rgb(var(--color-borderline)));
     }
     .carrom-pocket-btn[data-carrom-flick="notes"] {
-      color: var(--color-pocket-notes);
-      border-color: color-mix(in srgb, var(--color-pocket-notes) 48%, rgb(var(--color-borderline)));
+      color: rgb(var(--color-primarytext));
+      border-color: rgb(var(--color-borderline));
     }
     .carrom-pocket-btn[data-carrom-flick="journal"] {
-      color: var(--color-pocket-journal);
-      border-color: color-mix(in srgb, var(--color-pocket-journal) 48%, rgb(var(--color-borderline)));
+      color: rgb(var(--color-primarytext));
+      border-color: rgb(var(--color-borderline));
     }
     .carrom-pocket-btn[data-carrom-flick="archive"] {
-      color: var(--color-pocket-archive);
-      border-color: color-mix(in srgb, var(--color-pocket-archive) 44%, rgb(var(--color-borderline)));
+      color: rgb(var(--color-mutedtext));
+      border-color: rgb(var(--color-borderline) / 0.85);
     }
 
     body {
@@ -470,33 +478,25 @@
         transform 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--sd-in-delay, 0ms);
     }
     .speed-dial-circle {
-      --sd-slot-rgb: var(--color-accent);
       width: 48px;
       height: 48px;
       border-radius: 9999px;
       background-color: var(--speed-dial-circle-bg);
-      background-image: linear-gradient(
-        180deg,
-        rgb(var(--sd-slot-rgb) / 0.13) 0%,
-        rgb(var(--sd-slot-rgb) / 0.03) 100%
-      );
-      color: rgb(var(--sd-slot-rgb));
-      border: 1.5px solid color-mix(in srgb, rgb(var(--sd-slot-rgb)) 42%, rgb(var(--color-borderline)));
+      color: rgb(var(--color-accent));
+      border: 1.5px solid color-mix(in srgb, rgb(var(--color-accent)) 45%, rgb(var(--color-borderline)));
       box-shadow: var(--speed-dial-circle-shadow);
       transform: scale(0.84);
       transition:
         transform 240ms cubic-bezier(0.34, 1.38, 0.64, 1) var(--sd-in-delay, 0ms),
         border-color 140ms ease,
-        background-color 140ms ease;
+        background-color 140ms ease,
+        color 140ms ease;
     }
-    .speed-dial-circle[data-palette-slot="1"] {
-      --sd-slot-rgb: var(--color-secondary-1);
-    }
-    .speed-dial-circle[data-palette-slot="2"] {
-      --sd-slot-rgb: var(--color-secondary-2);
-    }
+    .speed-dial-circle[data-palette-slot="1"],
+    .speed-dial-circle[data-palette-slot="2"],
     .speed-dial-circle[data-palette-slot="3"] {
-      --sd-slot-rgb: var(--color-secondary-3);
+      color: rgb(var(--color-primarytext));
+      border-color: rgb(var(--color-borderline));
     }
     .speed-dial-menu.is-open .speed-dial-circle {
       transform: scale(1);
@@ -504,7 +504,8 @@
     .speed-dial-item:hover .speed-dial-circle {
       transform: scale(1.06);
       background-color: var(--speed-dial-circle-hover-bg);
-      border-color: rgb(var(--sd-slot-rgb) / 0.85);
+      border-color: rgb(var(--color-accent) / 0.8);
+      color: rgb(var(--color-accent));
     }
     .speed-dial-item:active .speed-dial-circle {
       transform: scale(0.93);
@@ -2107,42 +2108,40 @@
                     <span class="text-[13px] font-medium text-primarytext">Physical fatigue</span>
                   </div>
                   <div class="w-full h-2 rounded-full bg-pillbg overflow-hidden">
-                    <div id="bar-physical-fatigue" class="h-full rounded-full transition-all duration-300" style="width: 24%; background: linear-gradient(90deg, var(--color-ring-physical-soft), var(--color-ring-physical));"></div>
+                    <div id="bar-physical-fatigue" class="h-full rounded-full transition-all duration-300" style="width: 24%; background-color: rgb(var(--color-secondarytext) / 0.72);"></div>
                   </div>
                 </div>
-
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[13px] font-medium text-primarytext">Mental drain</span>
                   </div>
                   <div class="w-full h-2 rounded-full bg-pillbg overflow-hidden">
-                    <div id="bar-mental-drain" class="h-full rounded-full transition-all duration-300" style="width: 43%; background: linear-gradient(90deg, var(--color-ring-mental-soft), var(--color-ring-mental));"></div>
+                    <div id="bar-mental-drain" class="h-full rounded-full transition-all duration-300" style="width: 43%; background-color: rgb(var(--color-accent));"></div>
                   </div>
                 </div>
-
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[13px] font-medium text-primarytext">Energy gained</span>
                   </div>
                   <div class="w-full h-2 rounded-full bg-pillbg overflow-hidden">
-                    <div id="bar-energy-gained" class="h-full rounded-full transition-all duration-300" style="width: 62%; background: linear-gradient(90deg, var(--color-ring-gained-soft), var(--color-ring-gained));"></div>
+                    <div id="bar-energy-gained" class="h-full rounded-full transition-all duration-300" style="width: 62%; background-color: rgb(var(--color-success));"></div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Clean 2x2 Library Grid (De-boxed icons, calm neutral counts) -->
+          <!-- Clean 2x2 Library Grid (De-boxed monochrome icons, calm neutral counts) -->
           <div class="border-t border-borderline/60 pt-5 space-y-3">
             <p class="font-display text-base font-bold text-primarytext">Library</p>
             <div class="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onclick="openProfileSubView('topics')"
-                class="tactile-btn bg-cardbg/90 border border-borderline/75 hover:border-borderline rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
               >
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <svg class="w-5 h-5 text-coral" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-2.1-19.5l-3.9 19.5"/></svg>
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-2.1-19.5l-3.9 19.5"/></svg>
                   <span id="profile-topics-count" class="text-sm font-semibold text-secondarytext tabular-nums">4</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Topics</p>
@@ -2151,10 +2150,10 @@
               <button
                 type="button"
                 onclick="openProfileSubView('inventory')"
-                class="tactile-btn bg-cardbg/90 border border-borderline/75 hover:border-borderline rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
               >
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <svg class="w-5 h-5" style="color: rgb(var(--color-secondary-1));" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
                   <span id="profile-inventory-count" class="text-sm font-semibold text-secondarytext tabular-nums">14</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Inventory</p>
@@ -2163,10 +2162,10 @@
               <button
                 type="button"
                 onclick="openProfileSubView('routines')"
-                class="tactile-btn bg-cardbg/90 border border-borderline/75 hover:border-borderline rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
               >
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <svg class="w-5 h-5" style="color: rgb(var(--color-secondary-2));" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                   <span id="profile-routines-count" class="text-sm font-semibold text-secondarytext tabular-nums">3</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Routines</p>
@@ -2175,10 +2174,10 @@
               <button
                 type="button"
                 onclick="openProfileSubView('prompts')"
-                class="tactile-btn bg-cardbg/90 border border-borderline/75 hover:border-borderline rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
               >
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <svg class="w-5 h-5" style="color: rgb(var(--color-secondary-3));" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
                   <span id="profile-prompts-count" class="text-sm font-semibold text-secondarytext tabular-nums">5</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Prompts</p>
@@ -2489,12 +2488,7 @@
                     </div>
                   </div>
                   <div class="flex items-center gap-2 flex-shrink-0">
-                    <div class="flex items-center gap-1">
-                      <span class="w-2 h-2 rounded-full" style="background-color: var(--color-accent-hex);"></span>
-                      <span class="w-2 h-2 rounded-full" style="background-color: var(--color-secondary-1-hex);"></span>
-                      <span class="w-2 h-2 rounded-full" style="background-color: var(--color-secondary-2-hex);"></span>
-                      <span class="w-2 h-2 rounded-full" style="background-color: var(--color-secondary-3-hex);"></span>
-                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full border border-borderline/60" style="background-color: var(--color-accent-hex);"></span>
                     <svg id="settings-chev-theme" class="w-4 h-4 text-mutedtext transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                   </div>
                 </button>
@@ -4159,15 +4153,14 @@
           <div id="task-swipe-deck-pane" class="w-full max-w-[390px] mx-auto flex flex-col justify-center items-center pt-2 pb-1 space-y-6">
             <div id="task-swipe-deck-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
 
-            <!-- Minimal Circular Swipe Action Buttons (Left Energy · Up Urgency · Undo · Down Time · Right Route) -->
+            <!-- Minimal Circular Swipe Action Buttons (Monochrome Matte + Single Accent) -->
             <div class="flex items-center justify-center gap-3.5 sm:gap-4">
               <div class="flex flex-col items-center gap-1.5">
                 <button
                   type="button"
                   onclick="triggerTaskBatchSwipe('left')"
                   title="Batch by Energy (Left)"
-                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline hover:border-lime flex items-center justify-center"
-                  style="color:#81C953;"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral flex items-center justify-center transition"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
                 </button>
@@ -4179,8 +4172,7 @@
                   type="button"
                   onclick="triggerTaskBatchSwipe('up')"
                   title="Batch by Urgency (Up)"
-                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline hover:border-amber flex items-center justify-center"
-                  style="color:#F6C244;"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral flex items-center justify-center transition"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
                 </button>
@@ -4206,8 +4198,7 @@
                   type="button"
                   onclick="triggerTaskBatchSwipe('down')"
                   title="Batch by Time (Down)"
-                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline hover:border-sky flex items-center justify-center"
-                  style="color:#6EA8D8;"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral flex items-center justify-center transition"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4.5l3 2"/></svg>
                 </button>
@@ -4219,8 +4210,7 @@
                   type="button"
                   onclick="triggerTaskBatchSwipe('right')"
                   title="Batch by Location / Route (Right)"
-                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline hover:border-coral flex items-center justify-center"
-                  style="color:#F28B82;"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-coral/60 text-coral hover:bg-coral/10 flex items-center justify-center transition"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                 </button>
@@ -5394,13 +5384,13 @@
   <!-- Full-Screen On-Screen Sketch Overlay -->
   <div id="spatial-screen-sketch-overlay" class="hidden" aria-label="On-screen sketch canvas">
     <canvas id="spatial-screen-sketch-canvas" class="w-full h-full block"></canvas>
-    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[calc(100vw-24px)] spatial-glass-panel rounded-full px-3.5 py-2 flex items-center gap-2 border border-amber/50">
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[calc(100vw-24px)] spatial-glass-panel rounded-full px-3.5 py-2 flex items-center gap-2 border border-borderline">
       <div id="spatial-ss-colors" class="flex items-center gap-1.5">
-        <button type="button" data-color="#F28B82" class="w-5 h-5 rounded-full border-2 border-primarytext scale-110 transition cursor-pointer" style="background:#F28B82"></button>
-        <button type="button" data-color="#F6C244" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#F6C244"></button>
-        <button type="button" data-color="#81C953" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#81C953"></button>
-        <button type="button" data-color="#6EA8D8" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#6EA8D8"></button>
+        <button type="button" data-color="#F28B82" class="w-5 h-5 rounded-full border-2 border-primarytext scale-110 transition cursor-pointer" style="background:rgb(var(--color-accent))"></button>
         <button type="button" data-color="#F5F5F7" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#F5F5F7"></button>
+        <button type="button" data-color="#A1A1AA" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#A1A1AA"></button>
+        <button type="button" data-color="#52525B" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#52525B"></button>
+        <button type="button" data-color="#18181B" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#18181B"></button>
       </div>
       <div class="w-px h-5 bg-borderline mx-0.5"></div>
       <button type="button" id="spatial-ss-undo" class="p-1.5 rounded-full bg-pillbg hover:bg-borderline text-secondarytext hover:text-primarytext border border-borderline transition cursor-pointer" title="Undo">
@@ -5410,7 +5400,7 @@
       <button type="button" id="spatial-ss-cancel" class="p-1.5 rounded-full hover:bg-pillbg text-secondarytext hover:text-primarytext transition cursor-pointer" title="Cancel">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
-      <button type="button" id="spatial-ss-save" class="px-3.5 py-1.5 rounded-full bg-amber hover:opacity-90 text-[#141414] text-xs font-bold transition cursor-pointer whitespace-nowrap">
+      <button type="button" id="spatial-ss-save" class="px-3.5 py-1.5 rounded-full bg-coral hover:opacity-90 text-onaccent text-xs font-bold transition cursor-pointer whitespace-nowrap">
         Save to Inbox
       </button>
     </div>
@@ -5527,7 +5517,7 @@
         </div>
 
         <div id="spatial-island-progress-track" class="absolute bottom-0 left-0 right-0 h-[2px] bg-pillbg/60 pointer-events-none">
-          <div id="spatial-island-progress-fill" class="h-full spatial-island-timer-bar" style="background: linear-gradient(90deg, rgb(var(--color-secondary-1)) 0%, rgb(var(--color-secondary-2)) 50%, rgb(var(--color-secondary-3)) 100%);"></div>
+          <div id="spatial-island-progress-fill" class="h-full spatial-island-timer-bar" style="background-color: rgb(var(--color-accent));"></div>
         </div>
       </div>
     </div>
@@ -8151,7 +8141,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     // =========================================================================
     // DATA, PALETTE & ICON DEFINITIONS
     // =========================================================================
-    const SECONDARY_COLOR_KEYS = ['secondary1', 'secondary2', 'secondary3'];
+    const SECONDARY_COLOR_KEYS = ['coral', 'secondary1', 'secondary2'];
+    const TONAL_PICKER_KEYS = ['coral', 'secondary1', 'secondary2', 'secondary3', 'plum', 'sky'];
     const STANDARD_COLOR_KEYS = [
       'coral',
       'terracotta',
@@ -8166,48 +8157,40 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     ];
 
     const CAPSULE_COLORS = {
-      secondary1: { label: 'Harmony 1', hex: '#6FC49A', text: '#141414', isHarmony: true },
-      secondary2: { label: 'Harmony 2', hex: '#7EA8D6', text: '#141414', isHarmony: true },
-      secondary3: { label: 'Harmony 3', hex: '#E5B96A', text: '#141414', isHarmony: true },
-      coral: { label: 'Coral', hex: '#F28B82', text: '#141414' },
-      terracotta: { label: 'Terracotta', hex: '#E07A5F', text: '#FFFFFF' },
-      amber: { label: 'Amber', hex: '#F6C244', text: '#141414' },
-      lime: { label: 'Lime', hex: '#81C953', text: '#141414' },
-      emerald: { label: 'Emerald', hex: '#169859', text: '#F5F5F7' },
-      teal: { label: 'Teal', hex: '#2DD4BF', text: '#0F1718' },
-      sky: { label: 'Sky', hex: '#6EA8D8', text: '#141414' },
-      indigo: { label: 'Indigo', hex: '#818CF8', text: '#FFFFFF' },
-      plum: { label: 'Plum', hex: '#C47B9B', text: '#141414' },
-      rose: { label: 'Rose', hex: '#F472B6', text: '#141414' },
+      secondary1: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7', isHarmony: true },
+      secondary2: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414', isHarmony: true },
+      secondary3: { label: 'Slate Ink', hex: '#86868E', text: '#F5F5F7', isHarmony: true },
+      coral: { label: 'Primary Accent', hex: '#F28B82', text: '#141414' },
+      terracotta: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7' },
+      amber: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414' },
+      lime: { label: 'Slate Ink', hex: '#86868E', text: '#F5F5F7' },
+      emerald: { label: 'Graphite', hex: '#63636B', text: '#F5F5F7' },
+      teal: { label: 'Stone', hex: '#A1A1AA', text: '#141414' },
+      sky: { label: 'Stone', hex: '#A1A1AA', text: '#141414' },
+      indigo: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7' },
+      plum: { label: 'Graphite', hex: '#63636B', text: '#F5F5F7' },
+      rose: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414' },
     };
 
     function pickRandomSecondaryColorKey() {
-      return SECONDARY_COLOR_KEYS[Math.floor(Math.random() * SECONDARY_COLOR_KEYS.length)] || 'secondary1';
+      return 'coral';
     }
 
     function renderPaletteSwatchesHtml(activeKey, onSelectFnName, ringOffsetCls = 'ring-offset-cardbg', swatchSizeCls = 'w-7 h-7') {
-      const harmonyBtns = SECONDARY_COLOR_KEYS.map((key) => {
+      const normalizedActive = TONAL_PICKER_KEYS.includes(activeKey) ? activeKey : 'coral';
+      const swatchBtns = TONAL_PICKER_KEYS.map((key) => {
         const val = CAPSULE_COLORS[key];
-        const active = key === activeKey;
-        return `<button type="button" onclick="${onSelectFnName}('${key}')" title="${val.label} (Auto)" aria-label="${val.label}" style="background-color:${val.hex};" class="tactile-btn ${swatchSizeCls} rounded-full transition ${
+        const active = key === normalizedActive;
+        return `<button type="button" onclick="${onSelectFnName}('${key}')" title="${val.label}" aria-label="${val.label}" style="background-color:${val.hex};" class="tactile-btn ${swatchSizeCls} rounded-full border border-borderline/60 transition ${
           active ? `ring-2 ring-primarytext ring-offset-2 ${ringOffsetCls} scale-110` : 'opacity-85 hover:opacity-100'
         }"></button>`;
       }).join('');
 
-      const standardBtns = STANDARD_COLOR_KEYS.map((key) => {
-        const val = CAPSULE_COLORS[key];
-        const active = key === activeKey;
-        return `<button type="button" onclick="${onSelectFnName}('${key}')" title="${val.label}" aria-label="${val.label}" style="background-color:${val.hex};" class="tactile-btn ${swatchSizeCls} rounded-full transition ${
-          active ? `ring-2 ring-primarytext ring-offset-2 ${ringOffsetCls} scale-110` : 'opacity-80 hover:opacity-100'
-        }"></button>`;
-      }).join('');
-
       return `
-        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-borderline/60">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-secondarytext">Auto Harmony</span>
-          <div class="flex items-center gap-2.5">${harmonyBtns}</div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-secondarytext">Tonal ink</span>
+          <div class="flex items-center gap-2.5">${swatchBtns}</div>
         </div>
-        <div class="grid grid-cols-5 gap-2.5 place-items-center pt-0.5">${standardBtns}</div>
       `;
     }
 
@@ -9692,32 +9675,33 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function deriveAccentHarmony(accentHex, isLightTheme = false) {
-      const { h, s } = hexToHsl(accentHex);
+      const { h, s, l } = hexToHsl(accentHex);
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const calibrateLightness = (hue, baseDark, baseLight) => {
-        const normH = ((hue % 360) + 360) % 360;
-        const brightZone = normH >= 52 && normH <= 160;
-        if (isLightTheme) return brightZone ? baseLight - 5 : baseLight;
-        return brightZone ? baseDark - 5 : baseDark;
-      };
 
-      const h1 = (h + 148) % 360; // Split-complement fresh counterpart (Physical ring, Journal, Wheel)
-      const h2 = (h + 218) % 360; // Split-complement cool/warm partner (Notes, Wheel, Backdrops)
-      const h3 = (h + 44) % 360;  // Analogous golden bridge (Energy gained, Progress bars, Archive)
+      // Strict Monochrome + 1 Accent: keep all companions on the SAME accent hue (or calibrated neutral ink)
+      const deepS = clamp(s * 0.72, 22, 56);
+      const deepL = isLightTheme ? clamp(l - 10, 24, 42) : clamp(l - 15, 36, 56);
 
-      const s1 = clamp(s * (isLightTheme ? 0.86 : 0.80), isLightTheme ? 44 : 40, isLightTheme ? 66 : 60);
-      const s2 = clamp(s * (isLightTheme ? 0.82 : 0.76), isLightTheme ? 42 : 38, isLightTheme ? 64 : 58);
-      const s3 = clamp(s * (isLightTheme ? 0.88 : 0.84), isLightTheme ? 46 : 42, isLightTheme ? 68 : 62);
+      const softS = clamp(s * 0.44, 16, 40);
+      const softL = isLightTheme ? clamp(l + 16, 52, 68) : clamp(l + 8, 58, 76);
+
+      const slateS = clamp(s * 0.10, 4, 10);
+      const slateL = isLightTheme ? 44 : 55;
+
+      const graphiteL = isLightTheme ? 32 : 41;
+      const stoneL = isLightTheme ? 58 : 66;
 
       return {
-        secondary1: hslToColorTokens(h1, s1, calibrateLightness(h1, 63, 40)),
-        secondary2: hslToColorTokens(h2, s2, calibrateLightness(h2, 65, 42)),
-        secondary3: hslToColorTokens(h3, s3, calibrateLightness(h3, 66, 41)),
+        secondary1: hslToColorTokens(h, deepS, deepL),   // Deep Tonal Accent
+        secondary2: hslToColorTokens(h, softS, softL),   // Soft Tonal Accent
+        secondary3: hslToColorTokens(h, slateS, slateL), // Slate Neutral
+        graphite: hslToColorTokens(h, clamp(s * 0.08, 3, 8), graphiteL),
+        stone: hslToColorTokens(h, clamp(s * 0.08, 3, 8), stoneL),
       };
     }
 
     function getHarmonyTonalScale(baseHex, steps = 6, isLightTheme = false) {
-      const { h, s, l } = hexToHsl(baseHex || '#6FC49A');
+      const { h, s, l } = hexToHsl(baseHex || '#F28B82');
       const count = Math.max(2, steps);
       const shades = [];
       for (let i = 0; i < count; i++) {
@@ -9725,7 +9709,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const shadeL = isLightTheme
           ? Math.max(26, Math.min(72, l + 22 - t * 30))
           : Math.max(30, Math.min(76, l - 18 + t * 26));
-        const shadeS = Math.max(22, Math.min(76, s * (0.72 + t * 0.34)));
+        const shadeS = Math.max(16, Math.min(72, s * (0.58 + t * 0.42)));
         shades.push(hslToColorTokens(h, shadeS, shadeL).hex);
       }
       return shades;
@@ -9762,7 +9746,18 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       root.style.setProperty('--color-on-accent', accent.fg || '20 20 20');
       root.style.setProperty('--color-accent-hex', accent.hex);
 
-      // Auto-derived 3 complementary secondary palette tokens
+      // Calibrated semantic state tokens (strictly muted & legible for Dark vs Light mode)
+      const semSuccess = isLightTheme ? { rgb: '46 125 74', hex: '#2E7D4A' } : { rgb: '110 176 128', hex: '#6EB080' };
+      const semWarning = isLightTheme ? { rgb: '154 103 20', hex: '#9A6714' } : { rgb: '208 166 94', hex: '#D0A65E' };
+      const semDanger = isLightTheme ? { rgb: '185 54 54', hex: '#B93636' } : { rgb: '224 108 108', hex: '#E06C6C' };
+      root.style.setProperty('--color-success', semSuccess.rgb);
+      root.style.setProperty('--color-success-hex', semSuccess.hex);
+      root.style.setProperty('--color-warning', semWarning.rgb);
+      root.style.setProperty('--color-warning-hex', semWarning.hex);
+      root.style.setProperty('--color-danger', semDanger.rgb);
+      root.style.setProperty('--color-danger-hex', semDanger.hex);
+
+      // Monochromatic tonal companions anchored strictly to the single chosen accent + neutral ink
       root.style.setProperty('--color-secondary-1', harmony.secondary1.rgb);
       root.style.setProperty('--color-secondary-1-hex', harmony.secondary1.hex);
       root.style.setProperty('--color-secondary-1-fg', harmony.secondary1.fg);
@@ -9773,35 +9768,49 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       root.style.setProperty('--color-secondary-3-hex', harmony.secondary3.hex);
       root.style.setProperty('--color-secondary-3-fg', harmony.secondary3.fg);
 
-      // Sync live auto-derived secondary colors into shared creation palettes
-      CAPSULE_COLORS.secondary1.hex = harmony.secondary1.hex;
-      CAPSULE_COLORS.secondary1.text = getContrastTextForHex(harmony.secondary1.hex);
-      CAPSULE_COLORS.secondary2.hex = harmony.secondary2.hex;
-      CAPSULE_COLORS.secondary2.text = getContrastTextForHex(harmony.secondary2.hex);
-      CAPSULE_COLORS.secondary3.hex = harmony.secondary3.hex;
-      CAPSULE_COLORS.secondary3.text = getContrastTextForHex(harmony.secondary3.hex);
-      if (typeof STICKY_NOTE_COLORS !== 'undefined' && STICKY_NOTE_COLORS) {
-        STICKY_NOTE_COLORS.secondary1.hex = harmony.secondary1.hex;
-        STICKY_NOTE_COLORS.secondary2.hex = harmony.secondary2.hex;
-        STICKY_NOTE_COLORS.secondary3.hex = harmony.secondary3.hex;
-      }
+      // Sync all object swatch tokens into the unified Monochrome + 1 Accent tonal scale
+      const tonalMap = {
+        coral: { label: 'Primary Accent', hex: accent.hex },
+        secondary1: { label: 'Deep Accent', hex: harmony.secondary1.hex },
+        secondary2: { label: 'Soft Accent', hex: harmony.secondary2.hex },
+        secondary3: { label: 'Slate Ink', hex: harmony.secondary3.hex },
+        plum: { label: 'Graphite', hex: harmony.graphite.hex },
+        sky: { label: 'Stone', hex: harmony.stone.hex },
+        terracotta: { label: 'Deep Accent', hex: harmony.secondary1.hex },
+        amber: { label: 'Soft Accent', hex: harmony.secondary2.hex },
+        lime: { label: 'Slate Ink', hex: harmony.secondary3.hex },
+        emerald: { label: 'Graphite', hex: harmony.graphite.hex },
+        teal: { label: 'Stone', hex: harmony.stone.hex },
+        indigo: { label: 'Deep Accent', hex: harmony.secondary1.hex },
+        rose: { label: 'Soft Accent', hex: harmony.secondary2.hex },
+      };
+      Object.entries(tonalMap).forEach(([key, entry]) => {
+        if (CAPSULE_COLORS[key]) {
+          CAPSULE_COLORS[key].label = entry.label;
+          CAPSULE_COLORS[key].hex = entry.hex;
+          CAPSULE_COLORS[key].text = getContrastTextForHex(entry.hex);
+        }
+        if (typeof STICKY_NOTE_COLORS !== 'undefined' && STICKY_NOTE_COLORS && STICKY_NOTE_COLORS[key]) {
+          STICKY_NOTE_COLORS[key].label = entry.label;
+          STICKY_NOTE_COLORS[key].hex = entry.hex;
+        }
+      });
 
-      // Compute clean tonal shade bases for single-hue energy bars
-      const physSoft = getHarmonyTonalScale(harmony.secondary1.hex, 3, isLightTheme)[0];
+      // Clean monochrome + 1 accent tokens for energy rings, energy bars, and Carrom pockets
+      const physSoft = getHarmonyTonalScale(harmony.secondary3.hex, 3, isLightTheme)[0];
       const mentSoft = getHarmonyTonalScale(accent.hex, 3, isLightTheme)[0];
-      const gainSoft = getHarmonyTonalScale(harmony.secondary3.hex, 3, isLightTheme)[0];
+      const gainSoft = getHarmonyTonalScale(semSuccess.hex, 3, isLightTheme)[0];
 
-      // Propagate auto-derived harmony into energy rings, energy bars, and action pockets
-      root.style.setProperty('--color-ring-physical', harmony.secondary1.hex);
+      root.style.setProperty('--color-ring-physical', harmony.secondary3.hex);
       root.style.setProperty('--color-ring-physical-soft', physSoft);
       root.style.setProperty('--color-ring-mental', accent.hex);
       root.style.setProperty('--color-ring-mental-soft', mentSoft);
-      root.style.setProperty('--color-ring-gained', harmony.secondary3.hex);
+      root.style.setProperty('--color-ring-gained', semSuccess.hex);
       root.style.setProperty('--color-ring-gained-soft', gainSoft);
       root.style.setProperty('--color-pocket-schedule', accent.hex);
-      root.style.setProperty('--color-pocket-notes', harmony.secondary2.hex);
-      root.style.setProperty('--color-pocket-journal', harmony.secondary1.hex);
-      root.style.setProperty('--color-pocket-archive', harmony.secondary3.hex);
+      root.style.setProperty('--color-pocket-notes', isLightTheme ? '#3F3A36' : '#D4D4D8');
+      root.style.setProperty('--color-pocket-journal', isLightTheme ? '#5A534D' : '#B4B4BC');
+      root.style.setProperty('--color-pocket-archive', isLightTheme ? '#827A72' : '#7E7E87');
 
       renderSettingsThemeControls();
       renderUnifiedCalendar();
@@ -9952,17 +9961,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const harm = deriveAccentHarmony(activePal.hex, activeTheme.mode === 'light');
         const swatches = [
           { hex: activePal.hex, label: 'Accent' },
-          { hex: harm.secondary1.hex, label: 'Sec 1' },
-          { hex: harm.secondary2.hex, label: 'Sec 2' },
-          { hex: harm.secondary3.hex, label: 'Sec 3' },
+          { hex: harm.secondary1.hex, label: 'Deep' },
+          { hex: harm.secondary2.hex, label: 'Soft' },
+          { hex: harm.secondary3.hex, label: 'Slate' },
         ];
         harmonyEl.innerHTML = `
-          <span class="text-[11px] text-secondarytext">Auto harmony</span>
-          <div class="flex items-center gap-2">
+          <span class="text-[11px] text-secondarytext">Monochrome tonal scale</span>
+          <div class="flex items-center gap-1.5">
             ${swatches
               .map(
                 (s) => `
-                  <span class="inline-flex items-center gap-1" title="${s.label}: ${s.hex}">
+                  <span class="inline-flex items-center" title="${s.label}: ${s.hex}">
                     <span class="w-3.5 h-3.5 rounded-full border border-borderline/80" style="background-color:${s.hex};"></span>
                   </span>
                 `
@@ -12626,81 +12635,76 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       let ridgeFrontPath = 'M-10 175 L-10 138 C64 122 132 130 198 144 C266 156 332 124 430 130 L430 175 Z';
 
       if (sceneKey === 'dawn') {
-        // Dawn: Rising sun tucked behind the left (East) hills + lingering stars
+        // Dawn: Rising sun tucked behind the left (East) hills + soft neutral stars
         ridgeBackPath = 'M-10 175 L-10 116 C48 96 106 102 172 122 C238 140 304 106 368 102 C394 100 412 106 430 114 L430 175 Z';
         celestialHtml = `
-          <circle cx="88" cy="108" r="66" fill="rgb(var(--color-secondary-3))" opacity="0.08"/>
-          <circle cx="88" cy="108" r="40" fill="rgb(var(--color-accent))" opacity="0.12"/>
-          <circle cx="88" cy="108" r="22" fill="rgb(var(--color-accent))" opacity="0.24"/>
-          <path d="M248 24 L250 29.5 L255.5 31.5 L250 33.5 L248 39 L246 33.5 L240.5 31.5 L246 29.5 Z" fill="rgb(var(--color-secondary-2))" opacity="0.52"/>
-          <path d="M330 34 L331.8 38.5 L336.3 40.3 L331.8 42.1 L330 46.6 L328.2 42.1 L323.7 40.3 L328.2 38.5 Z" fill="rgb(var(--color-secondary-3))" opacity="0.46"/>
-          <path d="M376 22 L377.4 25.8 L381.2 27.2 L377.4 28.6 L376 32.4 L374.6 28.6 L370.8 27.2 L374.6 25.8 Z" fill="rgb(var(--color-secondary-1))" opacity="0.42"/>
-          <circle cx="192" cy="36" r="1.8" fill="rgb(var(--color-secondary-2))" opacity="0.46"/>
-          <circle cx="294" cy="54" r="1.6" fill="rgb(var(--color-secondary-3))" opacity="0.42"/>
-          <circle cx="358" cy="60" r="1.8" fill="rgb(var(--color-accent))" opacity="0.34"/>
-          <rect x="276" y="78" width="66" height="8" rx="4" fill="rgb(var(--color-secondary-2))" opacity="0.14"/>
+          <circle cx="88" cy="108" r="64" fill="rgb(var(--color-accent))" opacity="0.06"/>
+          <circle cx="88" cy="108" r="38" fill="rgb(var(--color-accent))" opacity="0.11"/>
+          <circle cx="88" cy="108" r="21" fill="rgb(var(--color-accent))" opacity="0.22"/>
+          <path d="M248 24 L250 29.5 L255.5 31.5 L250 33.5 L248 39 L246 33.5 L240.5 31.5 L246 29.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
+          <path d="M330 34 L331.8 38.5 L336.3 40.3 L331.8 42.1 L330 46.6 L328.2 42.1 L323.7 40.3 L328.2 38.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+          <circle cx="192" cy="36" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
+          <circle cx="294" cy="54" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+          <rect x="276" y="78" width="66" height="8" rx="4" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
         `;
       } else if (sceneKey === 'morning') {
-        // Morning: Sun climbing higher in the East (left), tucked cleanly behind the hill, no stars
+        // Morning: Sun climbing higher in the East (left), tucked cleanly behind the hill
         ridgeBackPath = 'M-10 175 L-10 118 C58 94 120 102 184 122 C248 140 310 104 372 100 C396 98 414 104 430 112 L430 175 Z';
         celestialHtml = `
-          <circle cx="106" cy="92" r="68" fill="rgb(var(--color-secondary-3))" opacity="0.08"/>
-          <circle cx="106" cy="92" r="42" fill="rgb(var(--color-accent))" opacity="0.12"/>
-          <circle cx="106" cy="92" r="23" fill="rgb(var(--color-accent))" opacity="0.24"/>
-          <rect x="258" y="30" width="68" height="10" rx="5" fill="rgb(var(--color-secondary-2))" opacity="0.16"/>
-          <rect x="334" y="46" width="52" height="8" rx="4" fill="rgb(var(--color-secondary-1))" opacity="0.14"/>
+          <circle cx="106" cy="92" r="64" fill="rgb(var(--color-accent))" opacity="0.06"/>
+          <circle cx="106" cy="92" r="40" fill="rgb(var(--color-accent))" opacity="0.11"/>
+          <circle cx="106" cy="92" r="22" fill="rgb(var(--color-accent))" opacity="0.22"/>
+          <rect x="258" y="30" width="68" height="10" rx="5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
+          <rect x="334" y="46" width="52" height="8" rx="4" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
         `;
       } else if (sceneKey === 'afternoon') {
-        // Afternoon / Noon: Bright harsh sun high at top center (clean concentric circles, no ray lines)
+        // Afternoon / Noon: Clean concentric accent sun glow high at top center
         ridgeBackPath = 'M-10 175 L-10 120 C68 104 136 114 206 128 C274 140 340 104 430 112 L430 175 Z';
         celestialHtml = `
-          <circle cx="210" cy="22" r="84" fill="rgb(var(--color-secondary-3))" opacity="0.08"/>
-          <circle cx="210" cy="22" r="54" fill="rgb(var(--color-secondary-3))" opacity="0.12"/>
-          <circle cx="210" cy="22" r="32" fill="rgb(var(--color-accent))" opacity="0.16"/>
-          <circle cx="210" cy="22" r="18" fill="rgb(var(--color-accent))" opacity="0.28"/>
-          <rect x="44" y="38" width="68" height="10" rx="5" fill="rgb(var(--color-secondary-2))" opacity="0.16"/>
-          <rect x="314" y="34" width="64" height="9" rx="4.5" fill="rgb(var(--color-secondary-1))" opacity="0.14"/>
+          <circle cx="210" cy="22" r="78" fill="rgb(var(--color-accent))" opacity="0.05"/>
+          <circle cx="210" cy="22" r="46" fill="rgb(var(--color-accent))" opacity="0.10"/>
+          <circle cx="210" cy="22" r="22" fill="rgb(var(--color-accent))" opacity="0.22"/>
+          <rect x="44" y="38" width="68" height="10" rx="5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
+          <rect x="314" y="34" width="64" height="9" rx="4.5" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
         `;
       } else if (sceneKey === 'evening') {
         // Evening: Setting sun descending behind the right (West) hills
         ridgeBackPath = 'M-10 175 L-10 122 C60 108 124 116 190 132 C254 144 306 98 360 98 C388 98 410 104 430 114 L430 175 Z';
         celestialHtml = `
-          <circle cx="332" cy="108" r="70" fill="rgb(var(--color-secondary-3))" opacity="0.09"/>
-          <circle cx="332" cy="108" r="42" fill="rgb(var(--color-accent))" opacity="0.14"/>
-          <circle cx="332" cy="108" r="23" fill="rgb(var(--color-accent))" opacity="0.26"/>
-          <rect x="52" y="40" width="68" height="9" rx="4.5" fill="rgb(var(--color-secondary-2))" opacity="0.16"/>
-          <rect x="134" y="58" width="50" height="7.5" rx="3.75" fill="rgb(var(--color-secondary-3))" opacity="0.14"/>
+          <circle cx="332" cy="108" r="66" fill="rgb(var(--color-accent))" opacity="0.06"/>
+          <circle cx="332" cy="108" r="40" fill="rgb(var(--color-accent))" opacity="0.12"/>
+          <circle cx="332" cy="108" r="22" fill="rgb(var(--color-accent))" opacity="0.24"/>
+          <rect x="52" y="40" width="68" height="9" rx="4.5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
+          <rect x="134" y="58" width="50" height="7.5" rx="3.75" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
         `;
       } else {
-        // Night (live late-night time): Crescent moon + stars
+        // Night: Monochrome crescent moon + quiet stars
         celestialHtml = `
-          <circle cx="334" cy="56" r="58" fill="rgb(var(--color-secondary-2))" opacity="0.08"/>
-          <circle cx="334" cy="56" r="32" fill="rgb(var(--color-secondary-2))" opacity="0.13"/>
-          <path d="M340 38 A19 19 0 1 0 350 69 A15 15 0 1 1 340 38 Z" fill="rgb(var(--color-secondary-3))" opacity="0.34"/>
-          <path d="M96 30 L98 35.5 L103.5 37.5 L98 39.5 L96 45 L94 39.5 L88.5 37.5 L94 35.5 Z" fill="rgb(var(--color-secondary-2))" opacity="0.54"/>
-          <path d="M226 24 L227.6 28.2 L231.8 29.8 L227.6 31.4 L226 35.6 L224.4 31.4 L220.2 29.8 L224.4 28.2 Z" fill="rgb(var(--color-accent))" opacity="0.40"/>
-          <path d="M288 44 L289.4 47.6 L293 49 L289.4 50.4 L288 54 L286.6 50.4 L283 49 L286.6 47.6 Z" fill="rgb(var(--color-secondary-1))" opacity="0.48"/>
-          <circle cx="164" cy="40" r="1.8" fill="rgb(var(--color-secondary-3))" opacity="0.48"/>
-          <circle cx="378" cy="30" r="1.8" fill="rgb(var(--color-secondary-2))" opacity="0.44"/>
+          <circle cx="334" cy="56" r="54" fill="rgb(var(--color-accent))" opacity="0.05"/>
+          <circle cx="334" cy="56" r="28" fill="rgb(var(--color-accent))" opacity="0.09"/>
+          <path d="M340 38 A19 19 0 1 0 350 69 A15 15 0 1 1 340 38 Z" fill="rgb(var(--color-primarytext))" opacity="0.28"/>
+          <path d="M96 30 L98 35.5 L103.5 37.5 L98 39.5 L96 45 L94 39.5 L88.5 37.5 L94 35.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
+          <path d="M226 24 L227.6 28.2 L231.8 29.8 L227.6 31.4 L226 35.6 L224.4 31.4 L220.2 29.8 L224.4 28.2 Z" fill="rgb(var(--color-accent))" opacity="0.32"/>
+          <circle cx="164" cy="40" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
+          <circle cx="378" cy="30" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
         `;
       }
 
       return `
         <svg viewBox="0 0 420 175" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
           <defs>
-            <linearGradient id="cal-sky-harmony-${sceneKey}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="rgb(var(--color-secondary-2))" stop-opacity="0.10"/>
-              <stop offset="52%" stop-color="rgb(var(--color-secondary-1))" stop-opacity="0.04"/>
-              <stop offset="100%" stop-color="rgb(var(--color-secondary-3))" stop-opacity="0.09"/>
+            <linearGradient id="cal-sky-harmony-${sceneKey}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="rgb(var(--color-appbg))" stop-opacity="0"/>
             </linearGradient>
           </defs>
           <rect x="0" y="0" width="420" height="175" fill="url(#cal-sky-harmony-${sceneKey})"/>
           ${celestialHtml}
-          <!-- Opaque base cuts cleanly mask the sun/moon behind the hills -->
+          <!-- Pure matte monochrome horizon hills -->
           <path d="${ridgeBackPath}" fill="rgb(var(--color-appbg))"/>
-          <path d="${ridgeBackPath}" fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 12%, rgb(var(--color-cal-hill-far, var(--color-sheetbg))))" opacity="0.78"/>
+          <path d="${ridgeBackPath}" fill="rgb(var(--color-cal-hill-far, var(--color-sheetbg)))" opacity="0.72"/>
           <path d="${ridgeFrontPath}" fill="rgb(var(--color-appbg))"/>
-          <path d="${ridgeFrontPath}" fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 9%, rgb(var(--color-cal-hill-near, var(--color-sheetbg))))" opacity="0.92"/>
+          <path d="${ridgeFrontPath}" fill="rgb(var(--color-cal-hill-near, var(--color-sheetbg)))" opacity="0.88"/>
         </svg>
       `;
     }
@@ -13321,16 +13325,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (state.unscheduledQueue.length > 0 && state.compartmentFilter !== 'completed') {
-        const firstTaskColor = tasks.length > 0 ? (CAPSULE_COLORS[tasks[0].color] || CAPSULE_COLORS.coral).hex : (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).hex;
         const totalQueueCount = state.scheduledFromQueueCount + state.unscheduledQueue.length;
         html += `
           <div class="timeline-capsule grid ${state.showTimes ? 'grid-cols-[44px_64px_1fr]' : 'grid-cols-[64px_1fr]'} items-start pt-1 pr-1 transition-all duration-200">
-            ${state.showTimes ? '<div class="text-right pr-2 pt-4 text-[10px] font-semibold text-amber">QUEUE</div>' : ''}
+            ${state.showTimes ? '<div class="text-right pr-2 pt-4 text-[10px] font-semibold text-secondarytext">QUEUE</div>' : ''}
             <div class="flex flex-col items-center justify-center">
-              <div class="w-[54px] h-[54px] rounded-full bg-amber text-[#141414] flex items-center justify-center flex-shrink-0">
+              <div class="w-[54px] h-[54px] rounded-full bg-cardbg border-2 border-coral/70 text-coral flex items-center justify-center flex-shrink-0">
                 ${ICONS.at}
               </div>
-              <div class="w-[4px] h-7 rounded-full my-1" style="background: linear-gradient(to bottom, #F6C244, ${firstTaskColor});"></div>
+              <div class="w-[3.5px] h-7 rounded-full my-1" style="background-color: rgb(var(--color-borderline));"></div>
             </div>
             <div class="pl-2.5 pt-0.5 min-w-0">
               <div class="bg-cardbg border border-borderline rounded-2xl p-3 space-y-2">
@@ -13344,7 +13347,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                     >
                       Swipe Batch
                     </button>
-                    <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber/20 text-amber tabular-nums">${state.scheduledFromQueueCount}/${totalQueueCount}</span>
+                    <span class="text-[11px] font-medium text-secondarytext tabular-nums">${state.scheduledFromQueueCount}/${totalQueueCount}</span>
                   </div>
                 </div>
                 <div class="space-y-1.5">
@@ -13541,7 +13544,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   >
                     <div
                       class="absolute inset-x-0 top-0"
-                      style="height:${gapPct}%; background: linear-gradient(to bottom, rgb(var(--color-secondary-1)), rgb(var(--color-secondary-2)), rgb(var(--color-secondary-3))); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0px, #000 5px, transparent 5px, transparent 10px); mask-image: repeating-linear-gradient(to bottom, #000 0px, #000 5px, transparent 5px, transparent 10px);"
+                      style="height:${gapPct}%; background-color: rgb(var(--color-accent)); -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0px, #000 5px, transparent 5px, transparent 10px); mask-image: repeating-linear-gradient(to bottom, #000 0px, #000 5px, transparent 5px, transparent 10px);"
                     ></div>
                   </div>
                 </div>
@@ -13565,7 +13568,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   >
                     <div
                       class="absolute inset-x-0 top-0"
-                      style="height:${gapPct}%; background: linear-gradient(to bottom, rgb(var(--color-secondary-1)), rgb(var(--color-secondary-2)), rgb(var(--color-secondary-3)));"
+                      style="height:${gapPct}%; background-color: rgb(var(--color-accent));"
                     ></div>
                   </div>
                 </div>
@@ -14286,7 +14289,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function spawnBubbleConfetti(originX, originY, primaryHex) {
-      const palette = [primaryHex, '#F28B82', '#81C953', '#169859', '#6EA8D8', '#F6C244', '#C47B9B'];
+      const palette = [primaryHex, CAPSULE_COLORS.secondary1.hex, CAPSULE_COLORS.secondary2.hex, '#F5F5F7', '#A1A1AA'];
       const count = 24;
 
       for (let i = 0; i < count; i++) {
@@ -17302,9 +17305,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         accentMid: rgbVar('--color-accent', 0.55, '242 139 130'),
         pockets: {
           scheduling: readHexVar('--color-pocket-schedule', accentHex),
-          notes: readHexVar('--color-pocket-notes', '#6EA8D8'),
-          journal: readHexVar('--color-pocket-journal', '#81C953'),
-          archive: readHexVar('--color-pocket-archive', rgbVar('--color-secondarytext', 1, '154 154 160')),
+          notes: readHexVar('--color-pocket-notes', '#D4D4D8'),
+          journal: readHexVar('--color-pocket-journal', '#B4B4BC'),
+          archive: readHexVar('--color-pocket-archive', rgbVar('--color-mutedtext', 1, '110 110 117')),
         },
       };
     }
@@ -18483,16 +18486,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   </div>
 
                   <div class="relative my-auto py-3">
-                    <span data-batch-stamp="up" style="opacity:0; border-color:#F6C244; color:#F6C244;" class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                    <span data-batch-stamp="up" style="opacity:0;" class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
                       ↑ Urgency
                     </span>
-                    <span data-batch-stamp="right" style="opacity:0; border-color:#F28B82; color:#F28B82;" class="pointer-events-none absolute -top-4 left-0 px-2.5 py-0.5 rounded-lg border-2 text-xs font-extrabold uppercase tracking-wider -rotate-6 whitespace-nowrap">
+                    <span data-batch-stamp="right" style="opacity:0;" class="pointer-events-none absolute -top-4 left-0 px-2.5 py-0.5 rounded-lg border-2 border-coral text-coral text-xs font-extrabold uppercase tracking-wider -rotate-6 whitespace-nowrap">
                       Route →
                     </span>
-                    <span data-batch-stamp="left" style="opacity:0; border-color:#81C953; color:#81C953;" class="pointer-events-none absolute -top-4 right-0 px-2.5 py-0.5 rounded-lg border-2 text-xs font-extrabold uppercase tracking-wider rotate-6 whitespace-nowrap">
+                    <span data-batch-stamp="left" style="opacity:0;" class="pointer-events-none absolute -top-4 right-0 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider rotate-6 whitespace-nowrap">
                       ← Energy
                     </span>
-                    <span data-batch-stamp="down" style="opacity:0; border-color:#6EA8D8; color:#6EA8D8;" class="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                    <span data-batch-stamp="down" style="opacity:0;" class="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-secondarytext text-secondarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
                       ↓ Time
                     </span>
 
@@ -18867,12 +18870,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const cardAttr = interactive ? `data-habit-card-id="${h.id}"` : `data-habit-clone-id="${h.id}"`;
       const habitColor = CAPSULE_COLORS[h.color] || CAPSULE_COLORS.coral;
       const trackColor = isStale ? 'rgb(var(--color-borderline) / 0.55)' : 'rgb(var(--color-borderline) / 0.85)';
-      const midPct = Math.round(pct * 0.5);
       const borderProgressStyle = pct <= 0
         ? `background: ${trackColor};`
         : isStale
           ? `background: linear-gradient(90deg, rgb(var(--color-mutedtext) / 0.75) 0%, rgb(var(--color-mutedtext) / 0.75) ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%);`
-          : `background: linear-gradient(90deg, rgb(var(--color-secondary-1)) 0%, rgb(var(--color-secondary-2)) ${midPct}%, rgb(var(--color-secondary-3)) ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%);`;
+          : `background: linear-gradient(90deg, rgb(var(--color-accent)) 0%, rgb(var(--color-accent)) ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%);`;
       const staleCardCls = isStale ? 'opacity-60 grayscale' : '';
       const progressSummaryHtml = formatHabitProgressSummaryHtml(completedDays, masteryDays, isStale);
 
@@ -18908,8 +18910,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             ${interactive ? `onclick="event.stopPropagation(); openHabitWheelModal(${h.id})"` : 'tabindex="-1"'}
             title="Spin ${escapeHtml(wheelTopicLabel)} subtopic wheel"
             aria-label="Open subtopic wheel for ${escapeHtml(h.title)}"
-            style="border-color: color-mix(in srgb, rgb(var(--color-secondary-2)) 46%, rgb(var(--color-borderline))); color: rgb(var(--color-secondary-2));"
-            class="tactile-btn h-9 px-2.5 rounded-xl bg-pillbg border hover:opacity-90 flex items-center gap-1.5 text-[11px] font-semibold flex-shrink-0 transition"
+            class="tactile-btn h-9 px-2.5 rounded-xl bg-pillbg border border-borderline hover:border-coral/55 text-secondarytext hover:text-primarytext flex items-center gap-1.5 text-[11px] font-semibold flex-shrink-0 transition"
           >
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="8.5"/>
@@ -18936,7 +18937,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                     : 'Tap to spin a subtopic'
               }</span>
             </span>
-            <span class="text-[11px] font-semibold flex-shrink-0" style="color: rgb(var(--color-secondary-2));">Spin</span>
+            <span class="text-[11px] font-semibold text-coral flex-shrink-0">Spin</span>
           </button>`
         : '';
 
@@ -19747,7 +19748,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           (typeof getComputedStyle === 'function' &&
             getComputedStyle(document.documentElement).getPropertyValue('--color-accent-hex').trim()) ||
           '#F28B82';
-        const palette = [accentHex, '#81C953', '#F6C244', '#6EA8D8', '#C47B9B', '#F5F5F7'];
+        const palette = [accentHex, CAPSULE_COLORS.secondary1.hex, CAPSULE_COLORS.secondary2.hex, '#F5F5F7', '#A1A1AA'];
         const count = 34;
 
         for (let i = 0; i < count; i++) {
@@ -20384,12 +20385,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     // HABIT SUBTOPIC WHEEL PICKER & SPINNER (TOPIC -> SUBTOPICS WHEEL)
     // =========================================================================
     const HABIT_WHEEL_SLICE_COLORS = [
-      'color-mix(in srgb, rgb(var(--color-secondary-1)) 30%, rgb(var(--color-cardbg)))',
-      'color-mix(in srgb, rgb(var(--color-secondary-2)) 30%, rgb(var(--color-cardbg)))',
-      'color-mix(in srgb, rgb(var(--color-secondary-3)) 30%, rgb(var(--color-cardbg)))',
-      'color-mix(in srgb, rgb(var(--color-accent)) 22%, rgb(var(--color-pillbg)))',
-      'color-mix(in srgb, rgb(var(--color-secondary-1)) 18%, rgb(var(--color-pillbg)))',
-      'color-mix(in srgb, rgb(var(--color-secondary-2)) 18%, rgb(var(--color-pillbg)))',
+      'rgb(var(--color-cardbg))',
+      'rgb(var(--color-pillbg))',
+      'color-mix(in srgb, rgb(var(--color-accent)) 9%, rgb(var(--color-cardbg)))',
+      'rgb(var(--color-pillbg))',
     ];
     let habitWheelSpinRaf = null;
     let habitWheelDragState = null;
@@ -22149,8 +22148,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const level = Math.max(0, Math.min(6, Math.round(Number(energyLevel) || 0)));
       const info = BATTERY_ENERGY_LEVELS[level] || BATTERY_ENERGY_LEVELS[3];
       const isLight = (THEMES[state.themeId]?.mode || 'dark') === 'light';
-      const batteryShades = getHarmonyTonalScale(CAPSULE_COLORS.secondary1.hex, 6, isLight);
-      const badgeColor = CAPSULE_COLORS.secondary3.hex;
+      const accentPal = getActiveAccentPalette(state.themeId, state.accentKey);
+      const batteryShades = getHarmonyTonalScale(accentPal.hex, 6, isLight);
+      const badgeColor = accentPal.hex;
       const badgeText = getContrastTextForHex(badgeColor);
       // Seated right on the left edge at 0%, centered on seams at 1..5, right on the right edge at 100%
       const thumbLeft = `${(level / 6) * 100}%`;
@@ -22159,7 +22159,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-primarytext">${escapeHtml(labelText)}</span>
-            <span class="font-medium tabular-nums" style="color:${batteryShades[Math.max(0, level - 1)]};">${info.label} · ${info.pct}%</span>
+            <span class="font-medium text-coral tabular-nums">${info.label} · ${info.pct}%</span>
           </div>
           <div
             onpointerdown="startBatteryDrag(event, '${scope}')"
@@ -22213,8 +22213,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const level = Math.max(0, Math.min(6, Math.round(Number(clarityLevel) || 0)));
       const info = CLARITY_METER_LEVELS[level] || CLARITY_METER_LEVELS[3];
       const isLight = (THEMES[state.themeId]?.mode || 'dark') === 'light';
-      const clarityShades = getHarmonyTonalScale(CAPSULE_COLORS.secondary2.hex, 6, isLight);
-      const activeShade = clarityShades[Math.max(0, level - 1)];
+      const accentPal = getActiveAccentPalette(state.themeId, state.accentKey);
+      const clarityShades = getHarmonyTonalScale(accentPal.hex, 6, isLight);
+      const activeShade = accentPal.hex;
       const activeFg = getContrastTextForHex(activeShade);
       // Exact same 6-segment h-9 track & edge-seated geometry as Physical Energy Battery
       const thumbLeft = `${(level / 6) * 100}%`;
@@ -22223,7 +22224,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-primarytext">${escapeHtml(labelText)}</span>
-            <span class="font-medium tabular-nums" style="color:${activeShade};">${info.label} · ${info.pct}%</span>
+            <span class="font-medium text-secondarytext tabular-nums">${info.label} · ${info.pct}%</span>
           </div>
           <div
             onpointerdown="startClarityDrag(event, '${scope}')"
@@ -22281,7 +22282,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const level = Math.max(0, Math.min(6, Math.round(Number(energyLevel) || 0)));
       const pct = Math.round((level / 6) * 100);
       const isLight = (THEMES[state.themeId]?.mode || 'dark') === 'light';
-      const batteryShades = getHarmonyTonalScale(CAPSULE_COLORS.secondary1.hex, 6, isLight);
+      const accentPal = getActiveAccentPalette(state.themeId, state.accentKey);
+      const batteryShades = getHarmonyTonalScale(accentPal.hex, 6, isLight);
       return `
         <span class="inline-flex items-center gap-0.5 align-middle" title="Energy ${pct}%">
           ${[1, 2, 3, 4, 5, 6]
@@ -22297,11 +22299,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const level = Math.max(1, Math.min(6, Math.round(Number(stressLevel) || 2)));
       const info = STRESS_METER_LEVELS[level - 1] || STRESS_METER_LEVELS[1];
       const isLight = (THEMES[state.themeId]?.mode || 'dark') === 'light';
-      const sec3Shades = getHarmonyTonalScale(CAPSULE_COLORS.secondary3.hex, 4, isLight);
+      const neutralShades = getHarmonyTonalScale(CAPSULE_COLORS.secondary3.hex, 4, isLight);
       const accentHex = getActiveAccentPalette(state.themeId, state.accentKey).hex;
-      const accentShades = getHarmonyTonalScale(accentHex, 3, isLight);
-      const stressShades = [sec3Shades[0], sec3Shades[1], sec3Shades[2], sec3Shades[3], accentShades[1], accentShades[2]];
-      const activeStressColor = stressShades[level - 1] || info.color;
+      const dangerHex = isLight ? '#B93636' : '#E06C6C';
+      const stressShades = [neutralShades[0], neutralShades[1], neutralShades[2], neutralShades[3], accentHex, dangerHex];
+      const activeStressColor = level >= 5 ? stressShades[level - 1] : 'rgb(var(--color-secondarytext))';
       const pointerLeftPct = ((level - 0.5) / 6) * 100;
 
       return `
@@ -23511,19 +23513,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   ? STRESS_METER_LEVELS[en.stressLevel - 1] || STRESS_METER_LEVELS[1]
                   : null;
               return `
-                <div class="bg-pillbg/80 border border-borderline rounded-xl px-3 py-2 space-y-1 text-xs">
+                <div class="bg-pillbg/60 border border-borderline/75 rounded-xl px-3 py-2 space-y-1 text-xs">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="font-bold text-sky uppercase tracking-wider text-[11px]">Energy Check-In</span>
+                    <span class="font-semibold text-secondarytext text-[11px]">Energy check-in</span>
                     ${
                       hasNewMeters
                         ? `
-                          <div class="flex items-center gap-2 text-[11px] font-semibold tabular-nums">
+                          <div class="flex items-center gap-2 text-[11px] font-medium text-secondarytext tabular-nums">
                             ${renderMiniBatteryBarHtml(en.batteryLevel)}
-                            ${clarityMeta ? `<span style="color:${clarityMeta.color};">${escapeHtml(clarityMeta.label)}</span>` : ''}
-                            ${stressMeta ? `<span style="color:${stressMeta.color};">${escapeHtml(stressMeta.label)}</span>` : ''}
+                            ${clarityMeta ? `<span>${escapeHtml(clarityMeta.label)}</span>` : ''}
+                            ${stressMeta ? `<span class="${en.stressLevel >= 5 ? 'text-coral font-semibold' : ''}">${escapeHtml(stressMeta.label)}</span>` : ''}
                           </div>
                         `
-                        : `<span class="text-primarytext font-semibold">Phys ${en.physical}/10 • Ment ${en.mental}/10 • Emot ${en.emotional}/10</span>`
+                        : `<span class="text-primarytext font-semibold">Phys ${en.physical}/10 · Ment ${en.mental}/10 · Emot ${en.emotional}/10</span>`
                     }
                   </div>
                   ${
@@ -23539,13 +23541,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const exerciseBadgesHtml = entry.exerciseLogs
             .map(
               (ex) => `
-              <div class="bg-pillbg/80 border border-plum/40 rounded-xl px-3 py-2 space-y-0.5 text-xs">
+              <div class="bg-pillbg/60 border border-borderline/75 rounded-xl px-3 py-2 space-y-0.5 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-plum/20 text-plum text-[10.5px] font-bold uppercase tracking-wider">${escapeHtml(ex.framework)}</span>
-                    <span class="font-semibold text-primarytext">${escapeHtml(ex.title)}</span>
+                  <span class="inline-flex items-center gap-1.5 min-w-0">
+                    <span class="text-[11px] font-semibold text-coral flex-shrink-0">${escapeHtml(ex.framework)}</span>
+                    <span aria-hidden="true" class="text-mutedtext">·</span>
+                    <span class="font-semibold text-primarytext truncate">${escapeHtml(ex.title)}</span>
                   </span>
-                  <span class="text-[11px] text-secondarytext truncate max-w-[125px]">${escapeHtml(ex.meta || '')}</span>
+                  <span class="text-[11px] text-secondarytext truncate max-w-[125px] flex-shrink-0">${escapeHtml(ex.meta || '')}</span>
                 </div>
                 <p class="text-xs text-secondarytext leading-snug">${escapeHtml(ex.summary)}</p>
               </div>
@@ -23705,8 +23708,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const cy = 140;
       const maxR = 82;
       const rings = [0.25, 0.5, 0.75, 1];
-      const accentHex = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).hex;
-      const accentRgbStr = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).rgb.split(' ').join(', ');
+      const activeAccentPal = getActiveAccentPalette(state.themeId, state.accentKey);
+      const accentHex = activeAccentPal.hex;
+      const accentRgbStr = activeAccentPal.rgb.split(' ').join(', ');
 
       if (yesterdayPill) {
         const todayKey = CalLogic.formatDateKey(new Date());
@@ -24005,24 +24009,24 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     const STICKY_NOTE_COLORS = {
-      secondary1: { label: 'Harmony 1', hex: '#6FC49A' },
-      secondary2: { label: 'Harmony 2', hex: '#7EA8D6' },
-      secondary3: { label: 'Harmony 3', hex: '#E5B96A' },
-      coral: { label: 'Coral', hex: '#F28B82' },
-      terracotta: { label: 'Terracotta', hex: '#E07A5F' },
-      amber: { label: 'Amber', hex: '#F6C244' },
-      lime: { label: 'Lime', hex: '#81C953' },
-      emerald: { label: 'Emerald', hex: '#169859' },
-      teal: { label: 'Teal', hex: '#2DD4BF' },
-      sky: { label: 'Sky', hex: '#6EA8D8' },
-      indigo: { label: 'Indigo', hex: '#818CF8' },
-      plum: { label: 'Plum', hex: '#C47B9B' },
-      rose: { label: 'Rose', hex: '#F472B6' },
+      secondary1: { label: 'Deep Accent', hex: '#C47069' },
+      secondary2: { label: 'Soft Accent', hex: '#D6A49F' },
+      secondary3: { label: 'Slate Ink', hex: '#86868E' },
+      coral: { label: 'Primary Accent', hex: '#F28B82' },
+      terracotta: { label: 'Deep Accent', hex: '#C47069' },
+      amber: { label: 'Soft Accent', hex: '#D6A49F' },
+      lime: { label: 'Slate Ink', hex: '#86868E' },
+      emerald: { label: 'Graphite', hex: '#63636B' },
+      teal: { label: 'Stone', hex: '#A1A1AA' },
+      sky: { label: 'Stone', hex: '#A1A1AA' },
+      indigo: { label: 'Deep Accent', hex: '#C47069' },
+      plum: { label: 'Graphite', hex: '#63636B' },
+      rose: { label: 'Soft Accent', hex: '#D6A49F' },
     };
 
     function getStickyNoteColor(colorKey) {
       if (STICKY_NOTE_COLORS[colorKey]) return STICKY_NOTE_COLORS[colorKey];
-      if (colorKey === 'violet') return { label: 'Indigo', hex: '#818CF8' };
+      if (colorKey === 'violet') return STICKY_NOTE_COLORS.secondary1;
       return STICKY_NOTE_COLORS.coral;
     }
 
@@ -25309,7 +25313,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               focusedKey && isConnected
                 ? accentHex
                 : edge.mastered
-                  ? '#81C953'
+                  ? 'rgb(var(--color-success))'
                   : edge.active
                     ? 'rgb(var(--color-secondarytext))'
                     : 'rgb(var(--color-borderline))';
@@ -25338,7 +25342,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const fillHex = node.isRoot
               ? accentHex
               : isMastered
-                ? '#81C953'
+                ? 'rgb(var(--color-success))'
                 : isUnlocked
                   ? accentHex
                   : 'rgb(var(--color-mutedtext))';
@@ -25347,7 +25351,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               : node.isRoot
                 ? `rgba(${accentRgb}, 0.45)`
                 : isMastered
-                  ? 'rgba(129, 201, 83, 0.35)'
+                  ? 'rgb(var(--color-success) / 0.35)'
                   : `rgba(${accentRgb}, 0.28)`;
             const shortLabel = node.title.length > 18 ? `${node.title.slice(0, 17)}…` : node.title;
             const labelY = node.radius + (node.isRoot ? 13 : 11);
@@ -25807,27 +25811,24 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       const pType = a.proofType || 'Certification';
                       const iconSvg = PROOF_ICONS[pType] || PROOF_ICONS.Certification;
                       return `
-                        <div class="bg-cardbg border ${a.unlocked ? 'border-amber/60' : 'border-borderline'} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
+                        <div class="bg-cardbg border ${a.unlocked ? 'border-coral/45' : 'border-borderline/80'} rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
                           <button
                             type="button"
                             onclick="toggleTopicAchievementUnlocked('${a.id}')"
                             class="tactile-btn flex items-center gap-3 min-w-0 flex-1 text-left"
                           >
                             <span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                              a.unlocked ? 'bg-appbg text-amber border border-amber/55' : 'bg-pillbg text-mutedtext border border-borderline'
+                              a.unlocked ? 'bg-appbg text-coral border border-coral/40' : 'bg-pillbg text-mutedtext border border-borderline'
                             }">
                               ${iconSvg}
                             </span>
                             <div class="min-w-0">
-                              <div class="flex items-center gap-1.5">
-                                <span class="text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
-                                  a.unlocked ? 'bg-pillbg text-amber' : 'bg-pillbg text-secondarytext'
-                                }">
-                                  ${escapeHtml(pType)}
-                                </span>
-                                <p class="text-xs font-semibold truncate ${a.unlocked ? 'text-primarytext' : 'text-secondarytext'}">${escapeHtml(a.title)}</p>
-                              </div>
-                              <p class="text-[10.5px] text-secondarytext truncate mt-0.5">${escapeHtml(a.detail || a.criteria || 'Tap to verify proof')}</p>
+                              <p class="text-xs font-semibold truncate ${a.unlocked ? 'text-primarytext' : 'text-secondarytext'}">${escapeHtml(a.title)}</p>
+                              <p class="text-[11px] text-secondarytext truncate mt-0.5">
+                                <span class="${a.unlocked ? 'text-coral font-medium' : 'text-mutedtext'}">${escapeHtml(pType)}</span>
+                                <span aria-hidden="true" class="mx-1 text-mutedtext">·</span>
+                                <span>${escapeHtml(a.detail || a.criteria || 'Tap to verify proof')}</span>
+                              </p>
                             </div>
                           </button>
 
@@ -29671,8 +29672,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         } = opts;
 
         if (state.spatialPanelEnabled === false || wispr.active) return;
-        const currentAccentHex = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).hex;
-        const hexMap = { coral: currentAccentHex, lime: '#81C953', emerald: '#169859', sky: '#6EA8D8', amber: '#F6C244', plum: '#C47B9B' };
+        const currentAccentHex = getActiveAccentPalette(state.themeId, state.accentKey).hex;
+        const isLightTheme = (THEMES[state.themeId]?.mode || 'dark') === 'light';
+        const successHex = isLightTheme ? '#2E7D4A' : '#6EB080';
+        const warningHex = isLightTheme ? '#9A6714' : '#D0A65E';
+        const hexMap = { coral: currentAccentHex, lime: successHex, emerald: successHex, sky: currentAccentHex, amber: warningHex, plum: currentAccentHex };
         const barHex = hexMap[accent] || currentAccentHex;
 
         if (sp.mode !== 'bubble') {
@@ -29712,7 +29716,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         clearTimeout(sp.islandTimer);
         if (duration > 0 && !sp.islandExpanded) {
           islandProgressTrack.classList.remove('hidden');
-          islandProgressFill.style.background = 'linear-gradient(90deg, rgb(var(--color-secondary-1)) 0%, rgb(var(--color-secondary-2)) 50%, rgb(var(--color-secondary-3)) 100%)';
+          islandProgressFill.style.background = 'rgb(var(--color-accent))';
           islandProgressFill.style.setProperty('--island-duration', `${duration}ms`);
           islandProgressFill.classList.remove('spatial-island-timer-bar');
           void islandProgressFill.offsetWidth;
