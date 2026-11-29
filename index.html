@@ -1545,6 +1545,10 @@
       #journal-exercise-modal,
       #new-topic-modal,
       #inventory-add-modal,
+      #inventory-hub-modal,
+      #ai-closet-detail-modal,
+      #ai-closet-drive-picker-modal,
+      #ai-closet-lightbox-modal,
       #routine-add-modal,
       #prompt-add-modal,
       #topic-add-modal {
@@ -1557,11 +1561,15 @@
       #journal-exercise-modal > div,
       #new-topic-modal > div,
       #inventory-add-modal > div,
+      #inventory-hub-modal > div,
+      #ai-closet-detail-modal > div,
+      #ai-closet-drive-picker-modal > div,
+      #ai-closet-lightbox-modal > div,
       #routine-add-modal > div,
       #prompt-add-modal > div,
       #topic-add-modal > div {
         width: 100%;
-        max-width: 480px;
+        max-width: 520px;
         border-radius: 26px;
         border: 1px solid rgb(var(--color-borderline));
         padding-bottom: 20px;
@@ -2147,7 +2155,7 @@
               >
                 <div class="flex items-center justify-between gap-2 w-full">
                   <svg class="w-5 h-5" style="color: rgb(var(--color-secondary-1));" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
-                  <span id="profile-inventory-count" class="text-sm font-semibold text-secondarytext tabular-nums">4</span>
+                  <span id="profile-inventory-count" class="text-sm font-semibold text-secondarytext tabular-nums">14</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Inventory</p>
               </button>
@@ -2289,28 +2297,56 @@
           </div>
         </div>
 
-        <!-- Inventory Sub-View Inside Profile -->
-        <div id="profile-inventory-content" class="hidden space-y-3 pb-16">
-          <div class="flex items-center justify-between pb-1">
-            <div class="flex items-center gap-2">
+        <!-- Inventory Sub-View Inside Profile (Fashion AI Closet · Tools · Personal Care & Health · Shopping Cart) -->
+        <div id="profile-inventory-content" class="hidden space-y-3.5 pb-20">
+          <div class="flex items-center justify-between gap-2 pb-0.5">
+            <div class="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onclick="openProfileSubView('main')"
                 title="Back to Karma"
-                class="tactile-btn w-7 h-7 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center"
+                class="tactile-btn w-8 h-8 rounded-full bg-cardbg border border-borderline hover:border-coral text-primarytext flex items-center justify-center flex-shrink-0"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
               </button>
-              <p class="text-xs font-semibold uppercase tracking-wider text-coral">Inventory</p>
+              <div class="min-w-0">
+                <p id="inventory-header-title" class="font-display text-base font-bold text-primarytext leading-tight truncate">Inventory</p>
+                <p id="ai-closet-header-summary" class="text-[11px] text-secondarytext tabular-nums truncate">6 pieces · 2 outfits</p>
+              </div>
             </div>
-            <button type="button" onclick="openProfileSubView('main')" class="text-xs text-secondarytext hover:text-primarytext">
-              ← Back to Karma
+            <button
+              type="button"
+              id="ai-closet-drive-header-btn"
+              class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <span>Connect Drive</span>
             </button>
           </div>
 
-          <div id="profile-inventory-list" class="space-y-2"></div>
+          <!-- Top-Level 4-Section Inventory Switcher -->
+          <div class="bg-cardbg border border-borderline rounded-2xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <button type="button" id="inventory-sec-fashion" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-semibold bg-coral text-onaccent whitespace-nowrap shrink-0">Fashion</button>
+            <button type="button" id="inventory-sec-tools" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Tools</button>
+            <button type="button" id="inventory-sec-care" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Care &amp; Health</button>
+            <button type="button" id="inventory-sec-cart" class="tactile-btn flex-1 min-h-[40px] py-2 px-2.5 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Cart</button>
+          </div>
+
+          <!-- Fashion (AI Closet) Pane -->
+          <div id="inventory-fashion-pane" class="space-y-3.5">
+            <!-- 3-Tab Segmented Switcher: Closet | Outfits | Try-On -->
+            <div class="bg-cardbg border border-borderline rounded-2xl p-1 grid grid-cols-3 gap-1">
+              <button type="button" id="ai-closet-tab-closet" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-semibold bg-coral text-onaccent whitespace-nowrap shrink-0">Closet</button>
+              <button type="button" id="ai-closet-tab-outfits" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Outfits</button>
+              <button type="button" id="ai-closet-tab-tryon" class="tactile-btn min-h-[38px] py-2 px-2 rounded-xl text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap shrink-0">Try-On</button>
+            </div>
+
+            <div id="ai-closet-workspace" class="space-y-4"></div>
+          </div>
+
+          <!-- Tools · Personal Care & Health · Shopping Cart Workspace -->
+          <div id="inventory-hub-workspace" class="hidden space-y-4"></div>
         </div>
 
         <!-- Routines Sub-View Inside Profile (Unified Sticky Notes + Automate Hub — ONLY Entry Point for Notes) -->
@@ -2825,28 +2861,95 @@
 
       <div
         id="inventory-add-modal"
-        class="hidden absolute inset-0 z-40 flex flex-col justify-end theme-modal-scrim transition-opacity"
+        class="hidden absolute inset-0 z-40 flex flex-col justify-end theme-modal-scrim backdrop-blur-[2px] transition-opacity"
         onclick="if (event.target === this) closeInventoryAddModal()"
       >
-        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[88%] overflow-y-auto no-scrollbar">
+        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[90%] overflow-y-auto no-scrollbar">
           <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
           <div class="flex items-center justify-between">
-            <h3 class="font-display text-lg font-bold text-primarytext">Add Gear or Tool</h3>
+            <div>
+              <h3 class="font-display text-lg font-bold text-primarytext">Add Wardrobe Piece</h3>
+              <p class="text-[11px] text-secondarytext">Digitize via photo or Drive · stored in Structured AI Closet</p>
+            </div>
             <button type="button" onclick="closeInventoryAddModal()" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition" title="Close">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
-          <form onsubmit="handleAddInventoryItem(event)" class="space-y-4">
-            <div class="space-y-1.5">
-              <label class="text-xs font-medium text-secondarytext">Item name</label>
-              <input id="new-inventory-input" type="text" required placeholder="e.g. Drafting Kit" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+          <div id="ai-closet-add-modal-body"></div>
+        </div>
+      </div>
+
+      <!-- AI Closet Garment Detail Modal -->
+      <div
+        id="ai-closet-detail-modal"
+        class="hidden absolute inset-0 z-40 flex flex-col justify-end theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+      >
+        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[90%] overflow-y-auto no-scrollbar">
+          <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-primarytext">Piece Details</h3>
+            <button type="button" id="ai-closet-detail-close-btn" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition" title="Close">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="ai-closet-detail-body"></div>
+        </div>
+      </div>
+
+      <!-- AI Closet Google Drive Image Picker Modal -->
+      <div
+        id="ai-closet-drive-picker-modal"
+        class="hidden absolute inset-0 z-50 flex flex-col justify-end theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+      >
+        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[88%] overflow-y-auto no-scrollbar">
+          <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-primarytext">Pick Photo from Google Drive</h3>
+              <p class="text-[11px] text-secondarytext">Select an existing image from your Google Drive</p>
             </div>
-            <div class="space-y-1.5">
-              <label class="text-xs font-medium text-secondarytext">Category</label>
-              <input id="new-inventory-category-input" type="text" placeholder="e.g. Mobile Studio, Stylus, Analog" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+            <button type="button" id="ai-closet-drive-picker-close-btn" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition" title="Close">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="ai-closet-drive-picker-body"></div>
+        </div>
+      </div>
+
+      <!-- AI Closet Try-On Full Preview Lightbox Modal -->
+      <div
+        id="ai-closet-lightbox-modal"
+        class="hidden absolute inset-0 z-50 flex flex-col justify-end theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+      >
+        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[90%] overflow-y-auto no-scrollbar">
+          <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-primarytext">Saved Try-On</h3>
+            <button type="button" id="ai-closet-lightbox-close-btn" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition" title="Close">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="ai-closet-lightbox-body"></div>
+        </div>
+      </div>
+
+      <!-- Inventory Hub Add / Edit Modal (Tools · Personal Care & Health · Shopping Cart) -->
+      <div
+        id="inventory-hub-modal"
+        class="hidden absolute inset-0 z-40 flex flex-col justify-end theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+      >
+        <div class="bg-sheetbg border-t border-borderline rounded-t-[28px] px-5 pt-3 pb-8 space-y-4 max-h-[90%] overflow-y-auto no-scrollbar">
+          <div class="w-9 h-1 rounded-full bg-borderline mx-auto"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 id="inventory-hub-modal-title" class="font-display text-lg font-bold text-primarytext truncate">Add Inventory Item</h3>
+              <p id="inventory-hub-modal-subtitle" class="text-[11px] text-secondarytext truncate">Photos stay in your Google Drive folder</p>
             </div>
-            <button type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Add to Inventory</button>
-          </form>
+            <button type="button" id="inventory-hub-modal-close-btn" class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center transition flex-shrink-0" title="Close">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="inventory-hub-modal-body"></div>
         </div>
       </div>
 
@@ -8921,12 +9024,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           ],
         },
       ],
-      inventoryItems: [
-        { id: 1, name: 'Galaxy Tab S10+', category: 'Mobile Studio', ready: true },
-        { id: 2, name: 'S Pen', category: 'Stylus', ready: true },
-        { id: 3, name: 'Desktop Workstation', category: 'Compute', ready: true },
-        { id: 4, name: 'Drafting Kit', category: 'Analog', ready: false },
-      ],
+      inventoryItems: [],
+      aiCloset: null,
+      inventoryHub: null,
       routines: [
         {
           id: 1,
@@ -9072,6 +9172,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           automations: state.automations,
           routinesSubTab: state.routinesSubTab,
           inventoryItems: state.inventoryItems,
+          aiCloset: state.aiCloset,
+          inventoryHub: state.inventoryHub,
           compartments: state.compartments,
           journalPrompts: state.journalPrompts,
           spatialPanelEnabled: state.spatialPanelEnabled,
@@ -9247,6 +9349,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             state.routinesSubTab = parsed.routinesSubTab;
           }
           if (Array.isArray(parsed.inventoryItems)) state.inventoryItems = parsed.inventoryItems;
+          if (parsed.aiCloset && typeof parsed.aiCloset === 'object') {
+            state.aiCloset = parsed.aiCloset;
+          }
+          if (parsed.inventoryHub && typeof parsed.inventoryHub === 'object') {
+            state.inventoryHub = parsed.inventoryHub;
+          }
           if (Array.isArray(parsed.compartments) && parsed.compartments.length > 0) state.compartments = parsed.compartments;
           if (Array.isArray(parsed.journalPrompts)) state.journalPrompts = parsed.journalPrompts;
           if (typeof parsed.spatialPanelEnabled === 'boolean') state.spatialPanelEnabled = parsed.spatialPanelEnabled;
@@ -23526,7 +23634,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const promptsCountEl = document.getElementById('profile-prompts-count');
 
       if (topicsCountEl) topicsCountEl.textContent = String(state.topics.length);
-      if (inventoryCountEl) inventoryCountEl.textContent = String(state.inventoryItems.length);
+      if (inventoryCountEl) {
+        if (window.InventoryHub && typeof window.InventoryHub.getTotalInventoryCount === 'function') {
+          inventoryCountEl.textContent = String(
+            window.InventoryHub.getTotalInventoryCount(state.inventoryHub, state.aiCloset || { items: new Array(6) })
+          );
+        } else {
+          const closetCount = Array.isArray(state.aiCloset?.items) ? state.aiCloset.items.length : 6;
+          inventoryCountEl.textContent = String(closetCount);
+        }
+      }
       if (routinesCountEl) {
         const autoCount = Array.isArray(state.automations) ? state.automations.filter((a) => a.enabled).length : 0;
         routinesCountEl.textContent = autoCount > 0 ? `${state.routines.length} • ${autoCount}⚡` : String(state.routines.length);
@@ -23717,7 +23834,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         state.topicAddModalOpen = false;
         state.newTopicModalOpen = false;
       }
-      if (viewName !== 'inventory') state.inventoryAddModalOpen = false;
+      if (viewName !== 'inventory') {
+        state.inventoryAddModalOpen = false;
+        window.InventoryHub?.closeModal?.();
+      }
       if (viewName !== 'routines') state.routineAddModalOpen = false;
       if (viewName !== 'prompts') state.promptAddModalOpen = false;
 
@@ -23786,6 +23906,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const showFab = state.activeTab === 'profile' && state.profileSubView === 'inventory';
       if (fabEl) fabEl.classList.toggle('hidden', !showFab);
       if (modalEl) modalEl.classList.toggle('hidden', !(showFab && state.inventoryAddModalOpen));
+      if (!showFab) window.InventoryHub?.closeModal?.();
     }
 
     function syncRoutinesFabVisibility() {
@@ -23860,14 +23981,22 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function openInventoryAddModal() {
+      if (window.InventoryHub && typeof window.InventoryHub.openAddForActiveSection === 'function') {
+        window.InventoryHub.openAddForActiveSection();
+        return;
+      }
+      if (window.AICloset && typeof window.AICloset.openAddPieceModal === 'function') {
+        window.AICloset.openAddPieceModal();
+        return;
+      }
       state.inventoryAddModalOpen = true;
       syncInventoryFabVisibility();
-      setTimeout(() => document.getElementById('new-inventory-input')?.focus(), 40);
     }
 
     function closeInventoryAddModal() {
       state.inventoryAddModalOpen = false;
       syncInventoryFabVisibility();
+      window.InventoryHub?.closeModal?.();
     }
 
     const STICKY_NOTE_COLORS = {
@@ -26447,87 +26576,67 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderProfileTopics();
     }
 
-    function renderProfileInventory() {
-      const listEl = document.getElementById('profile-inventory-list');
-      if (!listEl) return;
-
-      if (state.inventoryItems.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-mutedtext text-center py-6">No gear in inventory yet.</p>`;
-        return;
+    function ensureClosetStateReady() {
+      if (window.AICloset && typeof window.AICloset.normalizeClosetState === 'function') {
+        state.aiCloset = window.AICloset.normalizeClosetState(state.aiCloset);
       }
-
-      listEl.innerHTML = state.inventoryItems
-        .map(
-          (item) => `
-          <div class="bg-cardbg border border-borderline rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
-            <button
-              type="button"
-              onclick="toggleInventoryReady(${item.id})"
-              class="tactile-btn flex items-center gap-3 min-w-0 flex-1 text-left"
-            >
-              <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${
-                item.ready ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-pillbg'
-              }">
-                ${item.ready ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-              </span>
-              <div class="min-w-0">
-                <p class="text-xs font-semibold truncate ${item.ready ? 'text-primarytext' : 'text-secondarytext'}">${escapeHtml(item.name)}</p>
-                <p class="text-[10.5px] text-secondarytext">${escapeHtml(item.category || 'Gear')} • ${item.ready ? 'Ready' : 'Stored'}</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onclick="removeInventoryItem(${item.id})"
-              title="Remove item"
-              class="tactile-btn p-1.5 rounded-full text-secondarytext hover:text-coral flex-shrink-0"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </div>
-        `
-        )
-        .join('');
+      return state.aiCloset;
     }
 
-    function handleAddInventoryItem(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-inventory-input');
-      const catInput = document.getElementById('new-inventory-category-input');
-      const name = input ? input.value.trim() : '';
-      if (!name) return;
+    function ensureInventoryHubStateReady() {
+      if (window.InventoryHub && typeof window.InventoryHub.normalizeInventoryHubState === 'function') {
+        state.inventoryHub = window.InventoryHub.normalizeInventoryHubState(state.inventoryHub);
+      }
+      return state.inventoryHub;
+    }
 
-      state.inventoryItems.unshift({
-        id: Date.now(),
-        name,
-        category: catInput?.value.trim() || 'Gear',
-        ready: true,
-      });
-      saveState();
-      playSfx('create');
-      input.value = '';
-      if (catInput) catInput.value = '';
-      state.inventoryAddModalOpen = false;
-      syncAllProfileFabs();
+    window.__StructuredClosetHost = {
+      getClosetState: () => ensureClosetStateReady(),
+      setClosetState: (next) => {
+        state.aiCloset = next;
+      },
+      saveAndSync: () => {
+        saveState();
+        syncProfileActionCounts();
+      },
+      setAddModalOpen: (isOpen) => {
+        state.inventoryAddModalOpen = Boolean(isOpen);
+        syncInventoryFabVisibility();
+      },
+      playSfx: (name) => playSfx(name),
+      showToast: (msg, tone, actionConfig) => showPlannerToast(msg, tone, actionConfig),
+    };
+
+    window.__StructuredInventoryHost = {
+      getHubState: () => ensureInventoryHubStateReady(),
+      setHubState: (next) => {
+        state.inventoryHub = next;
+      },
+      saveAndSync: () => {
+        saveState();
+        syncProfileActionCounts();
+      },
+      playSfx: (name) => playSfx(name),
+      showToast: (msg, tone, actionConfig) => showPlannerToast(msg, tone, actionConfig),
+    };
+
+    function renderProfileInventory() {
+      ensureClosetStateReady();
+      ensureInventoryHubStateReady();
       syncProfileActionCounts();
-      renderProfileInventory();
-    }
-
-    function toggleInventoryReady(id) {
-      const item = state.inventoryItems.find((i) => i.id === id);
-      if (!item) return;
-      item.ready = !item.ready;
-      playSfx(item.ready ? 'select' : 'uncheck');
-      renderProfileInventory();
-      saveState();
-    }
-
-    function removeInventoryItem(id) {
-      state.inventoryItems = state.inventoryItems.filter((i) => i.id !== id);
-      playSfx('delete');
-      syncProfileActionCounts();
-      renderProfileInventory();
-      saveState();
+      if (window.InventoryHub && typeof window.InventoryHub.render === 'function') {
+        window.InventoryHub.render();
+      } else if (window.AICloset && typeof window.AICloset.render === 'function') {
+        window.AICloset.render();
+      } else {
+        setTimeout(() => {
+          ensureClosetStateReady();
+          ensureInventoryHubStateReady();
+          syncProfileActionCounts();
+          if (window.InventoryHub?.render) window.InventoryHub.render();
+          else window.AICloset?.render?.();
+        }, 80);
+      }
     }
 
     // =========================================================================
@@ -30107,5 +30216,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
   <script type="module" src="/habit-task-link-logic.js"></script>
   <script type="module" src="/routines-automation-logic.js"></script>
   <script type="module" src="/google-integrations.js"></script>
+  <script type="module" src="/ai-closet-logic.js"></script>
+  <script type="module" src="/inventory-hub-logic.js"></script>
 </body>
 </html>

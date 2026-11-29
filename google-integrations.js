@@ -1062,6 +1062,12 @@ function isDriveConnected() {
 
 async function signInWithGoogleForDrive() {
   setDriveStatus('Opening Google sign-in...', 'info');
+  const notifyIfModalClosed = (msg, tone) => {
+    const modal = document.getElementById('drive-hub-modal');
+    if ((!modal || modal.classList.contains('hidden')) && typeof window.showPlannerToast === 'function') {
+      window.showPlannerToast(msg, tone);
+    }
+  };
   try {
     const { auth, provider } = await ensureFirebaseAuthInitialized();
     isSigningIn = true;
@@ -1073,18 +1079,25 @@ async function signInWithGoogleForDrive() {
     cachedAccessToken = credential.accessToken;
     currentGoogleUser = result.user;
     syncDriveAuthUI();
-    setDriveStatus(`Connected as ${result.user.email || result.user.displayName || 'Google Account'}.`, 'ok');
+    const okMsg = `Connected as ${result.user.email || result.user.displayName || 'Google Account'}.`;
+    setDriveStatus(okMsg, 'ok');
+    notifyIfModalClosed(okMsg, 'ok');
     await Promise.all([refreshDriveBackups(), refreshDriveFiles('')]);
   } catch (err) {
     console.error('Google Drive sign-in error:', err);
     const code = err?.code || '';
+    let errMsg = err?.message || 'Unable to sign in with Google.';
+    let tone = 'error';
     if (code === 'auth/popup-closed-by-user') {
-      setDriveStatus('Sign-in was canceled.', 'warn');
+      errMsg = 'Sign-in was canceled.';
+      tone = 'warn';
     } else if (code === 'auth/popup-blocked') {
-      setDriveStatus('Pop-up blocked by browser. Allow pop-ups for this site and try again.', 'error');
-    } else {
-      setDriveStatus(err?.message || 'Unable to sign in with Google.', 'error');
+      errMsg = 'Pop-up blocked by browser. Allow pop-ups for this site and try again.';
+    } else if (code === 'auth/unauthorized-domain') {
+      errMsg = 'This app domain is not yet authorized for Google sign-in. Refresh and try again.';
     }
+    setDriveStatus(errMsg, tone);
+    notifyIfModalClosed(errMsg, tone);
   } finally {
     isSigningIn = false;
   }
@@ -1101,6 +1114,7 @@ async function signOutFromGoogleDrive() {
     currentGoogleUser = null;
     driveUiState.backups = [];
     driveUiState.files = [];
+    clearClosetDriveCache();
     syncDriveAuthUI();
     setDriveStatus('Signed out of Google Drive.', 'info');
   }
@@ -1170,6 +1184,16 @@ function syncDriveAuthUI() {
 
   const railDot = document.getElementById('dnav-drive-dot');
   if (railDot) railDot.classList.toggle('hidden', !connected);
+
+  window.dispatchEvent(
+    new CustomEvent('structured-drive-auth-changed', {
+      detail: {
+        connected,
+        email: currentGoogleUser?.email || '',
+        displayName: currentGoogleUser?.displayName || '',
+      },
+    })
+  );
 }
 
 function switchDriveTab(tab) {
@@ -1863,6 +1887,210 @@ if (document.readyState === 'loading') {
   wireDomControls();
 }
 
+// ============================================================================
+// GOOGLE DRIVE AI CLOSET PHOTO STORAGE (Structured AI Closet Folder)
+// ============================================================================
+const CLOSET_DRIVE_FOLDER_NAME = 'Structured AI Closet';
+let cachedClosetFolder = null;
+const closetBlobUrlCache = new Map();
+const closetBlobCache = new Map();
+
+function clearClosetDriveCache() {
+  cachedClosetFolder = null;
+  closetBlobUrlCache.forEach((url) => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch (_) {}
+  });
+  closetBlobUrlCache.clear();
+  closetBlobCache.clear();
+}
+
+function getDriveUserInfo() {
+  if (!isDriveConnected()) return null;
+  return {
+    email: currentGoogleUser?.email || '',
+    displayName: currentGoogleUser?.displayName || 'Google Account',
+  };
+}
+
+async function ensureClosetDriveFolder() {
+  if (!isDriveConnected()) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (cachedClosetFolder?.id) return cachedClosetFolder;
+
+  const escapedName = CLOSET_DRIVE_FOLDER_NAME.replace(/'/g, "\\'");
+  const searchUrl =
+    `https://www.googleapis.com/drive/v3/files?` +
+    new URLSearchParams({
+      q: `name = '${escapedName}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
+      fields: 'files(id,name,webViewLink)',
+      pageSize: '5',
+    }).toString();
+
+  const searchRes = await driveFetch(searchUrl);
+  const searchData = await searchRes.json();
+  if (Array.isArray(searchData?.files) && searchData.files.length > 0) {
+    cachedClosetFolder = searchData.files[0];
+    return cachedClosetFolder;
+  }
+
+  const createRes = await driveFetch(
+    'https://www.googleapis.com/drive/v3/files?fields=id,name,webViewLink',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: CLOSET_DRIVE_FOLDER_NAME,
+        mimeType: 'application/vnd.google-apps.folder',
+      }),
+    }
+  );
+  cachedClosetFolder = await createRes.json();
+  return cachedClosetFolder;
+}
+
+async function uploadClosetImageToDrive({ blob, filename, mimeType = 'image/png', description = '' }) {
+  if (!isDriveConnected()) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  if (!(blob instanceof Blob)) {
+    throw new Error('Image blob is required for Drive upload.');
+  }
+
+  const folder = await ensureClosetDriveFolder();
+  const safeMime = mimeType || blob.type || 'image/png';
+  const safeName = String(filename || `closet-photo-${Date.now()}.png`).replace(/[^\w.\-() ]+/g, '_');
+
+  const metadata = {
+    name: safeName,
+    mimeType: safeMime,
+    parents: [folder.id],
+    description: description ? String(description).slice(0, 300) : 'Structured AI Closet photo',
+  };
+
+  const boundary = 'structured_closet_bin_' + Date.now() + '_' + Math.random().toString(16).slice(2, 8);
+  const preamble =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: ${safeMime}\r\n\r\n`;
+  const epilogue = `\r\n--${boundary}--`;
+
+  const multipartBody = new Blob([preamble, blob, epilogue], {
+    type: `multipart/related; boundary=${boundary}`,
+  });
+
+  const res = await driveFetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,modifiedTime,size',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body: multipartBody,
+    }
+  );
+  const saved = await res.json();
+
+  if (saved?.id) {
+    closetBlobCache.set(saved.id, blob);
+    const localObjUrl = URL.createObjectURL(blob);
+    closetBlobUrlCache.set(saved.id, localObjUrl);
+  }
+
+  return {
+    id: saved.id,
+    name: saved.name || safeName,
+    mimeType: saved.mimeType || safeMime,
+    webViewLink: saved.webViewLink || `https://drive.google.com/file/d/${encodeURIComponent(saved.id)}/view`,
+    modifiedTime: saved.modifiedTime || new Date().toISOString(),
+    size: saved.size || blob.size,
+    folderId: folder.id,
+    folderWebViewLink: folder.webViewLink || `https://drive.google.com/drive/folders/${encodeURIComponent(folder.id)}`,
+  };
+}
+
+async function getClosetDriveImageBlob(fileId) {
+  if (!fileId) throw new Error('Missing Drive file ID.');
+  if (closetBlobCache.has(fileId)) {
+    return closetBlobCache.get(fileId);
+  }
+  const res = await driveFetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`
+  );
+  const blob = await res.blob();
+  closetBlobCache.set(fileId, blob);
+  if (!closetBlobUrlCache.has(fileId)) {
+    closetBlobUrlCache.set(fileId, URL.createObjectURL(blob));
+  }
+  return blob;
+}
+
+async function getClosetDriveImageUrl(fileId) {
+  if (!fileId) return '';
+  if (closetBlobUrlCache.has(fileId)) {
+    return closetBlobUrlCache.get(fileId);
+  }
+  await getClosetDriveImageBlob(fileId);
+  return closetBlobUrlCache.get(fileId) || '';
+}
+
+async function listDriveImageFiles(queryText = '') {
+  if (!isDriveConnected()) {
+    throw new Error('AUTH_REQUIRED');
+  }
+  const clean = String(queryText || '').trim().replace(/'/g, "\\'");
+  const qParts = ["mimeType contains 'image/'", 'trashed = false'];
+  if (clean) {
+    qParts.push(`name contains '${clean}'`);
+  }
+
+  const url =
+    `https://www.googleapis.com/drive/v3/files?` +
+    new URLSearchParams({
+      q: qParts.join(' and '),
+      fields: 'files(id,name,mimeType,modifiedTime,thumbnailLink,webViewLink,size)',
+      orderBy: 'modifiedTime desc',
+      pageSize: '24',
+    }).toString();
+
+  const res = await driveFetch(url);
+  const data = await res.json();
+  return Array.isArray(data?.files) ? data.files : [];
+}
+
+function requestDeleteClosetDriveFile({ fileId, label, onConfirmed, onError }) {
+  openDriveConfirmModal({
+    title: 'Delete Photo from Google Drive?',
+    description: `Permanently delete "${label || 'this AI Closet photo'}" from your Structured AI Closet folder in Google Drive? This action cannot be undone.`,
+    confirmLabel: 'Delete from Drive',
+    tone: 'danger',
+    onConfirm: async () => {
+      try {
+        if (fileId && isDriveConnected()) {
+          await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+            method: 'DELETE',
+          });
+          if (closetBlobUrlCache.has(fileId)) {
+            try {
+              URL.revokeObjectURL(closetBlobUrlCache.get(fileId));
+            } catch (_) {}
+            closetBlobUrlCache.delete(fileId);
+          }
+          closetBlobCache.delete(fileId);
+        }
+        if (typeof onConfirmed === 'function') onConfirmed();
+      } catch (err) {
+        console.error('Delete closet Drive file failed:', err);
+        if (typeof onError === 'function') onError(err);
+      }
+    },
+  });
+}
+
 window.GoogleIntegrations = {
   openMapsModal,
   closeMapsModal,
@@ -1871,9 +2099,16 @@ window.GoogleIntegrations = {
   signInWithGoogleForDrive,
   signOutFromGoogleDrive,
   isDriveConnected,
+  getDriveUserInfo,
   refreshDriveBackups,
   refreshDriveFiles,
   exportStickyNoteToDrive,
+  ensureClosetDriveFolder,
+  uploadClosetImageToDrive,
+  getClosetDriveImageBlob,
+  getClosetDriveImageUrl,
+  listDriveImageFiles,
+  requestDeleteClosetDriveFile,
   startLiveLocationTracking,
   stopLiveLocationTracking,
   toggleLiveLocationTracking,

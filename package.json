@@ -6,14 +6,15 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check memo-spike-physics.js",
-    "lint": "node --check server.js && node --check memo-spike-physics.js"
+    "build": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js",
+    "lint": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",
+    "@google/genai": "^3.6.1",
     "express": "^4.21.2"
   }
 }
