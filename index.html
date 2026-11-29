@@ -90,15 +90,16 @@
     }
 
     .carrom-pocket-btn {
-      background-color: rgb(var(--color-cardbg));
+      background-color: rgb(var(--color-cardbg) / 0.92);
       border-width: 1px;
       border-style: solid;
-      border-color: rgb(var(--color-borderline));
+      border-color: rgb(var(--color-borderline) / 0.78);
       color: rgb(var(--color-secondarytext));
       transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease;
     }
     .carrom-pocket-btn:hover {
       background-color: rgb(var(--color-pillbg));
+      border-color: rgb(var(--color-borderline));
       color: rgb(var(--color-primarytext));
     }
     .carrom-pocket-btn[data-carrom-flick="scheduling"] {
@@ -107,15 +108,15 @@
     }
     .carrom-pocket-btn[data-carrom-flick="notes"] {
       color: rgb(var(--color-primarytext));
-      border-color: rgb(var(--color-borderline));
+      border-color: rgb(var(--color-borderline) / 0.78);
     }
     .carrom-pocket-btn[data-carrom-flick="journal"] {
       color: rgb(var(--color-primarytext));
-      border-color: rgb(var(--color-borderline));
+      border-color: rgb(var(--color-borderline) / 0.78);
     }
     .carrom-pocket-btn[data-carrom-flick="archive"] {
       color: rgb(var(--color-mutedtext));
-      border-color: rgb(var(--color-borderline) / 0.85);
+      border-color: rgb(var(--color-borderline) / 0.72);
     }
 
     body {
@@ -1916,14 +1917,14 @@
       <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-14 pt-3 lg:pt-5">
         <div class="max-w-[440px] mx-auto">
           <!-- Top: Theme-Matched Matte Active Thought Bar with Switcher & Queue Dots -->
-          <div id="carrom-active-coin-bar" class="mb-2.5 rounded-[22px] bg-cardbg border border-borderline px-2.5 py-2.5">
+          <div id="carrom-active-coin-bar" class="mb-2.5 rounded-[22px] bg-cardbg/92 border border-borderline/75 px-2.5 py-2.5">
             <div class="flex items-center justify-between gap-2">
               <button
                 type="button"
                 id="carrom-prev-coin-btn"
                 onclick="cycleActiveBrainDumpCoin(-1)"
                 aria-label="Previous thought"
-                class="tactile-btn w-8 h-8 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
+                class="tactile-btn w-9 h-9 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                   <path d="M15 18l-6-6 6-6"/>
@@ -1933,6 +1934,11 @@
               <div class="flex-1 min-w-0 text-center px-1">
                 <p id="carrom-active-coin-text" class="font-display text-[17px] sm:text-lg font-bold tracking-tight text-primarytext leading-snug break-words">No coins on board</p>
                 <p id="carrom-active-coin-desc" class="hidden text-xs text-secondarytext leading-snug mt-0.5 break-words"></p>
+                <div class="mt-1.5 flex items-center justify-center gap-2 text-[11px] font-medium text-mutedtext tabular-nums">
+                  <span id="carrom-active-coin-meta" class="truncate">Drag coin to pocket</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="carrom-coins-remaining" class="whitespace-nowrap">0 left</span>
+                </div>
                 <div id="carrom-queue-dots" class="hidden mt-2 flex items-center justify-center gap-1.5" aria-label="Queued thoughts"></div>
               </div>
 
@@ -1941,7 +1947,7 @@
                 id="carrom-next-coin-btn"
                 onclick="cycleActiveBrainDumpCoin(1)"
                 aria-label="Next thought"
-                class="tactile-btn w-8 h-8 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
+                class="tactile-btn w-9 h-9 rounded-xl text-secondarytext hover:text-primarytext hover:bg-pillbg disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center shrink-0 transition"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                   <path d="M9 18l6-6-6-6"/>
@@ -1960,13 +1966,13 @@
                 style="touch-action: none;"
                 class="w-full h-full block cursor-crosshair"
               ></canvas>
-              <div id="carrom-empty-overlay" class="hidden absolute inset-5 rounded-2xl bg-sheetbg/94 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center space-y-2.5">
+              <div id="carrom-empty-overlay" class="hidden absolute inset-5 rounded-2xl bg-cardbg/95 border border-borderline/75 flex flex-col items-center justify-center p-5 text-center space-y-2.5">
                 <p class="font-display text-base font-bold text-primarytext">Brain Dump Cleared</p>
-                <p class="text-xs text-secondarytext max-w-[230px]">Tap + to drop a thought onto the board or open Schedule to batch queued tasks.</p>
+                <p class="text-xs text-secondarytext max-w-[230px] leading-relaxed">Tap + to drop a thought onto the board or open Schedule to batch queued tasks.</p>
                 <button
                   type="button"
                   onclick="openTaskSwipeScheduler()"
-                  class="tactile-btn mt-1 px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap"
+                  class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap"
                 >
                   Open Schedule
                 </button>
@@ -1980,7 +1986,7 @@
               type="button"
               data-carrom-flick="scheduling"
               onclick="flickSelectedCoinToPocket('scheduling')"
-              class="tactile-btn carrom-pocket-btn py-2.5 px-2 rounded-2xl text-[11.5px] font-semibold whitespace-nowrap flex items-center justify-center"
+              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
             >
               Schedule
             </button>
@@ -1988,7 +1994,7 @@
               type="button"
               data-carrom-flick="notes"
               onclick="flickSelectedCoinToPocket('notes')"
-              class="tactile-btn carrom-pocket-btn py-2.5 px-2 rounded-2xl text-[11.5px] font-semibold whitespace-nowrap flex items-center justify-center"
+              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
             >
               Notes
             </button>
@@ -1996,7 +2002,7 @@
               type="button"
               data-carrom-flick="journal"
               onclick="flickSelectedCoinToPocket('journal')"
-              class="tactile-btn carrom-pocket-btn py-2.5 px-2 rounded-2xl text-[11.5px] font-semibold whitespace-nowrap flex items-center justify-center"
+              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
             >
               Journal
             </button>
@@ -2004,25 +2010,25 @@
               type="button"
               data-carrom-flick="archive"
               onclick="flickSelectedCoinToPocket('archive')"
-              class="tactile-btn carrom-pocket-btn py-2.5 px-2 rounded-2xl text-[11.5px] font-semibold whitespace-nowrap flex items-center justify-center"
+              class="tactile-btn carrom-pocket-btn min-h-[42px] py-2.5 px-2 rounded-2xl text-[12px] font-semibold whitespace-nowrap flex items-center justify-center"
             >
               Archive
             </button>
           </div>
 
           <!-- Collapsible Archived Footer Row -->
-          <div id="carrom-archive-footer" class="mt-1">
+          <div id="carrom-archive-footer" class="mt-2 border-t border-borderline/60 pt-1">
             <button
               type="button"
               id="inbox-archive-toggle-btn"
               onclick="toggleInboxArchiveFooter()"
               aria-expanded="false"
               aria-controls="inbox-archive-drawer"
-              class="w-full px-1 py-2.5 flex items-center justify-between gap-2 text-left text-secondarytext hover:text-primarytext transition-colors"
+              class="w-full min-h-[40px] px-1 py-2 flex items-center justify-between gap-2 text-left text-secondarytext hover:text-primarytext transition-colors"
             >
-              <span class="text-[11px] font-semibold uppercase tracking-wider">Archived</span>
+              <span class="font-display text-xs font-bold text-primarytext/85">Archived</span>
               <span class="flex items-center gap-2">
-                <span id="archive-count-label" class="text-[11px] font-medium text-mutedtext tabular-nums">0 items</span>
+                <span id="archive-count-label" class="text-xs font-medium text-mutedtext tabular-nums">0 items</span>
                 <svg
                   id="inbox-archive-chevron"
                   class="w-4 h-4 text-secondarytext transition-transform duration-200"
@@ -2037,7 +2043,7 @@
                 </svg>
               </span>
             </button>
-            <div id="inbox-archive-drawer" class="hidden pb-2 pt-0.5">
+            <div id="inbox-archive-drawer" class="hidden pb-2 pt-1">
               <div id="archived-dump-list" class="space-y-1.5 max-h-[220px] overflow-y-auto no-scrollbar"></div>
             </div>
           </div>
@@ -2045,18 +2051,18 @@
       </section>
 
       <!-- VIEW 3: HABIT -->
-      <section id="view-habit" class="hidden flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-3 lg:pt-4 space-y-4">
+      <section id="view-habit" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-3 lg:pt-4 space-y-4">
         <div id="habit-list-container" class="space-y-3 lg:space-y-5"></div>
         <div id="habit-routines-container" class="space-y-3 lg:space-y-4 pt-1"></div>
       </section>
 
       <!-- VIEW 4: JOURNAL TIMELINE -->
-      <section id="view-journal" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-16 pt-3.5 lg:pt-5 space-y-3">
+      <section id="view-journal" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-16 pt-3.5 lg:pt-5 space-y-3">
         <div id="journal-timeline-stream" class="flex flex-col lg:max-w-[740px] lg:mx-auto"></div>
       </section>
 
       <!-- VIEW 5: PROFILE -->
-      <section id="view-profile" class="hidden flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-5 lg:pt-7 space-y-6 lg:max-w-[860px] lg:w-full lg:mx-auto">
+      <section id="view-profile" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-5 lg:pt-7 space-y-6 lg:max-w-[860px] lg:w-full lg:mx-auto">
         <div id="profile-top-header" class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-full bg-cardbg border border-borderline flex items-center justify-center text-primarytext font-display font-bold text-base flex-shrink-0">
@@ -2453,20 +2459,23 @@
 
         <!-- Settings Sub-View Inside Profile (Grouped Matte Ledger Lists, De-Boxed) -->
         <div id="profile-settings-content" class="hidden space-y-5">
-          <div class="flex items-center justify-between pb-1">
-            <div class="flex items-center gap-2.5">
+          <div class="flex items-center justify-between pb-0.5">
+            <div class="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onclick="openProfileSubView('main')"
                 title="Back to Profile"
                 aria-label="Back to Profile"
-                class="tactile-btn w-8 h-8 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center transition"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
                 </svg>
               </button>
-              <h3 class="font-display text-lg font-bold text-primarytext">Settings</h3>
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-bold text-primarytext leading-tight">Settings</h3>
+                <p class="text-xs text-secondarytext truncate">Appearance, schedule &amp; acoustics</p>
+              </div>
             </div>
           </div>
 
@@ -3600,7 +3609,7 @@
     <aside
       id="desktop-inspector-pane"
       aria-label="Contextual Inspector"
-      class="hidden lg:flex w-[340px] xl:w-[390px] flex-shrink-0 bg-appbg border-l border-borderline flex-col overflow-y-auto no-scrollbar"
+      class="hidden lg:flex w-[340px] xl:w-[390px] flex-shrink-0 bg-appbg border-l border-borderline/75 flex-col overflow-y-auto no-scrollbar"
     ></aside>
 
     <!-- Full-Viewport Dimmed Backdrop for Speed-Dial + Action Menus -->
@@ -5215,11 +5224,20 @@
 
   <!-- Horizon Goals Timeline Screen (Connected via Top-Right Calendar Icon) -->
     <div id="horizon-goals-screen" class="hidden absolute inset-0 z-40 bg-appbg flex flex-col justify-between overflow-hidden">
-      <header class="px-5 lg:px-8 pt-2 lg:pt-4 pb-3 flex-shrink-0">
-        <div class="min-h-[38px] flex items-center justify-between gap-2">
-          <h1 class="font-display text-[26px] font-bold tracking-tight text-primarytext leading-none">
-            Goals
-          </h1>
+      <!-- Theme-Matched Celestial Horizon Header Backdrop -->
+      <header class="relative z-0 overflow-hidden px-5 lg:px-8 pt-2 lg:pt-4 pb-8 -mb-7 lg:pb-4 lg:mb-0 flex-shrink-0">
+        <div
+          id="horizon-header-backdrop"
+          aria-hidden="true"
+          class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
+        ></div>
+        <div class="relative z-10 min-h-[38px] flex items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2.5 min-w-0">
+            <h1 class="font-display text-[26px] font-bold tracking-tight text-primarytext leading-none">
+              Goals
+            </h1>
+            <p id="horizon-subtitle" class="text-xs font-semibold text-coral tabular-nums truncate"></p>
+          </div>
 
           <div class="flex items-center gap-0.5 flex-shrink-0">
             <button
@@ -5228,7 +5246,7 @@
               onclick="stepHorizonOffset(-1)"
               title="Previous period"
               aria-label="Previous period"
-              class="tactile-btn w-9 h-9 rounded-full text-coral hover:bg-cardbg/80 flex items-center justify-center flex-shrink-0 transition"
+              class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg/80 flex items-center justify-center flex-shrink-0 transition"
             >
               <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -5240,7 +5258,7 @@
               onclick="stepHorizonOffset(1)"
               title="Next period"
               aria-label="Next period"
-              class="tactile-btn w-9 h-9 rounded-full text-coral hover:bg-cardbg/80 flex items-center justify-center flex-shrink-0 transition"
+              class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg/80 flex items-center justify-center flex-shrink-0 transition"
             >
               <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -5252,7 +5270,7 @@
               onclick="toggleHorizonGoalsView(false)"
               title="Back to Day Timeline"
               aria-label="Back to Day Timeline"
-              class="tactile-btn w-9 h-9 rounded-full bg-cardbg border border-borderline text-coral hover:border-coral flex items-center justify-center flex-shrink-0 transition"
+              class="tactile-btn w-9 h-9 rounded-full bg-cardbg/90 border border-borderline/75 text-coral hover:border-coral flex items-center justify-center flex-shrink-0 transition"
             >
               <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24">
                 <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -5261,16 +5279,24 @@
             </button>
           </div>
         </div>
-        <p id="horizon-subtitle" class="text-xs font-semibold uppercase tracking-widest text-coral mt-1.5"></p>
       </header>
 
-      <!-- Scrollable Calendar Horizon Rows (Pure Date / Period Rows — Zero Timestamps) -->
-      <section id="horizon-rows-container" class="flex-1 overflow-y-auto no-scrollbar px-5 divide-y divide-borderline"></section>
+      <!-- Matching Matte Rounded Sheet with Atmospheric Multi-Ridge Horizon Backdrop -->
+      <div class="flex-1 bg-sheetbg rounded-t-[30px] lg:rounded-none border-t border-borderline/70 flex flex-col min-h-0 relative z-10 overflow-hidden">
+        <div
+          id="horizon-ambient-backdrop"
+          aria-hidden="true"
+          class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-300"
+        ></div>
 
-      <!-- Bottom Label-Only Horizon Switcher (Daily / Weekly / Quarterly / Monthly / Vision) -->
-      <footer class="px-4 pt-3 pb-5 flex-shrink-0">
-        <div id="horizon-scope-pills" class="w-full grid grid-cols-5 gap-1 text-[11px]"></div>
-      </footer>
+        <!-- Scrollable Calendar Horizon Rows (Pure Date / Period Rows — Zero Timestamps) -->
+        <section id="horizon-rows-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 py-2 divide-y divide-borderline/60 lg:max-w-[740px] lg:w-full lg:mx-auto"></section>
+
+        <!-- Bottom Editorial Underline Horizon Switcher (Daily / Weekly / Quarterly / Monthly / Vision) -->
+        <footer class="relative z-10 px-4 lg:px-8 pt-1.5 pb-4 bg-sheetbg/92 border-t border-borderline/60 flex-shrink-0">
+          <div id="horizon-scope-pills" class="w-full lg:max-w-[740px] lg:mx-auto grid grid-cols-5 gap-1 text-xs"></div>
+        </footer>
+      </div>
     </div>
 
     <!-- ==================== SPATIAL EDGE HANDLE & EDGE PANEL ==================== -->
@@ -12212,11 +12238,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         projectsTimelineLastAlignedWeekKey = null;
         projectsTimelineLastStickySide = null;
         container.innerHTML = `
-          <div class="py-10 px-4">
-            <div class="bg-cardbg border border-borderline rounded-[24px] p-6 text-center space-y-3">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pillbg border border-borderline text-[10.5px] font-semibold uppercase tracking-wider text-coral">
-                Projects Timeline
-              </div>
+          <div class="py-10 px-4 max-w-[440px] mx-auto">
+            <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-3">
               <p class="font-display text-base font-bold text-primarytext">No active projects yet</p>
               <p class="text-xs text-secondarytext leading-relaxed max-w-[260px] mx-auto">
                 Create a project with a date span and dated checkpoints to track concurrent timelines side by side.
@@ -12224,7 +12247,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <button
                 type="button"
                 onclick="openProjectModal()"
-                class="tactile-btn inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-coral text-onaccent text-xs font-bold"
+                class="tactile-btn min-h-[40px] inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-coral text-onaccent text-xs font-semibold"
               >
                 + New Project
               </button>
@@ -12266,16 +12289,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const pct = p.totalCount > 0 ? Math.round((p.doneCount / p.totalCount) * 100) : 0;
           const timeProg = computeProjectLiveTimeProgress(p.startDate, p.endDate, todayKey, liveNow.todayFraction);
           const isFocused = state.focusedProjectId != null && String(state.focusedProjectId) === String(p.id);
-          const accentEdgeProp = stickyOnLeft ? 'border-left' : 'border-right';
           const cardStyle = isFocused
-            ? `border: 1.5px solid ${c.hex}; ${accentEdgeProp}: 3.5px solid ${c.hex};`
-            : `${accentEdgeProp}: 3.5px solid ${c.hex};`;
+            ? `border-color: ${c.hex};`
+            : '';
           const timeStatusColor = timeProg.state === 'active' ? c.hex : 'rgb(var(--color-mutedtext))';
           const colorDashBg = `repeating-linear-gradient(to right, ${c.hex} 0px, ${c.hex} 5px, transparent 5px, transparent 10px)`;
 
           const stickyWrapperCls = stickyOnLeft
-            ? 'sticky left-0 z-30 bg-sheetbg border-r border-borderline/80 shadow-[6px_0_12px_-8px_rgba(0,0,0,0.45)] pl-2 sm:pl-3 pr-2 py-2 flex items-center'
-            : 'sticky right-0 z-30 bg-sheetbg border-l border-borderline/80 shadow-[-6px_0_12px_-8px_rgba(0,0,0,0.45)] pl-2 pr-2 sm:pr-3 py-2 flex items-center';
+            ? 'sticky left-0 z-30 bg-sheetbg/92 backdrop-blur-sm border-r border-borderline/70 shadow-[6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 sm:pl-3 pr-2 py-2 flex items-center'
+            : 'sticky right-0 z-30 bg-sheetbg/92 backdrop-blur-sm border-l border-borderline/70 shadow-[-6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 pr-2 sm:pr-3 py-2 flex items-center';
 
           // Mirror the directional progress bar inside the compact project card
           const cardTimeBarStyle = stickyOnLeft
@@ -12290,11 +12312,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 data-project-focused="${isFocused ? 'true' : 'false'}"
                 onclick="handleProjectHeaderClick('${escapeHtml(p.id)}')"
                 style="${cardStyle}"
-                class="tactile-btn w-full bg-cardbg border border-borderline rounded-2xl p-1.5 sm:p-2 text-left space-y-1 hover:border-coral/60 transition"
+                class="tactile-btn w-full bg-cardbg/92 border border-borderline/75 rounded-2xl p-2 text-left space-y-1 hover:border-coral/55 transition"
                 title="${isFocused ? 'Click to stop highlight • Double-click to edit project' : 'Click to highlight timeframe • Double-click to edit project'}"
               >
                 <div class="flex items-start justify-between gap-1">
-                  <p class="font-display text-[10.5px] sm:text-[11.5px] font-bold text-primarytext leading-tight line-clamp-2">${escapeHtml(p.title)}</p>
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background-color:${c.hex};"></span>
+                    <p class="font-display text-[10.5px] sm:text-[11.5px] font-bold text-primarytext leading-tight line-clamp-2">${escapeHtml(p.title)}</p>
+                  </span>
                   <span
                     style="color:${c.hex};"
                     class="text-[9px] font-bold tabular-nums whitespace-nowrap flex-shrink-0"
@@ -12302,7 +12327,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                     ${p.doneCount}/${p.totalCount}
                   </span>
                 </div>
-                <div class="text-[8.5px] font-medium text-secondarytext truncate">
+                <div class="text-[8.5px] font-medium text-secondarytext tabular-nums truncate">
                   ${CalLogic.formatHumanDate(p.startDate, 'compact')} – ${CalLogic.formatHumanDate(p.endDate, 'compact')}
                 </div>
                 <div class="flex items-center justify-between gap-1">
@@ -13220,12 +13245,360 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       `;
     }
 
+    function getAppViewAmbientSceneSvg(viewKey, sceneKey = 'morning') {
+      if (viewKey === 'projects') {
+        // Projects Timeline: Serene distant terraced alpine ridges + drifting high mist (low visual weight so Gantt tracks stay crisp)
+        return `
+          <div class="absolute inset-x-0 top-2 h-[108px] overflow-hidden opacity-85">
+            <svg viewBox="0 0 560 108" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+              <rect x="44" y="28" width="112" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.42"/>
+              <rect x="396" y="22" width="118" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.40"/>
+              <rect x="430" y="39" width="64" height="5.5" rx="2.75" fill="rgb(var(--color-pillbg))" opacity="0.30"/>
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.5" stroke-linecap="round" opacity="0.42">
+                <path d="M236 28 Q242 22 248 27 Q254 22 260 28"/>
+                <path d="M276 38 Q281 33 286 37 Q291 33 296 38"/>
+              </g>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] overflow-hidden opacity-80">
+            <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+              <!-- Distant layered mountain peaks -->
+              <path
+                d="M-20 260 L-20 154 L76 112 L162 158 L266 106 L372 154 L470 102 L580 146 L580 260 Z"
+                fill="rgb(var(--color-cardbg))"
+                opacity="0.48"
+              />
+              <!-- Mid rolling contour ridge -->
+              <path
+                d="M-20 260 L-20 182 C70 156 156 174 248 198 C340 220 434 176 522 158 C548 154 566 158 580 166 L580 260 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 7%, rgb(var(--color-cardbg)))"
+                opacity="0.88"
+              />
+              <!-- Foreground horizon terrace -->
+              <path
+                d="M-20 260 L-20 218 C82 198 182 214 282 232 C384 248 480 206 580 218 L580 260 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 9%, rgb(var(--color-pillbg)))"
+                opacity="0.54"
+              />
+              <!-- Quiet horizon survey beacons -->
+              <g opacity="0.34">
+                <circle cx="152" cy="202" r="2.2" fill="rgb(var(--color-accent))"/>
+                <circle cx="412" cy="198" r="2.2" fill="rgb(var(--color-secondary-2))"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (viewKey === 'inbox') {
+        // Brain Dump (Carrom): Tranquil Zen courtyard — slender edge bamboo stalks, concentric raked-sand arcs & calm foothills
+        return `
+          <div class="absolute inset-x-0 top-0 h-[126px] overflow-hidden">
+            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+              <!-- Soft sky mist ribbons -->
+              <rect x="74" y="26" width="102" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
+              <rect x="382" y="34" width="108" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.44"/>
+              <!-- Overhanging bamboo leaf sprigs anchored to side edges -->
+              <g fill="rgb(var(--color-cardbg))" opacity="0.58">
+                <path d="M-4 22 Q28 24 58 40" stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <ellipse cx="32" cy="22" rx="15" ry="4" transform="rotate(-14 32 22)"/>
+                <ellipse cx="48" cy="38" rx="14" ry="3.8" transform="rotate(26 48 38)"/>
+                <path d="M564 20 Q532 24 502 40" stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <ellipse cx="528" cy="20" rx="15" ry="4" transform="rotate(14 528 20)"/>
+                <ellipse cx="512" cy="36" rx="14" ry="3.8" transform="rotate(-26 512 36)"/>
+              </g>
+              <!-- Subtle zen circle arc watermark in upper sky -->
+              <circle cx="280" cy="48" r="30" fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.28"/>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+              <!-- Distant serene garden hills -->
+              <path
+                d="M-20 280 L-20 166 C66 136 164 152 262 186 C356 218 446 166 534 146 C552 142 568 144 580 152 L580 280 Z"
+                fill="rgb(var(--color-cardbg))"
+                opacity="0.54"
+              />
+              <!-- Slender left & right bamboo stalks rooted into lower garden bank -->
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="3.2" stroke-linecap="round" opacity="0.62">
+                <line x1="42" y1="258" x2="36" y2="96"/>
+                <line x1="60" y1="258" x2="66" y2="122"/>
+                <line x1="518" y1="258" x2="524" y2="94"/>
+                <line x1="498" y1="258" x2="492" y2="126"/>
+              </g>
+              <g fill="rgb(var(--color-pillbg))" opacity="0.56">
+                <ellipse cx="52" cy="116" rx="13" ry="3.6" transform="rotate(-22 52 116)"/>
+                <ellipse cx="80" cy="144" rx="12" ry="3.4" transform="rotate(18 80 144)"/>
+                <ellipse cx="508" cy="114" rx="13" ry="3.6" transform="rotate(22 508 114)"/>
+                <ellipse cx="478" cy="146" rx="12" ry="3.4" transform="rotate(-18 478 146)"/>
+              </g>
+              <!-- Mid Zen sand terrace -->
+              <path
+                d="M-20 280 L-20 202 C82 182 182 204 280 220 C378 236 478 190 580 198 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                opacity="0.95"
+              />
+              <!-- Delicate concentric raked Zen sand ripple arcs -->
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.4" stroke-linecap="round" opacity="0.42">
+                <path d="M126 244 Q280 218 434 244"/>
+                <path d="M98 258 Q280 232 462 258"/>
+                <path d="M158 272 Q280 250 402 272"/>
+              </g>
+              <!-- Foreground smooth river-stone mounds -->
+              <path
+                d="M-20 280 L-20 236 C56 218 124 234 196 258 C272 280 356 276 426 254 C488 234 538 224 580 238 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
+                opacity="0.60"
+              />
+              <!-- Quiet glowing amber/accent pebbles -->
+              <g opacity="0.38">
+                <circle cx="114" cy="226" r="2.4" fill="rgb(var(--color-accent))"/>
+                <circle cx="446" cy="224" r="2.4" fill="rgb(var(--color-secondary-2))"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (viewKey === 'habit') {
+        // Habits: Rising terraced botanical hills, sprouting saplings & uplifting gliding birds for steady daily rhythm
+        return `
+          <div class="absolute inset-x-0 top-0 h-[120px] overflow-hidden">
+            <svg viewBox="0 0 560 120" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+              <!-- Soft rising sun glow in upper right -->
+              <circle cx="468" cy="26" r="64" fill="rgb(var(--color-accent))" opacity="0.045"/>
+              <circle cx="468" cy="26" r="34" fill="rgb(var(--color-accent))" opacity="0.08"/>
+              <!-- Soft drifting sky ribbons -->
+              <rect x="46" y="28" width="96" height="8" rx="4" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
+              <rect x="164" y="44" width="60" height="6" rx="3" fill="rgb(var(--color-pillbg))" opacity="0.34"/>
+              <!-- Ascending morning birds -->
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.52">
+                <path d="M292 42 Q298 36 304 41 Q310 36 316 42"/>
+                <path d="M332 30 Q337 25 342 29 Q347 25 352 30"/>
+                <path d="M366 44 Q370 40 374 43 Q378 40 382 44"/>
+              </g>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+              <!-- Far rising terrace hills -->
+              <path
+                d="M-20 280 L-20 172 C68 144 156 154 246 176 C336 198 424 148 512 126 C540 120 564 124 580 132 L580 280 Z"
+                fill="rgb(var(--color-cardbg))"
+                opacity="0.56"
+              />
+              <!-- Rounded grove trees stepping upward along the slopes -->
+              <g fill="rgb(var(--color-pillbg))" opacity="0.68">
+                <rect x="74" y="150" width="4.5" height="84" rx="2.25"/>
+                <path d="M76 106 C92 106 101 124 97 142 C94 154 86 160 76 160 C66 160 58 154 55 142 C51 124 60 106 76 106 Z"/>
+                <rect x="120" y="164" width="3.8" height="72" rx="1.9"/>
+                <path d="M122 132 C133 132 139 144 136 157 C134 166 129 170 122 170 C115 170 110 166 108 157 C105 144 111 132 122 132 Z"/>
+                <rect x="466" y="128" width="5.2" height="104" rx="2.6"/>
+                <path d="M469 78 C488 78 498 98 494 119 C490 133 481 140 469 140 C457 140 448 133 444 119 C440 98 450 78 469 78 Z"/>
+                <rect x="422" y="146" width="4.4" height="88" rx="2.2"/>
+                <path d="M424 104 C438 104 446 120 442 137 C439 148 432 154 424 154 C416 154 409 148 406 137 C402 120 410 104 424 104 Z"/>
+              </g>
+              <!-- Mid stepped rhythm meadow -->
+              <path
+                d="M-20 280 L-20 198 C76 176 166 196 262 216 C356 236 446 184 532 168 C554 164 568 166 580 174 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                opacity="0.95"
+              />
+              <!-- Foreground botanical mounds -->
+              <path
+                d="M-20 280 L-20 230 C64 210 148 228 242 248 C344 268 446 218 580 228 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
+                opacity="0.62"
+              />
+              <!-- Sprouting habit saplings rooted cleanly into foreground mounds -->
+              <g fill="rgb(var(--color-borderline))" opacity="0.58">
+                <rect x="167" y="238" width="2.2" height="22" rx="1"/>
+                <path d="M166 244 C155 234 149 224 155 218 C164 218 170 228 168 244 Z"/>
+                <path d="M170 244 C180 235 188 232 188 223 C179 223 172 232 170 244 Z"/>
+                <rect x="389" y="236" width="2.2" height="22" rx="1"/>
+                <path d="M388 242 C377 232 371 222 377 216 C386 216 392 226 390 242 Z"/>
+                <path d="M392 242 C402 233 410 230 410 221 C401 221 394 230 392 242 Z"/>
+              </g>
+              <!-- Subtle bloom sparks -->
+              <g opacity="0.38">
+                <circle cx="168" cy="215" r="2.4" fill="rgb(var(--color-accent))"/>
+                <circle cx="390" cy="213" r="2.4" fill="rgb(var(--color-secondary-2))"/>
+                <circle cx="282" cy="236" r="2" fill="rgb(var(--color-secondary-1))"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (viewKey === 'journal') {
+        // Journal: Reflective twilight lake & weeping fronds, calm water ripples, crescent/star glints
+        return `
+          <div class="absolute inset-x-0 top-0 h-[126px] overflow-hidden">
+            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+              <!-- Delicate overhanging willow strands on outer edges -->
+              <g stroke="rgb(var(--color-cardbg))" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.54">
+                <path d="M38 -2 Q36 34 42 70"/>
+                <path d="M56 -2 Q58 28 52 58"/>
+                <path d="M522 -2 Q524 34 518 70"/>
+                <path d="M504 -2 Q502 28 508 58"/>
+              </g>
+              <!-- Quiet crescent glint & distant stars -->
+              <path d="M452 24 A13 13 0 1 0 460 45 A10 10 0 1 1 452 24 Z" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+              <path d="M124 28 L125.6 32.2 L129.8 33.8 L125.6 35.4 L124 39.6 L122.4 35.4 L118.2 33.8 L122.4 32.2 Z" fill="rgb(var(--color-accent))" opacity="0.28"/>
+              <circle cx="176" cy="40" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+              <circle cx="392" cy="34" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+              <!-- Soft distant valley hills -->
+              <path
+                d="M-20 280 L-20 162 C72 138 158 156 244 190 C328 220 416 172 504 148 C534 140 558 144 580 154 L580 280 Z"
+                fill="rgb(var(--color-cardbg))"
+                opacity="0.56"
+              />
+              <!-- Lakeside reeds rooted deeply below shore banks -->
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="1.9" stroke-linecap="round" opacity="0.70">
+                <line x1="94" y1="282" x2="88" y2="174"/>
+                <line x1="110" y1="282" x2="114" y2="186"/>
+                <line x1="126" y1="282" x2="132" y2="198"/>
+                <line x1="436" y1="282" x2="430" y2="196"/>
+                <line x1="452" y1="282" x2="456" y2="182"/>
+                <line x1="468" y1="282" x2="474" y2="172"/>
+              </g>
+              <g fill="rgb(var(--color-borderline))" opacity="0.56">
+                <rect x="85.8" y="180" width="4.4" height="12.5" rx="2.2" transform="rotate(-6 88 186)"/>
+                <rect x="453.8" y="188" width="4.4" height="12.5" rx="2.2" transform="rotate(5 456 194)"/>
+              </g>
+              <!-- Mid twilight valley banks -->
+              <path
+                d="M-20 280 L-20 198 C74 176 164 204 242 224 C308 240 374 234 446 206 C496 186 540 180 580 188 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                opacity="0.95"
+              />
+              <!-- Calm reflective mirror pond ripples -->
+              <g fill="rgb(var(--color-secondary-2))" opacity="0.26">
+                <rect x="218" y="242" width="124" height="3" rx="1.5"/>
+                <rect x="246" y="253" width="68" height="2.4" rx="1.2"/>
+              </g>
+              <rect x="200" y="263" width="160" height="2.2" rx="1.1" fill="rgb(var(--color-secondary-1))" opacity="0.22"/>
+              <!-- Foreground banks -->
+              <path
+                d="M-20 280 L-20 236 C64 220 132 238 198 260 C256 278 322 278 380 260 C446 238 512 222 580 234 L580 280 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
+                opacity="0.60"
+              />
+              <!-- Soft twilight fireflies -->
+              <g>
+                <circle cx="152" cy="186" r="6.5" fill="rgb(var(--color-accent))" opacity="0.10"/><circle cx="152" cy="186" r="1.8" fill="rgb(var(--color-accent))" opacity="0.40"/>
+                <circle cx="408" cy="178" r="6.5" fill="rgb(var(--color-secondary-2))" opacity="0.10"/><circle cx="408" cy="178" r="1.8" fill="rgb(var(--color-secondary-2))" opacity="0.40"/>
+                <circle cx="280" cy="212" r="5.5" fill="rgb(var(--color-secondary-1))" opacity="0.09"/><circle cx="280" cy="212" r="1.6" fill="rgb(var(--color-secondary-1))" opacity="0.34"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (viewKey === 'horizon') {
+        // Horizon Goals: Sweeping distant multi-ridge horizon & rising constellation beacon
+        return `
+          <div class="absolute inset-x-0 top-0 h-[120px] overflow-hidden">
+            <svg viewBox="0 0 560 120" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+              <circle cx="280" cy="18" r="70" fill="rgb(var(--color-accent))" opacity="0.045"/>
+              <circle cx="280" cy="18" r="36" fill="rgb(var(--color-accent))" opacity="0.075"/>
+              <path d="M132 34 L133.6 38.2 L137.8 39.8 L133.6 41.4 L132 45.6 L130.4 41.4 L126.2 39.8 L130.4 38.2 Z" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
+              <path d="M430 28 L431.6 32.2 L435.8 33.8 L431.6 35.4 L430 39.6 L428.4 35.4 L424.2 33.8 L428.4 32.2 Z" fill="rgb(var(--color-accent))" opacity="0.28"/>
+              <circle cx="204" cy="48" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
+              <circle cx="358" cy="44" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 h-[240px] sm:h-[280px] overflow-hidden">
+            <svg viewBox="0 0 560 270" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+              <!-- Far horizon glow crest -->
+              <circle cx="280" cy="172" r="76" fill="rgb(var(--color-accent))" opacity="0.05"/>
+              <circle cx="280" cy="172" r="40" fill="rgb(var(--color-accent))" opacity="0.09"/>
+              <!-- Far distant range -->
+              <path
+                d="M-20 270 L-20 162 L62 126 L154 166 L248 118 L342 160 L448 112 L580 156 L580 270 Z"
+                fill="rgb(var(--color-cardbg))"
+                opacity="0.54"
+              />
+              <!-- Mid sweeping ridge -->
+              <path
+                d="M-20 270 L-20 192 C76 168 172 192 280 208 C386 222 480 174 580 184 L580 270 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                opacity="0.94"
+              />
+              <!-- Foreground terrace -->
+              <path
+                d="M-20 270 L-20 228 C82 210 184 228 280 242 C378 256 476 212 580 226 L580 270 Z"
+                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
+                opacity="0.60"
+              />
+            </svg>
+          </div>
+        `;
+      }
+
+      // Profile & Sub-views: Serene observatory alpine vista with soft celestial crest & calm grounded foothills
+      return `
+        <div class="absolute inset-x-0 top-0 h-[145px] overflow-hidden">
+          <svg viewBox="0 0 560 145" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
+            <defs>
+              <linearGradient id="profile-sky-tint-${sceneKey}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.055"/>
+                <stop offset="100%" stop-color="rgb(var(--color-sheetbg))" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="560" height="145" fill="url(#profile-sky-tint-${sceneKey})"/>
+            <!-- Soft celestial orb & orbital arc in upper right -->
+            <circle cx="468" cy="36" r="62" fill="rgb(var(--color-accent))" opacity="0.05"/>
+            <circle cx="468" cy="36" r="32" fill="rgb(var(--color-accent))" opacity="0.09"/>
+            <circle cx="468" cy="36" r="14" fill="rgb(var(--color-accent))" opacity="0.16"/>
+            <path d="M352 28 L353.6 32.2 L357.8 33.8 L353.6 35.4 L352 39.6 L350.4 35.4 L346.2 33.8 L350.4 32.2 Z" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
+            <circle cx="312" cy="46" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
+            <rect x="44" y="96" width="96" height="7" rx="3.5" fill="rgb(var(--color-cardbg))" opacity="0.40"/>
+          </svg>
+        </div>
+        <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] overflow-hidden">
+          <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+            <!-- Far observatory ridge -->
+            <path
+              d="M-20 260 L-20 158 C70 132 162 146 252 178 C342 208 432 154 522 134 C546 128 566 132 580 142 L580 260 Z"
+              fill="rgb(var(--color-cardbg))"
+              opacity="0.54"
+            />
+            <!-- Slender pines along outer edges -->
+            <g fill="rgb(var(--color-pillbg))" opacity="0.62">
+              <polygon points="56,124 38,226 74,226"/>
+              <polygon points="56,104 44,158 68,158"/>
+              <polygon points="502,118 484,224 520,224"/>
+              <polygon points="502,98 490,152 514,152"/>
+            </g>
+            <!-- Mid meadow horizon -->
+            <path
+              d="M-20 260 L-20 192 C78 172 174 196 272 214 C370 232 470 184 580 190 L580 260 Z"
+              fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+              opacity="0.94"
+            />
+            <!-- Foreground matte mounds -->
+            <path
+              d="M-20 260 L-20 226 C74 208 168 226 266 244 C368 260 472 214 580 226 L580 260 Z"
+              fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
+              opacity="0.58"
+            />
+          </svg>
+        </div>
+      `;
+    }
+
     function syncTimelineAmbientBackdrop(force = false) {
       const sceneKey = resolveTimelineHorizonSceneKey(state.compartmentFilter || 'all');
+      const activeTab = state.activeTab || 'timeline';
 
       const calBackdrop = document.getElementById('calendar-ambient-backdrop');
       if (calBackdrop) {
-        const showCal = state.activeTab !== 'profile';
+        const showCal = activeTab !== 'profile';
         calBackdrop.classList.toggle('hidden', !showCal);
         if (showCal && (force || calBackdrop.dataset.sceneKey !== sceneKey)) {
           calBackdrop.dataset.sceneKey = sceneKey;
@@ -13235,12 +13608,45 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const tlBackdrop = document.getElementById('timeline-ambient-backdrop');
       if (tlBackdrop) {
-        const showTl = state.activeTab === 'timeline' && state.timelineViewMode !== 'projects';
-        tlBackdrop.classList.toggle('hidden', !showTl);
-        if (showTl && (force || tlBackdrop.dataset.sceneKey !== sceneKey)) {
-          tlBackdrop.dataset.sceneKey = sceneKey;
-          tlBackdrop.innerHTML = getTimelineSilhouetteSceneSvg(sceneKey);
+        let backdropKey = `timeline:${sceneKey}`;
+        let backdropHtml = '';
+        if (activeTab === 'timeline' && state.timelineViewMode !== 'projects') {
+          backdropKey = `timeline:${sceneKey}`;
+          backdropHtml = getTimelineSilhouetteSceneSvg(sceneKey);
+        } else if (activeTab === 'timeline' && state.timelineViewMode === 'projects') {
+          backdropKey = `projects:${sceneKey}`;
+          backdropHtml = getAppViewAmbientSceneSvg('projects', sceneKey);
+        } else if (activeTab === 'inbox') {
+          backdropKey = `inbox:${sceneKey}`;
+          backdropHtml = getAppViewAmbientSceneSvg('inbox', sceneKey);
+        } else if (activeTab === 'habit') {
+          backdropKey = `habit:${sceneKey}`;
+          backdropHtml = getAppViewAmbientSceneSvg('habit', sceneKey);
+        } else if (activeTab === 'journal') {
+          backdropKey = `journal:${sceneKey}`;
+          backdropHtml = getAppViewAmbientSceneSvg('journal', sceneKey);
+        } else if (activeTab === 'profile') {
+          backdropKey = `profile:${sceneKey}`;
+          backdropHtml = getAppViewAmbientSceneSvg('profile', sceneKey);
         }
+
+        tlBackdrop.classList.remove('hidden');
+        if (force || tlBackdrop.dataset.sceneKey !== backdropKey) {
+          tlBackdrop.dataset.sceneKey = backdropKey;
+          tlBackdrop.innerHTML = backdropHtml;
+        }
+      }
+
+      const horizonHeaderBackdrop = document.getElementById('horizon-header-backdrop');
+      if (horizonHeaderBackdrop && (force || horizonHeaderBackdrop.dataset.sceneKey !== sceneKey)) {
+        horizonHeaderBackdrop.dataset.sceneKey = sceneKey;
+        horizonHeaderBackdrop.innerHTML = getCalendarSilhouetteSceneSvg(sceneKey);
+      }
+
+      const horizonAmbientBackdrop = document.getElementById('horizon-ambient-backdrop');
+      if (horizonAmbientBackdrop && (force || horizonAmbientBackdrop.dataset.sceneKey !== `horizon:${sceneKey}`)) {
+        horizonAmbientBackdrop.dataset.sceneKey = `horizon:${sceneKey}`;
+        horizonAmbientBackdrop.innerHTML = getAppViewAmbientSceneSvg('horizon', sceneKey);
       }
     }
 
@@ -17730,14 +18136,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       ctx.clearRect(0, 0, S, S);
 
-      // 1. Flush Outer Margin (blends directly into the page sheet surface)
-      ctx.fillStyle = pal.sheetBg;
-      ctx.fillRect(0, 0, S, S);
-
-      // 2. Playing Surface (Gently recessed into the page with crisp matte border)
-      drawRoundedRectPath(ctx, P0, P0, P1 - P0, P1 - P0, 18);
+      // 1. Transparent Outer Margin (lets the Zen courtyard ambient backdrop breathe cleanly behind the board)
+      // 2. Playing Surface (Gently recessed matte studio surface with crisp hairline border)
+      drawRoundedRectPath(ctx, P0, P0, P1 - P0, P1 - P0, 20);
+      ctx.save();
+      ctx.globalAlpha = 0.94;
       ctx.fillStyle = pal.appBg;
       ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = pal.border;
       ctx.lineWidth = 1.5;
       ctx.stroke();
@@ -18012,15 +18418,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             : state.archivedDumps
                 .map(
                   (a) => `
-                  <div class="bg-sheetbg/75 border border-borderline/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+                  <div class="bg-cardbg/90 border border-borderline/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
                     <div class="min-w-0">
                       <p class="text-xs font-medium text-primarytext truncate">${escapeHtml(a.text)}</p>
-                      <p class="text-[10.5px] text-mutedtext">${escapeHtml(a.tag || 'Archived')}</p>
+                      <p class="text-[11px] text-mutedtext">${escapeHtml(a.tag || 'Archived')}</p>
                     </div>
                     <button
                       type="button"
                       onclick="restoreArchivedDump(${JSON.stringify(a.id)})"
-                      class="tactile-btn px-2.5 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-[11px] font-semibold text-coral whitespace-nowrap"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg bg-pillbg border border-borderline/75 hover:border-coral text-[11px] font-semibold text-coral whitespace-nowrap"
                     >
                       Restore
                     </button>
@@ -18942,9 +19348,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         : '';
 
       return `
-        <article ${cardAttr} ${isStale ? 'data-habit-stale="true"' : ''} class="relative rounded-[22px] p-[2.5px] ${staleCardCls}${selectedRingCls}" style="${borderProgressStyle}${hiddenStyle}">
+        <article ${cardAttr} ${isStale ? 'data-habit-stale="true"' : ''} class="relative rounded-[22px] p-[2px] ${staleCardCls}${selectedRingCls}" style="${borderProgressStyle}${hiddenStyle}">
           ${divisionTicksHtml}
-          <div class="rounded-[19.5px] bg-cardbg p-3.5 space-y-3">
+          <div class="rounded-[20px] bg-cardbg/94 p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2.5">
               <button
                 type="button"
@@ -18998,20 +19404,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function buildHabitCardScheduleStripHtml(habit, interactive = true) {
       const status = getHabitScheduleStatus(habit);
-      let badgeCls = 'bg-pillbg border-borderline text-secondarytext';
+      let labelCls = 'text-secondarytext';
       let dotCls = 'bg-secondarytext';
 
       if (status.state === 'active') {
-        badgeCls = 'bg-pillbg border-coral/55 text-coral';
+        labelCls = 'text-coral';
         dotCls = 'bg-coral';
       } else if (status.state === 'completed') {
-        badgeCls = 'bg-pillbg border-borderline text-lime';
+        labelCls = 'text-lime';
         dotCls = 'bg-lime';
       } else if (status.state === 'overdue') {
-        badgeCls = 'bg-pillbg border-borderline text-amber';
+        labelCls = 'text-amber';
         dotCls = 'bg-amber';
       } else if (status.state === 'upcoming') {
-        badgeCls = 'bg-pillbg border-borderline text-primarytext';
+        labelCls = 'text-primarytext';
         dotCls = 'bg-coral';
       }
 
@@ -19019,7 +19425,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         ? `<button
             type="button"
             ${interactive ? `onclick="jumpToLinkedHabitTask(${status.task.id}, '${status.nextDateKey || ''}')"` : 'tabindex="-1"'}
-            class="tactile-btn px-2 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-[10px] font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap flex-shrink-0 transition"
+            class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-[11px] font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap flex-shrink-0 transition"
             title="Jump to linked task on Timeline"
           >
             Task ↗
@@ -19027,15 +19433,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         : `<button
             type="button"
             ${interactive ? `onclick="scheduleTaskForHabit(${habit.id})"` : 'tabindex="-1"'}
-            class="tactile-btn px-2 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-[10px] font-semibold text-coral whitespace-nowrap flex-shrink-0 transition"
+            class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-[11px] font-semibold text-coral whitespace-nowrap flex-shrink-0 transition"
             title="Create a recurring Timeline task that auto-punches this habit"
           >
             + Schedule Task
           </button>`;
 
       return `
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[10.5px] font-semibold truncate ${badgeCls}">
+        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-borderline/55">
+          <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium truncate ${labelCls}">
             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotCls}"></span>
             <span class="truncate">${escapeHtml(status.label)}</span>
           </span>
@@ -19416,7 +19822,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.habits.forEach((h) => normalizeHabitData(h));
 
       if (state.habits.length === 0) {
-        container.innerHTML = `<p class="text-sm text-mutedtext text-center py-8">No habits tracked yet. Tap + below to start one.</p>`;
+        container.innerHTML = `
+          <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
+            <p class="font-display text-base font-bold text-primarytext">No habits tracked yet</p>
+            <p class="text-xs text-secondarytext leading-relaxed max-w-[260px] mx-auto">Start a daily rhythm card and punch off each day toward mastery.</p>
+            <button
+              type="button"
+              onclick="openHabitModal()"
+              class="tactile-btn mt-1 min-h-[40px] inline-flex items-center justify-center px-5 py-2 rounded-2xl bg-coral text-onaccent text-xs font-semibold"
+            >
+              + New Habit
+            </button>
+          </div>
+        `;
         if (typeof renderHabitRoutinesSection === 'function') renderHabitRoutinesSection();
         if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
         return;
@@ -23459,7 +23877,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           : state.journalDays.filter((j) => j.mood === state.journalMoodFilter);
 
       if (filtered.length === 0) {
-        streamEl.innerHTML = `<p class="text-sm text-mutedtext text-center py-8">No journal entries match this mood filter.</p>`;
+        streamEl.innerHTML = `
+          <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
+            <p class="font-display text-base font-bold text-primarytext">No entries match this filter</p>
+            <p class="text-xs text-secondarytext leading-relaxed">Switch the mood filter or capture a fresh reflection for today.</p>
+          </div>
+        `;
         if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
         return;
       }
@@ -23473,18 +23896,18 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             .map((m) => {
               const cloudIcon =
                 Array.isArray(m.selections) && m.selections.length > 0
-                  ? getMergedEmotionCloudSvg(m.selections, 26)
-                  : getEmotionCloudSvg(m.stateKey || 'happy', 26);
+                  ? getMergedEmotionCloudSvg(m.selections, 24)
+                  : getEmotionCloudSvg(m.stateKey || 'happy', 24);
               const stressMeta =
                 typeof m.stressLevel === 'number'
                   ? STRESS_METER_LEVELS[Math.max(0, Math.min(5, m.stressLevel - 1))]
                   : null;
               return `
-                <div class="bg-pillbg border border-borderline rounded-xl px-3 py-2 space-y-1 text-xs">
+                <div class="py-2 space-y-1 text-xs">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                       ${cloudIcon}
-                      <span class="font-bold text-primarytext truncate">${escapeHtml(m.label)}</span>
+                      <span class="font-semibold text-primarytext truncate">${escapeHtml(m.label)}</span>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0 text-[11px] text-secondarytext tabular-nums">
                       ${typeof m.energyLevel === 'number' ? renderMiniBatteryBarHtml(m.energyLevel) : ''}
@@ -23493,7 +23916,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   </div>
                   ${
                     m.emotions?.length || m.note
-                      ? `<p class="text-[11px] text-secondarytext truncate pl-8">${escapeHtml([...(m.emotions || []), m.note].filter(Boolean).join(' · '))}</p>`
+                      ? `<p class="text-[11.5px] text-secondarytext truncate pl-8">${escapeHtml([...(m.emotions || []), m.note].filter(Boolean).join(' · '))}</p>`
                       : ''
                   }
                 </div>
@@ -23513,9 +23936,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   ? STRESS_METER_LEVELS[en.stressLevel - 1] || STRESS_METER_LEVELS[1]
                   : null;
               return `
-                <div class="bg-pillbg/60 border border-borderline/75 rounded-xl px-3 py-2 space-y-1 text-xs">
+                <div class="py-2 space-y-1 text-xs">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="font-semibold text-secondarytext text-[11px]">Energy check-in</span>
+                    <span class="font-medium text-secondarytext text-[11.5px]">Energy check-in</span>
                     ${
                       hasNewMeters
                         ? `
@@ -23525,7 +23948,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                             ${stressMeta ? `<span class="${en.stressLevel >= 5 ? 'text-coral font-semibold' : ''}">${escapeHtml(stressMeta.label)}</span>` : ''}
                           </div>
                         `
-                        : `<span class="text-primarytext font-semibold">Phys ${en.physical}/10 · Ment ${en.mental}/10 · Emot ${en.emotional}/10</span>`
+                        : `<span class="text-primarytext font-semibold tabular-nums">Phys ${en.physical}/10 · Ment ${en.mental}/10 · Emot ${en.emotional}/10</span>`
                     }
                   </div>
                   ${
@@ -23541,7 +23964,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const exerciseBadgesHtml = entry.exerciseLogs
             .map(
               (ex) => `
-              <div class="bg-pillbg/60 border border-borderline/75 rounded-xl px-3 py-2 space-y-0.5 text-xs">
+              <div class="py-2 space-y-0.5 text-xs">
                 <div class="flex items-center justify-between gap-2">
                   <span class="inline-flex items-center gap-1.5 min-w-0">
                     <span class="text-[11px] font-semibold text-coral flex-shrink-0">${escapeHtml(ex.framework)}</span>
@@ -23560,11 +23983,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
           return `
             <div class="flex flex-col">
-              <div class="bg-cardbg border border-borderline rounded-2xl p-4 sm:p-5 transition focus-within:border-coral/70">
+              <div class="bg-cardbg/92 border border-borderline/75 rounded-2xl p-4 sm:p-5 transition focus-within:border-coral/65">
                 <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
                   <div class="flex flex-col items-center justify-center leading-tight">
-                    <span class="text-[10.5px] font-bold uppercase tracking-wider text-secondarytext">${escapeHtml(entry.month)}</span>
-                    <span class="text-base font-bold text-primarytext">${escapeHtml(entry.day)}</span>
+                    <span class="text-[11px] font-semibold tracking-wide text-secondarytext">${escapeHtml(entry.month)}</span>
+                    <span class="font-display text-base font-bold text-primarytext tabular-nums">${escapeHtml(entry.day)}</span>
                   </div>
 
                   <h3 class="journal-script-date text-[26px] sm:text-[28px] font-bold text-primarytext text-center leading-none tracking-wide">
@@ -23576,14 +23999,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       type="button"
                       onclick="openJournalQuickCheckin(${entry.id})"
                       title="Mood, energy & stress check-in"
-                      class="tactile-btn p-1 rounded-full hover:bg-pillbg flex items-center justify-center"
+                      aria-label="Mood, energy and stress check-in"
+                      class="tactile-btn w-10 h-10 rounded-full hover:bg-pillbg/75 flex items-center justify-center transition"
                     >
                       ${getJournalMoodSvg(entry.mood, entry, 30)}
                     </button>
                   </div>
                 </div>
 
-                <div class="mt-3.5 pl-2 space-y-2.5">
+                <div class="mt-3.5 pl-1 space-y-2.5">
                   <textarea
                     id="journal-textarea-${entry.id}"
                     rows="3"
@@ -23594,7 +24018,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
                   ${
                     hasLogs
-                      ? `<div class="space-y-1.5 pt-1">
+                      ? `<div class="border-t border-borderline/55 pt-1 divide-y divide-borderline/45">
                           ${moodBadgesHtml}
                           ${energyBadgesHtml}
                           ${exerciseBadgesHtml}
@@ -23607,10 +24031,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               ${
                 !isLast
                   ? `<div class="pl-7">
-                      <div class="w-[2.5px] h-7 bg-borderline rounded-full"></div>
+                      <div class="w-[2px] h-7 bg-borderline/70 rounded-full"></div>
                     </div>`
                   : `<div class="pl-7">
-                      <div class="w-[2.5px] h-6 bg-gradient-to-b from-borderline to-transparent rounded-full"></div>
+                      <div class="w-[2px] h-6 bg-gradient-to-b from-borderline/70 to-transparent rounded-full"></div>
                     </div>`
               }
             </div>
@@ -23642,7 +24066,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
       if (routinesCountEl) {
         const autoCount = Array.isArray(state.automations) ? state.automations.filter((a) => a.enabled).length : 0;
-        routinesCountEl.textContent = autoCount > 0 ? `${state.routines.length} • ${autoCount}⚡` : String(state.routines.length);
+        routinesCountEl.textContent = autoCount > 0 ? `${state.routines.length} · ${autoCount} auto` : String(state.routines.length);
       }
       if (promptsCountEl) promptsCountEl.textContent = String(state.journalPrompts.length);
     }
@@ -27106,10 +27530,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return;
       }
       container.innerHTML = `
-        <div class="flex items-center justify-between pt-2">
-          <div class="flex items-center gap-2">
-            <h3 class="font-display text-sm font-bold text-primarytext tracking-tight">Routines</h3>
-            <span class="text-xs font-semibold text-mutedtext tabular-nums">${routines.length}</span>
+        <div class="border-t border-borderline/60 pt-4 flex items-center justify-between">
+          <div class="flex items-baseline gap-2">
+            <h3 class="font-display text-base font-bold text-primarytext tracking-tight">Routines</h3>
+            <span class="text-xs font-medium text-mutedtext tabular-nums">${routines.length}</span>
           </div>
         </div>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
@@ -28198,6 +28622,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const shouldShow = typeof show === 'boolean' ? show : screen.classList.contains('hidden');
       screen.classList.toggle('hidden', !shouldShow);
       if (shouldShow) {
+        if (typeof syncTimelineAmbientBackdrop === 'function') syncTimelineAmbientBackdrop();
         const rowsEl = document.getElementById('horizon-rows-container');
         const prevScrollTop = rowsEl ? rowsEl.scrollTop : 0;
         renderHorizonView();
@@ -28330,12 +28755,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const baseYear = HORIZON_TODAY_YEAR + (scope === 'vision' ? horizonState.horizonOffset : 0);
       const activeVision = VISION_HORIZONS.find((v) => v.slotKey === horizonState.selectedVision) || VISION_HORIZONS[0];
 
+      const titleCaseWord = (str) => String(str || '').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
       const subtitleMap = {
-        daily: `${HORIZON_MONTH_CODES[displayMonthIdx]} ${horizonState.selectedDay}. ${dailyYear}`,
-        weekly: `WEEK ${horizonState.selectedWeek}. ${HORIZON_MONTH_CODES[HORIZON_TODAY_MONTH]} ${HORIZON_TODAY_YEAR}`,
-        quarterly: `Q${horizonState.selectedQuarter}. ${quarterYear}`,
-        monthly: `${HORIZON_MONTH_CODES[horizonState.selectedMonth]}. ${monthlyYear}`,
-        vision: `${activeVision.badge}. ${baseYear + activeVision.years}`,
+        daily: `${titleCaseWord(HORIZON_MONTH_CODES[displayMonthIdx])} ${horizonState.selectedDay}, ${dailyYear}`,
+        weekly: `Week ${horizonState.selectedWeek} · ${titleCaseWord(HORIZON_MONTH_CODES[HORIZON_TODAY_MONTH])} ${HORIZON_TODAY_YEAR}`,
+        quarterly: `Q${horizonState.selectedQuarter} · ${quarterYear}`,
+        monthly: `${titleCaseWord(HORIZON_MONTH_NAMES[horizonState.selectedMonth])} · ${monthlyYear}`,
+        vision: `${titleCaseWord(activeVision.badge)} · ${baseYear + activeVision.years}`,
       };
 
       if (subtitleEl) subtitleEl.textContent = subtitleMap[scope];
@@ -28347,8 +28773,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             <button
               type="button"
               onclick="setHorizonScope('${t.id}')"
-              class="tactile-btn py-2 px-1 flex items-center justify-center transition truncate ${
-                active ? 'text-coral font-bold' : 'text-secondarytext hover:text-primarytext font-medium'
+              class="tactile-btn min-h-[40px] py-2 px-1 border-t-2 -mt-1.5 pt-2.5 flex items-center justify-center transition truncate ${
+                active ? 'border-coral text-primarytext font-semibold' : 'border-transparent text-secondarytext hover:text-primarytext font-medium'
               }"
             >
               <span class="truncate">${t.label}</span>
@@ -28363,8 +28789,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         if (!g) return '';
         return `
           <div onclick="toggleSingleGoalDone(event, '${scopeName}', '${slotKey}')" class="cursor-pointer flex items-center gap-2 text-xs py-0.5 min-w-0">
-            <span class="w-4 h-4 rounded-[5px] border flex items-center justify-center flex-shrink-0 ${
-              g.done ? 'bg-coral border-coral text-onaccent' : 'border-secondarytext'
+            <span class="w-4 h-4 rounded-[5px] border flex items-center justify-center flex-shrink-0 transition ${
+              g.done ? 'bg-coral border-coral text-onaccent' : 'border-secondarytext/70'
             }">
               ${g.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
             </span>
@@ -28385,16 +28811,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             value="${escapeHtml(existingTitle || '')}"
             placeholder="${escapeHtml(placeholderText)}"
             onkeydown="if (event.key === 'Escape') cancelInlineHorizonEditor();"
-            class="flex-1 bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2 rounded-xl border border-coral focus:outline-none"
+            class="flex-1 min-h-[38px] bg-pillbg/80 text-xs text-primarytext placeholder-mutedtext px-3 py-2 rounded-xl border border-coral focus:outline-none"
           />
-          <button type="submit" class="tactile-btn px-3 py-2 rounded-xl bg-coral text-onaccent text-[11px] font-bold">
+          <button type="submit" class="tactile-btn min-h-[38px] px-3.5 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold">
             Save
           </button>
-          <button type="button" onclick="cancelInlineHorizonEditor()" class="p-1.5 text-secondarytext hover:text-primarytext" title="Cancel">
+          <button type="button" onclick="cancelInlineHorizonEditor()" class="w-9 h-9 rounded-full hover:bg-pillbg text-secondarytext hover:text-primarytext flex items-center justify-center transition" title="Cancel">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </form>
       `;
+
+      const activeRowCls = 'bg-cardbg/92 border border-borderline/75 -mx-2 px-3 rounded-2xl my-1';
+      const idleRowCls = 'hover:bg-cardbg/55 -mx-2 px-2 rounded-2xl transition-colors';
 
       if (scope === 'weekly') {
         const weeks = Array.from({ length: 8 }, (_, i) => weekWindowStart + i);
@@ -28407,11 +28836,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const isEditing = horizonState.editingHorizonTarget?.key === rowKey;
             const weekBadge = `WEEK ${wNum}`;
             return `
-              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${slotKey}', weekNum: ${wNum}, badge: '${weekBadge}' })" class="cursor-pointer py-3.5 flex flex-col gap-1.5 ${isActive ? 'bg-cardbg -mx-2 px-3 rounded-2xl my-1' : 'hover:bg-cardbg/40 -mx-2 px-2 rounded-2xl'}">
+              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${slotKey}', weekNum: ${wNum}, badge: '${weekBadge}' })" class="cursor-pointer py-3.5 flex flex-col gap-1.5 ${isActive ? activeRowCls : idleRowCls}">
                 <div class="flex items-center justify-between gap-3">
-                  <span class="text-xs font-bold tracking-wider uppercase flex-shrink-0 ${isActive ? 'text-coral' : 'text-primarytext'}">Week ${wNum}</span>
+                  <span class="font-display text-xs font-bold tabular-nums flex-shrink-0 ${isActive ? 'text-coral' : 'text-primarytext'}">Week ${wNum}</span>
                   <div class="flex-1 min-w-0">
-                    ${goal ? renderGoalBadge('weekly', slotKey, { ...goal, badge: goal.badge || weekBadge }) : ''}
+                    ${goal ? renderGoalBadge('weekly', slotKey, { ...goal, badge: goal.badge || weekBadge }) : `<span class="text-xs text-mutedtext/70">Tap to set weekly focus</span>`}
                   </div>
                 </div>
                 ${isEditing ? renderSingleGoalEditor(goal?.title, `Single goal for Week ${wNum}...`, { slotKey, weekNum: wNum, badge: weekBadge }) : ''}
@@ -28430,27 +28859,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const rowKey = `daily-${dailyYear}-${displayMonthIdx}-${dNum}`;
             const isEditing = horizonState.editingHorizonTarget?.key === rowKey;
             return `
-              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${dNum}', day: ${dNum}, monthIdx: ${displayMonthIdx} })" class="cursor-pointer py-2.5 flex flex-col gap-1 ${isActive ? 'bg-cardbg -mx-2 px-3 rounded-2xl my-1' : 'hover:bg-cardbg/40 -mx-2 px-2 rounded-2xl'}">
+              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${dNum}', day: ${dNum}, monthIdx: ${displayMonthIdx} })" class="cursor-pointer py-2.5 flex flex-col gap-1 ${isActive ? activeRowCls : idleRowCls}">
                 <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 w-12 flex-shrink-0">
-                    <span class="text-xs font-bold w-5 text-right ${isActive ? 'text-coral' : 'text-primarytext'}">${dNum}</span>
+                  <div class="flex items-center gap-3 w-12 flex-shrink-0 tabular-nums">
+                    <span class="font-display text-xs font-bold w-5 text-right ${isActive ? 'text-coral' : 'text-primarytext'}">${dNum}</span>
                     <span class="text-[11px] font-medium text-secondarytext">${letters[dt.getDay()]}</span>
                   </div>
                   <div class="flex-1 min-w-0">
                     ${goal ? renderGoalBadge('daily', dNum, goal) : ''}
                   </div>
                 </div>
-                ${isEditing ? renderSingleGoalEditor(goal?.title, `Single daily goal for ${HORIZON_MONTH_NAMES[displayMonthIdx]} ${dNum}...`, { slotKey: String(dNum), day: dNum, monthIdx: displayMonthIdx }) : ''}
+                ${isEditing ? renderSingleGoalEditor(goal?.title, `Single daily goal for ${titleCaseWord(HORIZON_MONTH_NAMES[displayMonthIdx])} ${dNum}...`, { slotKey: String(dNum), day: dNum, monthIdx: displayMonthIdx }) : ''}
               </div>
             `;
           })
           .join('');
       } else if (scope === 'quarterly') {
         const quarters = [
-          { q: 1, label: 'Q1 (JAN – MAR)' },
-          { q: 2, label: 'Q2 (APR – JUN)' },
-          { q: 3, label: 'Q3 (JUL – SEP)' },
-          { q: 4, label: 'Q4 (OCT – DEC)' },
+          { q: 1, label: 'Q1 · Jan – Mar' },
+          { q: 2, label: 'Q2 · Apr – Jun' },
+          { q: 3, label: 'Q3 · Jul – Sep' },
+          { q: 4, label: 'Q4 · Oct – Dec' },
         ];
         rowsEl.innerHTML = quarters
           .map((item) => {
@@ -28459,9 +28888,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const rowKey = `quarterly-${quarterYear}-${item.q}`;
             const isEditing = horizonState.editingHorizonTarget?.key === rowKey;
             return `
-              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${item.q}', quarter: ${item.q} })" class="cursor-pointer py-4 space-y-2 ${isActive ? 'bg-cardbg -mx-2 px-3 rounded-2xl my-1' : 'hover:bg-cardbg/40 -mx-2 px-2 rounded-2xl'}">
-                <p class="text-[11px] font-bold tracking-wider ${isActive ? 'text-coral' : 'text-secondarytext'}">${item.label}</p>
-                ${goal ? renderGoalBadge('quarterly', item.q, goal) : ''}
+              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${item.q}', quarter: ${item.q} })" class="cursor-pointer py-4 space-y-2 ${isActive ? activeRowCls : idleRowCls}">
+                <p class="font-display text-xs font-bold ${isActive ? 'text-coral' : 'text-secondarytext'}">${item.label}</p>
+                ${goal ? renderGoalBadge('quarterly', item.q, goal) : `<p class="text-xs text-mutedtext/70">Tap to set quarterly goal</p>`}
                 ${isEditing ? renderSingleGoalEditor(goal?.title, `Single goal for Q${item.q}...`, { slotKey: String(item.q), quarter: item.q }) : ''}
               </div>
             `;
@@ -28470,17 +28899,18 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       } else if (scope === 'monthly') {
         rowsEl.innerHTML = HORIZON_MONTH_NAMES
           .map((mName, mIdx) => {
+            const prettyMonth = titleCaseWord(mName);
             const isActive = mIdx === horizonState.selectedMonth;
             const goal = horizonState.horizonGoals.monthly[String(mIdx)] || null;
             const rowKey = `monthly-${monthlyYear}-${mIdx}`;
             const isEditing = horizonState.editingHorizonTarget?.key === rowKey;
             return `
-              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${mIdx}', monthIdx: ${mIdx}, day: ${horizonState.selectedDay} })" class="cursor-pointer py-3.5 space-y-2 ${isActive ? 'bg-cardbg -mx-2 px-3 rounded-2xl my-1' : 'hover:bg-cardbg/40 -mx-2 px-2 rounded-2xl'}">
+              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${mIdx}', monthIdx: ${mIdx}, day: ${horizonState.selectedDay} })" class="cursor-pointer py-3.5 space-y-2 ${isActive ? activeRowCls : idleRowCls}">
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-[11px] font-bold tracking-wider ${isActive ? 'text-coral' : 'text-secondarytext'}">${mName}</p>
+                  <p class="font-display text-xs font-bold ${isActive ? 'text-coral' : 'text-secondarytext'}">${prettyMonth}</p>
                 </div>
                 ${goal ? renderGoalBadge('monthly', mIdx, goal) : ''}
-                ${isEditing ? renderSingleGoalEditor(goal?.title, `Single goal for ${mName}...`, { slotKey: String(mIdx), monthIdx: mIdx, day: horizonState.selectedDay }) : ''}
+                ${isEditing ? renderSingleGoalEditor(goal?.title, `Single goal for ${prettyMonth}...`, { slotKey: String(mIdx), monthIdx: mIdx, day: horizonState.selectedDay }) : ''}
               </div>
             `;
           })
@@ -28494,11 +28924,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const rowKey = `vision-${baseYear}-${item.slotKey}`;
             const isEditing = horizonState.editingHorizonTarget?.key === rowKey;
             return `
-              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${item.slotKey}', badge: '${item.badge}' })" class="cursor-pointer py-4 space-y-2 ${isActive ? 'bg-cardbg -mx-2 px-3 rounded-2xl my-1' : 'hover:bg-cardbg/40 -mx-2 px-2 rounded-2xl'}">
+              <div onclick="openInlineHorizonEditor('${rowKey}', { slotKey: '${item.slotKey}', badge: '${item.badge}' })" class="cursor-pointer py-4 space-y-2 ${isActive ? activeRowCls : idleRowCls}">
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-[11px] font-bold tracking-wider ${isActive ? 'text-coral' : 'text-secondarytext'}">${item.title} • ${targetYear}</p>
+                  <p class="font-display text-xs font-bold tabular-nums ${isActive ? 'text-coral' : 'text-secondarytext'}">${titleCaseWord(item.title)} · ${targetYear}</p>
                 </div>
-                ${goal ? renderGoalBadge('vision', item.slotKey, { ...goal, badge: item.badge }) : ''}
+                ${goal ? renderGoalBadge('vision', item.slotKey, { ...goal, badge: item.badge }) : `<p class="text-xs text-mutedtext/70">Tap to set long-range vision</p>`}
                 ${isEditing ? renderSingleGoalEditor(goal?.title, `Single vision goal for ${targetYear}...`, { slotKey: item.slotKey, badge: item.badge }) : ''}
               </div>
             `;
@@ -28957,50 +29387,50 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Day Focus</p>
-              ${!isToday ? `<button type="button" onclick="state.desktopMiniCalYear=null; jumpCalendarToToday()" class="tactile-btn text-[11px] font-semibold text-coral hover:underline">Today</button>` : `<span class="text-[11px] text-mutedtext tabular-nums">${liveNow.clockLabel}</span>`}
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Day Focus</p>
+              ${!isToday ? `<button type="button" onclick="state.desktopMiniCalYear=null; jumpCalendarToToday()" class="tactile-btn text-xs font-semibold text-coral hover:underline">Today</button>` : `<span class="text-xs text-mutedtext tabular-nums">${liveNow.clockLabel}</span>`}
             </div>
             ${focusCardHtml}
           </div>
 
-          <div class="rounded-2xl bg-sheetbg border border-borderline p-3.5 space-y-2.5">
+          <div class="rounded-2xl bg-sheetbg border border-borderline/75 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="font-display text-xs font-bold text-primarytext">${CalLogic.MONTH_NAMES_FULL[viewM]} ${viewY}</span>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="stepDesktopMiniCalMonth(-1)" title="Previous month" class="tactile-btn w-6 h-6 rounded-lg bg-cardbg border border-borderline text-secondarytext hover:text-primarytext flex items-center justify-center">
+                <button type="button" onclick="stepDesktopMiniCalMonth(-1)" title="Previous month" class="tactile-btn w-7 h-7 rounded-lg bg-cardbg border border-borderline/75 text-secondarytext hover:text-primarytext flex items-center justify-center">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                 </button>
-                <button type="button" onclick="stepDesktopMiniCalMonth(1)" title="Next month" class="tactile-btn w-6 h-6 rounded-lg bg-cardbg border border-borderline text-secondarytext hover:text-primarytext flex items-center justify-center">
+                <button type="button" onclick="stepDesktopMiniCalMonth(1)" title="Next month" class="tactile-btn w-7 h-7 rounded-lg bg-cardbg border border-borderline/75 text-secondarytext hover:text-primarytext flex items-center justify-center">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                 </button>
               </div>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold text-mutedtext">
-              <span>SA</span><span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-mutedtext">
+              <span>Sa</span><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span>
             </div>
             <div class="grid grid-cols-7 gap-1">${miniGridHtml}</div>
           </div>
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Active Projects</p>
-              <button type="button" onclick="setTimelineViewMode(state.timelineViewMode === 'projects' ? 'daily' : 'projects', true)" class="tactile-btn text-[11px] font-semibold text-coral hover:underline">
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Active Projects</p>
+              <button type="button" onclick="setTimelineViewMode(state.timelineViewMode === 'projects' ? 'daily' : 'projects', true)" class="tactile-btn text-xs font-semibold text-coral hover:underline">
                 ${state.timelineViewMode === 'projects' ? 'Daily View' : 'Timeline'}
               </button>
             </div>
             <div class="space-y-2">${projectsHtml}</div>
           </div>
 
-          <div class="mt-auto pt-3 border-t border-borderline/70 space-y-2">
-            <button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn w-full py-2.5 px-3 rounded-xl bg-coral text-onaccent text-xs font-bold flex items-center justify-center gap-1.5">
+          <div class="mt-auto pt-3 border-t border-borderline/60 space-y-2">
+            <button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn min-h-[40px] w-full py-2.5 px-3 rounded-xl bg-coral text-onaccent text-xs font-semibold flex items-center justify-center gap-1.5">
               <span>Schedule &amp; Swipe Batch</span>
             </button>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="openTaskModal()" class="tactile-btn py-2.5 px-3 rounded-xl bg-cardbg border border-borderline hover:border-coral/60 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
+              <button type="button" onclick="openTaskModal()" class="tactile-btn min-h-[40px] py-2.5 px-3 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
                 <span class="text-coral font-bold">+</span><span>New Task</span>
               </button>
-              <button type="button" onclick="openProjectModal()" class="tactile-btn py-2.5 px-3 rounded-xl bg-cardbg border border-borderline hover:border-sky/60 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
-                <span class="text-sky font-bold">+</span><span>Project</span>
+              <button type="button" onclick="openProjectModal()" class="tactile-btn min-h-[40px] py-2.5 px-3 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
+                <span class="text-coral font-bold">+</span><span>Project</span>
               </button>
             </div>
           </div>
@@ -29126,8 +29556,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         <div class="p-5 flex-1 flex flex-col justify-between">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Today's Rhythm</p>
-              <span class="text-xs font-bold text-primarytext tabular-nums">${doneToday}/${totalHabits}</span>
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Today's Rhythm</p>
+              <span class="text-xs font-semibold text-primarytext tabular-nums">${doneToday}/${totalHabits}</span>
             </div>
             <div class="h-1.5 rounded-full bg-cardbg overflow-hidden border border-borderline/60">
               <div class="h-full rounded-full bg-coral transition-all duration-300" style="width:${dayPct}%;"></div>
@@ -29159,8 +29589,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             </svg>
           </div>
 
-          <div class="pt-3 border-t border-borderline/70">
-            <button type="button" onclick="openHabitModal()" class="tactile-btn w-full py-2.5 px-3 rounded-xl bg-cardbg border border-borderline hover:border-coral/60 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
+          <div class="pt-3 border-t border-borderline/60">
+            <button type="button" onclick="openHabitModal()" class="tactile-btn min-h-[40px] w-full py-2.5 px-3 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 text-xs font-semibold text-primarytext flex items-center justify-center gap-1.5">
               <span class="text-coral font-bold">+</span><span>New Habit</span>
             </button>
           </div>
@@ -29174,9 +29604,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         ? queue
             .map(
               (q) => `
-              <div class="rounded-xl bg-cardbg border border-borderline p-3 flex items-center justify-between gap-2">
+              <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 flex items-center justify-between gap-2">
                 <span class="text-xs font-medium text-primarytext truncate">${escapeHtml(q.text)}</span>
-                <button type="button" onclick="openScheduleFromQueue(${q.id})" class="tactile-btn px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[10.5px] font-semibold whitespace-nowrap flex-shrink-0">
+                <button type="button" onclick="openScheduleFromQueue(${q.id})" class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[11px] font-semibold whitespace-nowrap flex-shrink-0">
                   Set Time
                 </button>
               </div>
@@ -29188,27 +29618,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Carrom Overview</p>
+            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Board Overview</p>
             <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-cardbg border border-borderline p-3 text-center">
+              <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-primarytext tabular-nums">${(state.inboxItems || []).length}</p>
-                <p class="text-[10.5px] text-secondarytext">On Board</p>
+                <p class="text-[11px] text-secondarytext">On Board</p>
               </div>
-              <div class="rounded-xl bg-cardbg border border-borderline p-3 text-center">
+              <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-coral tabular-nums">${queue.length}</p>
-                <p class="text-[10.5px] text-secondarytext">Schedule</p>
+                <p class="text-[11px] text-secondarytext">Schedule</p>
               </div>
-              <div class="rounded-xl bg-cardbg border border-borderline p-3 text-center">
+              <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-secondarytext tabular-nums">${(state.archivedDumps || []).length}</p>
-                <p class="text-[10.5px] text-secondarytext">Archived</p>
+                <p class="text-[11px] text-secondarytext">Archived</p>
               </div>
             </div>
           </div>
 
-          <div class="space-y-2.5">
+          <div class="space-y-2.5 border-t border-borderline/60 pt-4">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Ready to Schedule</p>
-              <button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn text-[11px] font-semibold text-coral hover:underline whitespace-nowrap">
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Ready to Schedule</p>
+              <button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn text-xs font-semibold text-coral hover:underline whitespace-nowrap">
                 Swipe Batch
               </button>
             </div>
@@ -29227,31 +29657,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Quick Check-Ins</p>
+            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Quick Check-Ins</p>
             <div class="space-y-2">
-              <button type="button" onclick="handleJournalFabOption('entry')" class="tactile-btn w-full px-3.5 py-3 rounded-xl bg-cardbg border border-borderline hover:border-coral/60 flex items-center justify-between text-xs font-semibold text-primarytext">
+              <button type="button" onclick="handleJournalFabOption('entry')" class="tactile-btn min-h-[42px] w-full px-3.5 py-2.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 flex items-center justify-between text-xs font-semibold text-primarytext transition">
                 <span>Add Journal Entry</span>
                 <span class="text-coral">+</span>
               </button>
-              <button type="button" onclick="handleJournalFabOption('mood')" class="tactile-btn w-full px-3.5 py-3 rounded-xl bg-cardbg border border-borderline hover:border-lime/60 flex items-center justify-between text-xs font-semibold text-primarytext">
+              <button type="button" onclick="handleJournalFabOption('mood')" class="tactile-btn min-h-[42px] w-full px-3.5 py-2.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 flex items-center justify-between text-xs font-semibold text-primarytext transition">
                 <span>Mood Tracker</span>
                 <span class="text-[11px] text-secondarytext tabular-nums">${moodCount} today</span>
               </button>
-              <button type="button" onclick="handleJournalFabOption('energy')" class="tactile-btn w-full px-3.5 py-3 rounded-xl bg-cardbg border border-borderline hover:border-sky/60 flex items-center justify-between text-xs font-semibold text-primarytext">
+              <button type="button" onclick="handleJournalFabOption('energy')" class="tactile-btn min-h-[42px] w-full px-3.5 py-2.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 flex items-center justify-between text-xs font-semibold text-primarytext transition">
                 <span>Energy Tracker</span>
                 <span class="text-[11px] text-secondarytext tabular-nums">${energyCount} today</span>
               </button>
-              <button type="button" onclick="handleJournalFabOption('exercise')" class="tactile-btn w-full px-3.5 py-3 rounded-xl bg-cardbg border border-borderline hover:border-plum/60 flex items-center justify-between text-xs font-semibold text-primarytext">
+              <button type="button" onclick="handleJournalFabOption('exercise')" class="tactile-btn min-h-[42px] w-full px-3.5 py-2.5 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 flex items-center justify-between text-xs font-semibold text-primarytext transition">
                 <span>Mindset Exercise (CBT · DBT · ACT)</span>
                 <span class="text-[11px] text-secondarytext tabular-nums">${exCount}</span>
               </button>
             </div>
           </div>
 
-          <div class="rounded-2xl bg-sheetbg border border-borderline p-4 space-y-1.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Entries Logged</p>
+          <div class="rounded-2xl bg-sheetbg border border-borderline/75 p-4 space-y-1.5">
+            <p class="text-xs font-medium text-secondarytext">Entries Logged</p>
             <p class="font-display text-2xl font-bold text-primarytext tabular-nums">${(state.journalDays || []).length}</p>
-            <p class="text-xs text-mutedtext">Reflections & structured check-ins saved locally.</p>
+            <p class="text-xs text-mutedtext">Reflections &amp; structured check-ins saved locally.</p>
           </div>
         </div>
       `;
@@ -29277,22 +29707,22 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const enabledAutos = (state.automations || []).filter((a) => a.enabled);
 
         routinesCompanionHtml = `
-          <div class="space-y-3 pt-3 border-t border-borderline/70">
+          <div class="space-y-3 pt-4 border-t border-borderline/60">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Routines Engine</p>
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Routines Engine</p>
             </div>
 
             ${
               activeNote
-                ? `<div class="bg-cardbg border border-borderline rounded-2xl p-3 space-y-2">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-coral">Active Sticky Note</p>
+                ? `<div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-3 space-y-2">
+                    <p class="text-[11px] font-semibold text-coral">Active Sticky Note</p>
                     <p class="text-xs font-bold text-primarytext truncate">${escapeHtml(activeNote.title)}</p>
                     ${
                       nextStep
                         ? `<p class="text-[11px] text-secondarytext leading-snug">Next (${nextStepIdx + 1}/${activeSteps.length}): <span class="text-primarytext font-medium">${escapeHtml(nextStep.title)}</span></p>
-                           <button type="button" onclick="completeCurrentStickyNoteStep(${activeNote.id})" class="tactile-btn w-full py-1.5 rounded-xl bg-coral text-onaccent text-[11px] font-bold">Complete Step →</button>`
+                           <button type="button" onclick="completeCurrentStickyNoteStep(${activeNote.id})" class="tactile-btn min-h-[34px] w-full py-1.5 rounded-xl bg-coral text-onaccent text-xs font-semibold">Complete Step →</button>`
                         : `<p class="text-[11px] text-lime font-semibold">All steps completed ✓</p>
-                           <button type="button" onclick="resetRoutineSteps(${activeNote.id})" class="tactile-btn w-full py-1.5 rounded-xl bg-pillbg border border-borderline text-[11px] font-semibold text-primarytext">Reset Steps</button>`
+                           <button type="button" onclick="resetRoutineSteps(${activeNote.id})" class="tactile-btn min-h-[34px] w-full py-1.5 rounded-xl bg-pillbg border border-borderline/75 text-xs font-semibold text-primarytext">Reset Steps</button>`
                     }
                   </div>`
                 : ''
@@ -29300,8 +29730,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Quick Run Automations</span>
-                <span class="text-[10px] text-mutedtext">${enabledAutos.length} on</span>
+                <span class="text-xs font-medium text-secondarytext">Quick Run Automations</span>
+                <span class="text-[11px] text-mutedtext tabular-nums">${enabledAutos.length} on</span>
               </div>
               ${
                 enabledAutos.length === 0
@@ -29309,9 +29739,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   : enabledAutos
                       .slice(0, 4)
                       .map(
-                        (a) => `<button type="button" onclick="runAutomationNow('${escapeHtml(a.id)}')" class="tactile-btn w-full px-3 py-2 rounded-xl bg-cardbg border border-borderline hover:border-coral/70 flex items-center justify-between gap-2 text-left">
-                          <span class="text-[11px] font-semibold text-primarytext truncate">${escapeHtml(a.name)}</span>
-                          <span class="text-[10px] font-bold text-coral flex-shrink-0">Run ▶</span>
+                        (a) => `<button type="button" onclick="runAutomationNow('${escapeHtml(a.id)}')" class="tactile-btn w-full px-3 py-2 rounded-xl bg-cardbg/90 border border-borderline/75 hover:border-coral/55 flex items-center justify-between gap-2 text-left transition">
+                          <span class="text-[11.5px] font-semibold text-primarytext truncate">${escapeHtml(a.name)}</span>
+                          <span class="text-[11px] font-semibold text-coral flex-shrink-0">Run ▶</span>
                         </button>`
                       )
                       .join('')
@@ -29324,7 +29754,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Sections</p>
+            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Sections</p>
             <div class="space-y-1.5">
               ${subviews
                 .map(
@@ -29332,10 +29762,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   <button
                     type="button"
                     onclick="openProfileSubView('${s.id}')"
-                    class="tactile-btn w-full px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition ${
+                    class="tactile-btn min-h-[40px] w-full px-3.5 py-2 rounded-xl border text-left text-xs font-semibold transition ${
                       activeSub === s.id
                         ? 'bg-appbg border-coral text-coral'
-                        : 'bg-cardbg border-borderline text-primarytext hover:border-secondarytext/50'
+                        : 'bg-cardbg/90 border-borderline/75 text-primarytext hover:border-coral/45'
                     }"
                   >
                     ${s.label}
@@ -29348,20 +29778,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
           ${routinesCompanionHtml}
 
-          <div class="space-y-3 pt-3 border-t border-borderline/70">
+          <div class="space-y-3 pt-4 border-t border-borderline/60">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Theme & Accent</p>
-              <span class="text-[10.5px] font-semibold text-coral">${escapeHtml((THEMES[state.themeId] || THEMES.charcoal).name)}</span>
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Theme &amp; Accent</p>
+              <span class="text-xs font-medium text-coral">${escapeHtml((THEMES[state.themeId] || THEMES.charcoal).name)}</span>
             </div>
             <div class="space-y-2">
-              <p class="text-[9.5px] font-semibold uppercase tracking-wider text-mutedtext">Dark</p>
+              <p class="text-[11px] font-medium text-mutedtext">Dark</p>
               <div class="grid grid-cols-2 gap-1.5">
                 ${Object.entries(THEMES)
                   .filter(([, t]) => t.mode !== 'light')
                   .map(([id, t]) => renderThemePreviewCardHtml(id, t, id === state.themeId, true))
                   .join('')}
               </div>
-              <p class="text-[9.5px] font-semibold uppercase tracking-wider text-mutedtext pt-1">Light</p>
+              <p class="text-[11px] font-medium text-mutedtext pt-1">Light</p>
               <div class="grid grid-cols-2 gap-1.5">
                 ${Object.entries(THEMES)
                   .filter(([, t]) => t.mode === 'light')
