@@ -808,6 +808,10 @@
     body.spatial-disabled #spatial-edge-drawer,
     body.spatial-disabled #spatial-edge-backdrop,
     body.spatial-disabled #spatial-bubble-wrap,
+    body.native-edge-active #spatial-edge-handle,
+    body.native-edge-active #spatial-edge-drawer,
+    body.native-edge-active #spatial-edge-backdrop,
+    body.native-edge-active #spatial-bubble-wrap,
     body.spatial-popup-active #spatial-edge-handle,
     body.spatial-popup-active #spatial-edge-drawer,
     body.spatial-popup-active #spatial-edge-backdrop {
@@ -2716,6 +2720,25 @@
                   class="tactile-btn w-11 h-6 rounded-full bg-coral border border-coral p-0.5 flex items-center transition-colors flex-shrink-0"
                 >
                   <span id="settings-spatial-knob" style="transform: translateX(20px);" class="w-4 h-4 rounded-full bg-onaccent transition-transform"></span>
+                </button>
+              </div>
+
+              <div id="settings-native-edge-row" class="hidden px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-[18px] h-[18px] text-secondarytext flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25h1.5m9-16.5H18A2.25 2.25 0 0120.25 6v12A2.25 2.25 0 0118 20.25h-1.5m-6-12l3 3-3 3m-3-3h6"/></svg>
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-semibold text-primarytext">Android System-Wide Edge Panel</p>
+                    <p id="settings-native-edge-summary" class="text-[11.5px] text-secondarytext truncate">Appear on top • Works over YouTube, IG, FB &amp; any app</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  id="settings-native-edge-toggle"
+                  onclick="toggleAndroidNativeEdgePanel()"
+                  aria-label="Toggle Android System-Wide Edge Panel"
+                  class="tactile-btn w-11 h-6 rounded-full bg-pillbg border border-borderline p-0.5 flex items-center transition-colors flex-shrink-0"
+                >
+                  <span id="settings-native-edge-knob" style="transform: translateX(0px);" class="w-4 h-4 rounded-full bg-secondarytext transition-transform"></span>
                 </button>
               </div>
 
@@ -5637,6 +5660,85 @@
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
     </svg>
+  </div>
+
+  <!-- Android Shared Link -> Topic Modal (Gatherer Mode) -->
+  <div
+    id="android-share-topic-modal"
+    class="hidden fixed inset-0 z-[94] flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+    onclick="if (event.target === this) closeAndroidShareModal()"
+  >
+    <div class="bg-sheetbg border-t lg:border border-borderline rounded-t-[28px] lg:rounded-[28px] px-5 pt-3 pb-7 space-y-3.5 max-h-[88vh] w-full lg:max-w-lg overflow-y-auto no-scrollbar">
+      <div class="w-9 h-1 rounded-full bg-borderline mx-auto lg:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 class="font-display text-lg font-bold text-primarytext leading-tight">Save Shared Link</h3>
+            <span class="px-2 py-0.5 rounded-full bg-coral/15 text-coral text-[10.5px] font-semibold">Gatherer</span>
+          </div>
+          <p id="android-share-url-preview" class="text-[11.5px] text-secondarytext truncate mt-0.5"></p>
+        </div>
+        <button
+          type="button"
+          onclick="closeAndroidShareModal()"
+          class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center flex-shrink-0 transition"
+          title="Close"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitAndroidShareModal(event)" class="space-y-3">
+        <div class="space-y-1">
+          <label class="text-xs font-medium text-secondarytext">Title</label>
+          <input id="android-share-title-input" type="text" required placeholder="Resource title" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-secondarytext">Target Topic / Subtopic</label>
+            <button type="button" onclick="toggleAndroidShareNewTopic()" class="text-[11.5px] font-semibold text-coral hover:underline">+ New Topic</button>
+          </div>
+          <select id="android-share-topic-select" class="w-full bg-cardbg text-sm text-primarytext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none"></select>
+        </div>
+
+        <div id="android-share-new-topic-fields" class="hidden space-y-2 p-3 rounded-2xl bg-cardbg/65 border border-borderline/75">
+          <input id="android-share-new-topic-title" type="text" placeholder="New Topic name" class="w-full bg-sheetbg text-sm text-primarytext placeholder-mutedtext px-3 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+          <select id="android-share-new-topic-area" class="w-full bg-sheetbg text-xs text-primarytext px-3 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-secondarytext">Resource Bucket</label>
+            <select id="android-share-bucket-select" class="w-full bg-cardbg text-sm text-primarytext px-3.5 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none">
+              <option value="Media">Media</option>
+              <option value="Mentors">Mentors</option>
+              <option value="Documents">Documents</option>
+              <option value="Apps">Apps</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-secondarytext">Quick Note (optional)</label>
+            <input id="android-share-note-input" type="text" placeholder="Why save this?" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+          </div>
+        </div>
+
+        <label id="android-share-sync-playlist-row" class="hidden flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-cardbg/70 border border-borderline/70 cursor-pointer">
+          <input id="android-share-sync-playlist-check" type="checkbox" class="w-4 h-4 accent-coral rounded" />
+          <span class="text-xs font-medium text-primarytext">Sync playlist episodes to Topic Milestones (XP)</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-cardbg/50 border border-borderline/60 cursor-pointer">
+          <input id="android-share-lock-hunter-check" type="checkbox" class="w-4 h-4 accent-amber rounded" />
+          <span class="text-xs text-secondarytext">Lock <strong class="text-primarytext">Hunter Mode</strong> onto this Topic for future shares</span>
+        </label>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="saveAndroidShareToInbox()" class="tactile-btn px-3.5 py-3 rounded-2xl bg-cardbg border border-borderline text-secondarytext hover:text-primarytext font-medium text-xs whitespace-nowrap">Brain Dump</button>
+          <button type="submit" class="tactile-btn flex-1 py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Save to Topic</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Live Screen Recording Pill -->
@@ -9688,6 +9790,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       notificationsEnabled: true,
       notificationTone: 'sweet',
       desktopShortcutsEnabled: true,
+      expandedResourcePlaylists: {},
+      hunterConfig: { enabled: false, topicKey: '', fullLabel: '' },
       topicLinks: [],
       topics: [
         {
@@ -10148,6 +10252,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           notificationsEnabled: state.notificationsEnabled,
           notificationTone: state.notificationTone,
           desktopShortcutsEnabled: state.desktopShortcutsEnabled,
+          hunterConfig: state.hunterConfig,
         };
         localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
         if (typeof horizonState !== 'undefined' && horizonState.horizonGoals) {
@@ -10157,6 +10262,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           window.StructuredNotificationEngine.syncAllAppNotifications(state);
         } else if (!state.notificationsEnabled && window.StructuredNotificationEngine && typeof window.StructuredNotificationEngine.cancelAll === 'function') {
           window.StructuredNotificationEngine.cancelAll();
+        }
+        if (typeof scheduleTopicCatalogSync === 'function') {
+          scheduleTopicCatalogSync();
         }
       } catch (err) {
         console.warn('Failed to save state to localStorage:', err);
@@ -10330,6 +10438,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           if (typeof parsed.notificationsEnabled === 'boolean') state.notificationsEnabled = parsed.notificationsEnabled;
           if (typeof parsed.notificationTone === 'string') state.notificationTone = parsed.notificationTone;
           if (typeof parsed.desktopShortcutsEnabled === 'boolean') state.desktopShortcutsEnabled = parsed.desktopShortcutsEnabled;
+          if (parsed.hunterConfig && typeof parsed.hunterConfig === 'object') state.hunterConfig = parsed.hunterConfig;
           if (Array.isArray(parsed.topicLinks)) {
             state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, parsed.topicLinks);
           }
@@ -26219,6 +26328,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       } else {
         formEl.innerHTML = `
           <div class="bg-cardbg border border-borderline rounded-2xl p-3.5 space-y-3">
+            <div class="space-y-1">
+              <label for="modal-resource-url" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Link or Playlist URL (optional)</label>
+              <input id="modal-resource-url" type="url" oninput="autoClassifyModalResourceUrl(this.value)" placeholder="https://youtube.com/playlist?list=... or reel/article URL" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+              <p id="modal-resource-url-hint" class="hidden text-[10.5px] text-coral font-medium px-0.5"></p>
+            </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="space-y-1">
                 <label for="modal-resource-kind" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Bucket</label>
@@ -26234,9 +26348,42 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <input id="modal-resource-title" type="text" required placeholder="e.g. Francis D.K. Ching" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
               </div>
             </div>
+            <div class="space-y-1">
+              <label for="modal-resource-note" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Note (optional)</label>
+              <input id="modal-resource-note" type="text" placeholder="Why this helps or key takeaway..." class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+            </div>
           </div>
           <button type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-bold text-xs">Save Resource</button>
         `;
+      }
+    }
+
+    function autoClassifyModalResourceUrl(rawVal) {
+      const urlInput = String(rawVal || '').trim();
+      const hintEl = document.getElementById('modal-resource-url-hint');
+      const kindEl = document.getElementById('modal-resource-kind');
+      const titleEl = document.getElementById('modal-resource-title');
+      if (!urlInput) {
+        hintEl?.classList.add('hidden');
+        return;
+      }
+      const logic = window.TopicResourcesLogic;
+      if (!logic) return;
+      const info = logic.classifyResourceUrl(urlInput);
+      if (kindEl && info.suggestedKind) kindEl.value = info.suggestedKind;
+      if (titleEl && !titleEl.value.trim() && info.hostname) {
+        titleEl.placeholder = info.resourceType === 'playlist' ? `${info.platform.toUpperCase()} Playlist` : info.hostname;
+      }
+      if (hintEl) {
+        if (info.resourceType === 'playlist') {
+          hintEl.textContent = `${info.platform === 'youtube' ? 'YouTube Playlist' : 'Collection'} detected — syncs to Resources & Milestones XP`;
+          hintEl.classList.remove('hidden');
+        } else if (info.platform !== 'web') {
+          hintEl.textContent = `Detected ${info.platform} link -> ${info.suggestedKind}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
       }
     }
 
@@ -26246,6 +26393,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const topic = ctx ? ctx.activeNode : null;
       if (!topic) return;
       const cat = state.topicAddCategory;
+      let createdPlaylistResourceId = null;
 
       recordProgressMutation(() => {
         if (cat === 'branches') {
@@ -26336,9 +26484,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           state.activeTopicTab = 'achievement';
         } else if (cat === 'resources') {
           const kind = normalizeResourceCategory(document.getElementById('modal-resource-kind')?.value || 'Mentors');
-          const title = document.getElementById('modal-resource-title')?.value.trim() || '';
+          const url = document.getElementById('modal-resource-url')?.value.trim() || '';
+          const note = document.getElementById('modal-resource-note')?.value.trim() || '';
+          const rawTitle = document.getElementById('modal-resource-title')?.value.trim() || '';
+          const title = rawTitle || url;
           if (!title) return;
-          topic.resources.unshift({ id: `r-${Date.now()}`, title, kind, note: '', done: false });
+          if (window.TopicResourcesLogic?.upsertTopicResourceEntry) {
+            const up = window.TopicResourcesLogic.upsertTopicResourceEntry(topic, { title, kind, url, note, savedVia: 'manual' });
+            if (up?.resource?.resourceType === 'playlist') {
+              createdPlaylistResourceId = up.resource.id;
+            }
+          } else {
+            topic.resources.unshift({ id: `r-${Date.now()}`, title, kind, url, note, done: false });
+          }
           state.activeTopicTab = 'resources';
         }
       });
@@ -26348,6 +26506,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       syncTopicDetailFabVisibility();
       const updatedCtx = getActiveTopicContext();
       if (updatedCtx) renderTopicDetailView(updatedCtx.activeNode, updatedCtx.chain);
+      if (createdPlaylistResourceId && typeof syncTopicPlaylistResource === 'function') {
+        void syncTopicPlaylistResource(createdPlaylistResourceId);
+      }
     }
 
     function setTopicDetailTab(tabName) {
@@ -28687,36 +28848,97 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                         ? `<p class="text-[11px] text-mutedtext px-1 py-1">No ${cat.key.toLowerCase()} saved yet.</p>`
                         : `<div class="space-y-1.5 pt-0.5">
                             ${items
-                              .map(
-                                (r) => `
-                                <div class="bg-pillbg border border-borderline rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5">
-                                  <button
-                                    type="button"
-                                    onclick="toggleTopicResourceDone('${r.id}')"
-                                    class="tactile-btn flex items-center gap-2.5 min-w-0 flex-1 text-left"
-                                  >
-                                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${
-                                      r.done ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-cardbg'
-                                    }">
-                                      ${r.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-                                    </span>
-                                    <div class="min-w-0">
-                                      <p class="text-xs font-semibold truncate ${r.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${escapeHtml(r.title)}</p>
-                                      ${r.note ? `<p class="text-[10.5px] text-secondarytext truncate mt-0.5">${escapeHtml(r.note)}</p>` : ''}
-                                    </div>
-                                  </button>
+                              .map((r) => {
+                                const isPlaylist = r.resourceType === 'playlist' && Array.isArray(r.items) && r.items.length > 0;
+                                const isExpanded = Boolean(state.expandedResourcePlaylists?.[r.id]);
+                                const epDone = isPlaylist ? r.items.filter((ep) => ep.done).length : 0;
+                                const hostLabel = r.url && window.TopicResourcesLogic ? window.TopicResourcesLogic.extractHostname(r.url) : '';
+                                const platformBadge =
+                                  r.platform === 'youtube' ? 'YouTube' :
+                                  r.platform === 'instagram' ? 'Instagram' :
+                                  r.platform === 'facebook' ? 'Facebook' :
+                                  hostLabel || '';
+                                return `
+                                <div class="bg-pillbg border ${isPlaylist ? 'border-coral/40' : 'border-borderline'} rounded-xl px-3 py-2.5 space-y-2">
+                                  <div class="flex items-center justify-between gap-2">
+                                    <button
+                                      type="button"
+                                      onclick="toggleTopicResourceDone('${r.id}')"
+                                      class="tactile-btn flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                                    >
+                                      <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${
+                                        r.done ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-cardbg'
+                                      }">
+                                        ${r.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                      </span>
+                                      <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-semibold truncate ${r.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${escapeHtml(r.title)}</p>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                          ${isPlaylist ? `<span class="px-1.5 py-0.5 rounded bg-coral/15 text-coral text-[9.5px] font-bold tabular-nums">Playlist · ${epDone}/${r.items.length}</span>` : ''}
+                                          ${platformBadge ? `<span class="px-1.5 py-0.5 rounded bg-cardbg border border-borderline text-[9.5px] text-secondarytext">${escapeHtml(platformBadge)}</span>` : ''}
+                                          ${r.savedVia === 'hunter' ? '<span class="px-1.5 py-0.5 rounded bg-amber/15 text-amber text-[9.5px] font-semibold">Hunter</span>' : ''}
+                                          ${r.note ? `<span class="text-[10.5px] text-secondarytext truncate">${escapeHtml(r.note)}</span>` : ''}
+                                        </div>
+                                      </div>
+                                    </button>
 
-                                  <button
-                                    type="button"
-                                    onclick="removeTopicSubItem('resources', '${r.id}')"
-                                    class="p-1 text-secondarytext hover:text-coral flex-shrink-0"
-                                    title="Remove resource"
-                                  >
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                  </button>
+                                    <div class="flex items-center gap-1 flex-shrink-0">
+                                      ${
+                                        r.url
+                                          ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(r.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2 py-1 rounded-lg bg-cardbg border border-borderline hover:border-coral text-[10.5px] font-semibold text-coral transition" title="Open link">Open</button>`
+                                          : ''
+                                      }
+                                      ${
+                                        r.url && (r.resourceType === 'playlist' || r.platform === 'youtube')
+                                          ? `<button type="button" onclick="syncTopicPlaylistResource('${r.id}')" class="p-1.5 rounded-lg text-secondarytext hover:text-coral transition" title="Sync playlist now"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg></button>`
+                                          : ''
+                                      }
+                                      ${
+                                        isPlaylist
+                                          ? `<button type="button" onclick="togglePlaylistExpand('${r.id}')" class="p-1 text-secondarytext hover:text-primarytext transition" title="${isExpanded ? 'Collapse episodes' : 'Show episodes'}"><svg class="w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>`
+                                          : ''
+                                      }
+                                      <button
+                                        type="button"
+                                        onclick="removeTopicSubItem('resources', '${r.id}')"
+                                        class="p-1 text-secondarytext hover:text-coral flex-shrink-0"
+                                        title="Remove resource"
+                                      >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  ${
+                                    isPlaylist && isExpanded
+                                      ? `<div class="pl-3 pt-1.5 border-t border-borderline/60 space-y-1">
+                                          ${r.items
+                                            .map(
+                                              (ep, epIdx) => `
+                                              <div class="flex items-center justify-between gap-2 py-1">
+                                                <button type="button" onclick="togglePlaylistEpisodeDone('${r.id}', '${ep.id}')" class="tactile-btn flex items-center gap-2 min-w-0 flex-1 text-left">
+                                                  <span class="w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
+                                                    ep.done ? 'bg-coral border-coral text-onaccent' : 'border-secondarytext bg-cardbg'
+                                                  }">
+                                                    ${ep.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                                  </span>
+                                                  <span class="text-[11px] truncate ${ep.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${epIdx + 1}. ${escapeHtml(ep.title)}</span>
+                                                </button>
+                                                ${
+                                                  ep.url
+                                                    ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(ep.url).replace(/'/g, '&#39;')}')" class="text-[10px] font-semibold text-coral hover:underline px-1.5 flex-shrink-0">Watch</button>`
+                                                    : ''
+                                                }
+                                              </div>
+                                            `
+                                            )
+                                            .join('')}
+                                        </div>`
+                                      : ''
+                                  }
                                 </div>
-                              `
-                              )
+                              `;
+                              })
                               .join('')}
                           </div>`
                     }
@@ -29155,6 +29377,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       recordProgressMutation(() => {
         les.done = !les.done;
         mod.done = mod.lessons.length > 0 && mod.lessons.every((l) => l.done);
+        if (mod.linkedResourceId && window.TopicResourcesLogic?.syncPlaylistToLinkedMilestone) {
+          window.TopicResourcesLogic.syncPlaylistToLinkedMilestone(topic, mod.linkedResourceId, 'milestone');
+        }
         logTopicProgressEvent({
           rootTopic: ctx.rootTopic,
           activeNode: topic,
@@ -29167,6 +29392,95 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const afterLvl = ProgLogic.computeTopicProgress(ctx.rootTopic).level;
       playSfx(afterLvl > beforeLvl ? 'levelUp' : les.done ? 'complete' : 'uncheck');
       renderTopicDetailView(topic, ctx.chain);
+    }
+
+    function openTopicResourceUrl(rawUrl) {
+      const safeUrl = window.TopicResourcesLogic ? window.TopicResourcesLogic.normalizeResourceUrl(rawUrl) : String(rawUrl || '');
+      if (!safeUrl) return;
+      try {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      } catch (_) {}
+    }
+
+    function togglePlaylistExpand(resId) {
+      if (!state.expandedResourcePlaylists || typeof state.expandedResourcePlaylists !== 'object') {
+        state.expandedResourcePlaylists = {};
+      }
+      state.expandedResourcePlaylists[resId] = !state.expandedResourcePlaylists[resId];
+      const ctx = getActiveTopicContext();
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
+    function togglePlaylistEpisodeDone(resId, episodeId) {
+      const ctx = getActiveTopicContext();
+      const topic = ctx ? ctx.activeNode : null;
+      const res = topic?.resources.find((r) => String(r.id) === String(resId));
+      const ep = res?.items?.find((item) => String(item.id) === String(episodeId));
+      if (!res || !ep) return;
+      const beforeLvl = ProgLogic.computeTopicProgress(ctx.rootTopic).level;
+      recordProgressMutation(() => {
+        ep.done = !ep.done;
+        res.done = res.items.length > 0 && res.items.every((x) => x.done);
+        if (window.TopicResourcesLogic?.syncPlaylistToLinkedMilestone) {
+          window.TopicResourcesLogic.syncPlaylistToLinkedMilestone(topic, res.id, 'playlist');
+        }
+        logTopicProgressEvent({
+          rootTopic: ctx.rootTopic,
+          activeNode: topic,
+          itemId: ep.id,
+          itemTitle: ep.title,
+          kind: 'milestone',
+          completed: ep.done,
+        });
+      });
+      const afterLvl = ProgLogic.computeTopicProgress(ctx.rootTopic).level;
+      playSfx(afterLvl > beforeLvl ? 'levelUp' : ep.done ? 'complete' : 'uncheck');
+      renderTopicDetailView(topic, ctx.chain);
+    }
+
+    async function syncTopicPlaylistResource(resId) {
+      const ctx = getActiveTopicContext();
+      const topic = ctx ? ctx.activeNode : null;
+      const res = topic?.resources.find((r) => String(r.id) === String(resId));
+      if (!res || !res.url) return;
+      if (window.location.protocol === 'https:' && window.Capacitor) {
+        showPlannerToast('Open playlist on your PC browser extension or Desktop app to refresh items.', 'info');
+        return;
+      }
+      try {
+        const resp = await fetch('/api/extension/sync-youtube-playlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: res.url }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !Array.isArray(data?.items)) {
+          throw new Error(data?.error || 'Could not sync playlist.');
+        }
+        let outcome = null;
+        recordProgressMutation(() => {
+          outcome = window.TopicResourcesLogic.upsertTopicResourceEntry(topic, {
+            id: res.id,
+            title: data.title || res.title,
+            url: res.url,
+            kind: res.kind || 'Media',
+            resourceType: 'playlist',
+            playlistId: data.playlistId || res.playlistId,
+            items: data.items,
+          });
+        });
+        state.expandedResourcePlaylists[res.id] = true;
+        renderTopicDetailView(topic, ctx.chain);
+        playSfx('complete');
+        showPlannerToast(
+          outcome?.addedCount > 0
+            ? `Synced "${res.title}" (+${outcome.addedCount} new items)`
+            : `"${res.title}" is up to date (${res.items.length} items)`,
+          'ok'
+        );
+      } catch (err) {
+        showPlannerToast(err.message || 'Playlist sync unavailable right now.', 'warn');
+      }
     }
 
     function handleQuickAddLesson(e, moduleId) {
@@ -29223,17 +29537,40 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const topic = ctx ? ctx.activeNode : null;
       const res = topic?.resources.find((item) => item.id === resId);
       if (!res) return;
-      res.done = !res.done;
-      logTopicProgressEvent({
-        rootTopic: ctx.rootTopic,
-        activeNode: topic,
-        itemId: res.id,
-        itemTitle: res.title,
-        kind: 'resource',
-        completed: res.done,
-      });
-      playSfx(res.done ? 'complete' : 'uncheck');
-      saveState();
+      const beforeLvl = ProgLogic.computeTopicProgress(ctx.rootTopic).level;
+      const nextDone = !res.done;
+      if (res.resourceType === 'playlist' && Array.isArray(res.items) && res.items.length > 0) {
+        recordProgressMutation(() => {
+          res.done = nextDone;
+          res.items.forEach((ep) => {
+            ep.done = nextDone;
+          });
+          if (window.TopicResourcesLogic?.syncPlaylistToLinkedMilestone) {
+            window.TopicResourcesLogic.syncPlaylistToLinkedMilestone(topic, res.id, 'playlist');
+          }
+          logTopicProgressEvent({
+            rootTopic: ctx.rootTopic,
+            activeNode: topic,
+            itemId: res.id,
+            itemTitle: res.title,
+            kind: 'resource',
+            completed: res.done,
+          });
+        });
+      } else {
+        res.done = nextDone;
+        logTopicProgressEvent({
+          rootTopic: ctx.rootTopic,
+          activeNode: topic,
+          itemId: res.id,
+          itemTitle: res.title,
+          kind: 'resource',
+          completed: res.done,
+        });
+        saveState();
+      }
+      const afterLvl = ProgLogic.computeTopicProgress(ctx.rootTopic).level;
+      playSfx(afterLvl > beforeLvl ? 'levelUp' : res.done ? 'complete' : 'uncheck');
       renderTopicDetailView(topic, ctx.chain);
     }
 
@@ -29249,12 +29586,590 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
         });
       } else {
+        if (collectionKey === 'resources' && Array.isArray(topic.milestones)) {
+          topic.milestones.forEach((mod) => {
+            if (String(mod.linkedResourceId || '') === String(itemId)) {
+              delete mod.linkedResourceId;
+            }
+          });
+        }
         topic[collectionKey] = topic[collectionKey].filter((item) => item.id !== itemId);
         saveState();
       }
       playSfx('delete');
       renderTopicDetailView(topic, ctx.chain);
     }
+
+    // =========================================================================
+    // EXTENSION, GOOGLE DRIVE INBOX & NATIVE EDGE BRIDGE
+    // =========================================================================
+    function isLocalNodeServerAvailable() {
+      if (typeof window === 'undefined') return false;
+      const proto = window.location.protocol;
+      const host = window.location.hostname;
+      if (proto === 'https:' && window.Capacitor) return false;
+      return (proto === 'http:' || proto === 'https:') && (host === '127.0.0.1' || host === 'localhost');
+    }
+
+    function exportTopicsCatalogSnapshot() {
+      if (window.TopicResourcesLogic?.buildTopicCatalog) {
+        return window.TopicResourcesLogic.buildTopicCatalog(state.topics);
+      }
+      return (state.topics || []).map((t) => ({
+        key: String(t.id),
+        id: String(t.id),
+        pathIds: [String(t.id)],
+        depth: 0,
+        title: String(t.title || 'Untitled Topic'),
+        fullLabel: String(t.title || 'Untitled Topic'),
+        lifeArea: String(t.lifeArea || 'Knowledge'),
+        pinned: Boolean(t.pinned),
+      }));
+    }
+
+    function pushExternalInboxEntry(text, tag = 'Spatial') {
+      const clean = String(text || '').trim();
+      if (!clean) return false;
+      state.inboxItems.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        text: clean,
+        tag,
+        added: 'Just now',
+      });
+      saveState();
+      if (state.activeTab === 'inbox') renderInboxDeck();
+      if (typeof showPlannerToast === 'function') {
+        showPlannerToast(`Saved ${tag}: "${clean.slice(0, 48)}${clean.length > 48 ? '...' : ''}"`, 'ok');
+      }
+      return true;
+    }
+
+    function ingestExternalResourcesBatch(entries, opts = {}) {
+      const list = Array.isArray(entries) ? entries : [];
+      if (list.length === 0) return { processedIds: [], added: 0, updated: 0, duplicate: 0, createdTopics: 0, skipped: 0 };
+      let resourceEntries = [];
+      const inboxEntries = [];
+      list.forEach((item) => {
+        if (!item) return;
+        if (item.captureKind === 'inbox_item') {
+          inboxEntries.push(item);
+        } else {
+          resourceEntries.push(item);
+        }
+      });
+
+      const inboxProcessedIds = [];
+      inboxEntries.forEach((item) => {
+        const text = item.note ? `${item.title || item.tag || 'Capture'}: ${item.note}` : (item.title || item.text || 'Spatial Capture');
+        pushExternalInboxEntry(text, item.tag || 'Spatial');
+        if (item.inboxId != null) inboxProcessedIds.push(String(item.inboxId));
+      });
+
+      let summary = { processedIds: [], added: 0, updated: 0, duplicate: 0, createdTopics: 0, skipped: 0 };
+      if (resourceEntries.length > 0 && window.TopicResourcesLogic?.ingestExternalResourceEntries) {
+        const todayKey = getTodayDateKey();
+        recordProgressMutation(() => {
+          summary = window.TopicResourcesLogic.ingestExternalResourceEntries(state.topics, resourceEntries, { todayKey });
+          state.topics.forEach((t) => ProgLogic.ensureTopicTreeSchema(t, 'Knowledge', LIFE_AREAS, todayKey));
+        });
+        const totalChanged = summary.added + summary.updated;
+        if (totalChanged > 0) {
+          playSfx('create');
+          if (state.activeTab === 'profile') {
+            if (state.activeTopicId) {
+              const ctx = getActiveTopicContext();
+              if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+            } else {
+              renderProfileTopics();
+            }
+          }
+          if (!opts.silent && typeof showPlannerToast === 'function') {
+            showPlannerToast(
+              `Synced ${totalChanged} ${totalChanged === 1 ? 'resource' : 'resources'} into Topics`,
+              'ok'
+            );
+          }
+        }
+      }
+      summary.processedIds = [...new Set([...(summary.processedIds || []), ...inboxProcessedIds])];
+      return summary;
+    }
+
+    let topicCatalogSyncTimer = null;
+    function scheduleTopicCatalogSync() {
+      clearTimeout(topicCatalogSyncTimer);
+      topicCatalogSyncTimer = setTimeout(() => {
+        const catalog = exportTopicsCatalogSnapshot();
+        if (isLocalNodeServerAvailable()) {
+          fetch('/api/extension/topics-snapshot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              catalog,
+              hunterConfig: state.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+              updatedAt: new Date().toISOString(),
+            }),
+          }).catch(() => {});
+        }
+        if (window.EdgePanelBridge && typeof window.EdgePanelBridge.syncTopics === 'function') {
+          window.EdgePanelBridge.syncTopics(catalog, state.hunterConfig);
+        }
+      }, 450);
+    }
+
+    async function pullLocalExtensionInboxNow(opts = {}) {
+      if (!isLocalNodeServerAvailable()) return;
+      try {
+        const res = await fetch('/api/extension/inbox', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const entries = Array.isArray(data?.entries) ? data.entries : [];
+        if (data?.hunterConfig && typeof data.hunterConfig === 'object') {
+          const prevKey = state.hunterConfig?.topicKey || '';
+          const prevEnabled = Boolean(state.hunterConfig?.enabled);
+          if (data.hunterConfig.topicKey !== prevKey || Boolean(data.hunterConfig.enabled) !== prevEnabled) {
+            state.hunterConfig = {
+              enabled: Boolean(data.hunterConfig.enabled),
+              topicKey: String(data.hunterConfig.topicKey || ''),
+              fullLabel: String(data.hunterConfig.fullLabel || ''),
+            };
+          }
+        }
+        if (entries.length === 0) return;
+        const summary = ingestExternalResourcesBatch(entries, opts);
+        if (summary.processedIds.length > 0) {
+          await fetch('/api/extension/inbox/ack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ processedIds: summary.processedIds }),
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    let extensionSseSource = null;
+    let androidEdgeListenerAttached = false;
+    let androidDrainInFlight = false;
+    let androidShareQueue = [];
+    let activeAndroidShareItem = null;
+
+    function getNativeEdgePlugin() {
+      return window.Capacitor?.Plugins?.EdgePanel || null;
+    }
+
+    function isNativeCapacitorAndroid() {
+      if (typeof window === 'undefined' || !window.Capacitor) return false;
+      if (typeof window.Capacitor.getPlatform === 'function') {
+        return window.Capacitor.getPlatform() === 'android';
+      }
+      return Boolean(getNativeEdgePlugin());
+    }
+
+    async function syncAndroidEdgeSettingsUI(statusOverride = null) {
+      const row = document.getElementById('settings-native-edge-row');
+      const toggleBtn = document.getElementById('settings-native-edge-toggle');
+      const knob = document.getElementById('settings-native-edge-knob');
+      const summary = document.getElementById('settings-native-edge-summary');
+      const ep = getNativeEdgePlugin();
+      if (!row || !isNativeCapacitorAndroid() || !ep) {
+        if (row) row.classList.add('hidden');
+        document.body.classList.remove('native-edge-active');
+        return { serviceRunning: false, overlay: false };
+      }
+      row.classList.remove('hidden');
+      let status = statusOverride;
+      if (!status) {
+        try {
+          status = await ep.checkStatus();
+        } catch (_) {
+          status = { serviceRunning: false, overlay: false };
+        }
+      }
+      const running = Boolean(status?.serviceRunning);
+      const hasOverlay = Boolean(status?.overlay);
+      document.body.classList.toggle('native-edge-active', running);
+      if (toggleBtn && knob) {
+        toggleBtn.classList.toggle('bg-coral', running);
+        toggleBtn.classList.toggle('border-coral', running);
+        toggleBtn.classList.toggle('bg-pillbg', !running);
+        toggleBtn.classList.toggle('border-borderline', !running);
+        knob.style.transform = running ? 'translateX(20px)' : 'translateX(0px)';
+        knob.classList.toggle('bg-onaccent', running);
+        knob.classList.toggle('bg-secondarytext', !running);
+      }
+      if (summary) {
+        if (running) {
+          summary.textContent = 'On • Floating system-wide over all apps';
+        } else if (!hasOverlay) {
+          summary.textContent = 'Tap to allow "Appear on top" permission';
+        } else {
+          summary.textContent = 'Off • Float over YouTube, IG, FB & any app';
+        }
+      }
+      return status || { serviceRunning: running, overlay: hasOverlay };
+    }
+
+    async function toggleAndroidNativeEdgePanel() {
+      const ep = getNativeEdgePlugin();
+      if (!ep) return;
+      try {
+        const status = await ep.checkStatus();
+        if (status?.serviceRunning) {
+          const stopRes = await ep.stopService();
+          await syncAndroidEdgeSettingsUI(stopRes);
+          playSfx('tick');
+          if (typeof showPlannerToast === 'function') {
+            showPlannerToast('System-wide Android Edge Panel paused', 'info');
+          }
+          return;
+        }
+        if (!status?.overlay) {
+          if (typeof showPlannerToast === 'function') {
+            showPlannerToast('Allow "Appear on top" for Structured', 'info');
+          }
+          const perm = await ep.requestOverlayPermission();
+          if (!perm?.granted) {
+            await syncAndroidEdgeSettingsUI({ serviceRunning: false, overlay: false });
+            if (typeof showPlannerToast === 'function') {
+              showPlannerToast('Overlay permission is needed for system-wide Edge Panel', 'warn');
+            }
+            return;
+          }
+        }
+        await ep.syncCatalog({
+          catalog: exportTopicsCatalogSnapshot(),
+          hunterConfig: state.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+        }).catch(() => {});
+        const startRes = await ep.startService();
+        if (startRes?.started) {
+          playSfx('create');
+          if (typeof showPlannerToast === 'function') {
+            showPlannerToast('System-wide Edge Panel enabled over all apps', 'ok');
+          }
+        } else if (startRes?.needsOverlayPermission && typeof showPlannerToast === 'function') {
+          showPlannerToast('Grant "Appear on top" permission in Settings first', 'warn');
+        }
+        await syncAndroidEdgeSettingsUI(startRes);
+      } catch (err) {
+        if (typeof showPlannerToast === 'function') {
+          showPlannerToast(err?.message || 'Could not toggle Android Edge Panel', 'warn');
+        }
+      }
+    }
+
+    function toggleAndroidShareNewTopic(forceOpen) {
+      const box = document.getElementById('android-share-new-topic-fields');
+      const selectEl = document.getElementById('android-share-topic-select');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldOpen);
+      if (selectEl) {
+        selectEl.disabled = shouldOpen;
+        selectEl.classList.toggle('opacity-50', shouldOpen);
+      }
+      if (shouldOpen) {
+        document.getElementById('android-share-new-topic-title')?.focus();
+      }
+    }
+
+    function populateAndroidShareModal(item) {
+      activeAndroidShareItem = item;
+      const urlPreview = document.getElementById('android-share-url-preview');
+      const titleInput = document.getElementById('android-share-title-input');
+      const noteInput = document.getElementById('android-share-note-input');
+      const topicSelect = document.getElementById('android-share-topic-select');
+      const bucketSelect = document.getElementById('android-share-bucket-select');
+      const areaSelect = document.getElementById('android-share-new-topic-area');
+      const syncRow = document.getElementById('android-share-sync-playlist-row');
+      const syncCheck = document.getElementById('android-share-sync-playlist-check');
+      const hunterCheck = document.getElementById('android-share-lock-hunter-check');
+      const newTopicTitle = document.getElementById('android-share-new-topic-title');
+
+      const rawUrl = String(item?.url || '').trim();
+      const classified = window.TopicResourcesLogic?.classifyResourceUrl
+        ? window.TopicResourcesLogic.classifyResourceUrl(rawUrl)
+        : { kind: 'Media', isPlaylist: false };
+
+      if (urlPreview) urlPreview.textContent = rawUrl || String(item?.note || 'Shared Link');
+      if (titleInput) titleInput.value = String(item?.title || '').trim() || rawUrl;
+      if (noteInput) {
+        const rawNote = String(item?.note || '').trim();
+        noteInput.value = rawNote && rawNote !== rawUrl && rawNote !== item?.title ? rawNote : '';
+      }
+      if (bucketSelect) {
+        bucketSelect.value = classified.kind || 'Media';
+      }
+      if (areaSelect) {
+        const areas = Array.isArray(LIFE_AREAS) ? LIFE_AREAS : ['Knowledge', 'Karma', 'Social', 'Personality', 'Strength', 'Portfolio', 'Aesthetic'];
+        areaSelect.innerHTML = areas
+          .map((a) => {
+            const label = typeof a === 'string' ? a : (a?.label || a?.key || 'Knowledge');
+            return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+          })
+          .join('');
+        areaSelect.value = 'Knowledge';
+      }
+      if (topicSelect) {
+        const catalog = exportTopicsCatalogSnapshot();
+        if (catalog.length === 0) {
+          topicSelect.innerHTML = '';
+        } else {
+          topicSelect.innerHTML = catalog
+            .map((t) => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.fullLabel || t.title)}</option>`)
+            .join('');
+          if (state.hunterConfig?.topicKey && catalog.some((t) => String(t.key) === String(state.hunterConfig.topicKey))) {
+            topicSelect.value = String(state.hunterConfig.topicKey);
+          } else if (state.activeTopicId && catalog.some((t) => String(t.id) === String(state.activeTopicId))) {
+            topicSelect.value = String(catalog.find((t) => String(t.id) === String(state.activeTopicId)).key);
+          }
+        }
+        toggleAndroidShareNewTopic(catalog.length === 0);
+      }
+      if (newTopicTitle) newTopicTitle.value = '';
+      const isPlaylist = Boolean(classified.isPlaylist);
+      if (syncRow && syncCheck) {
+        syncRow.classList.toggle('hidden', !isPlaylist);
+        syncCheck.checked = isPlaylist;
+      }
+      if (hunterCheck) hunterCheck.checked = Boolean(state.hunterConfig?.enabled);
+    }
+
+    function openNextAndroidShareModal() {
+      const modal = document.getElementById('android-share-topic-modal');
+      if (!modal) return;
+      if (androidShareQueue.length === 0) {
+        activeAndroidShareItem = null;
+        modal.classList.add('hidden');
+        return;
+      }
+      const next = androidShareQueue.shift();
+      populateAndroidShareModal(next);
+      modal.classList.remove('hidden');
+    }
+
+    function closeAndroidShareModal() {
+      activeAndroidShareItem = null;
+      if (androidShareQueue.length > 0) {
+        openNextAndroidShareModal();
+        return;
+      }
+      document.getElementById('android-share-topic-modal')?.classList.add('hidden');
+    }
+
+    function saveAndroidShareToInbox() {
+      if (!activeAndroidShareItem) {
+        closeAndroidShareModal();
+        return;
+      }
+      const titleVal = document.getElementById('android-share-title-input')?.value?.trim() || activeAndroidShareItem.title || 'Shared Item';
+      const urlVal = String(activeAndroidShareItem.url || '').trim();
+      const noteVal = document.getElementById('android-share-note-input')?.value?.trim() || '';
+      const text = [titleVal, urlVal, noteVal].filter(Boolean).join(' — ');
+      pushExternalInboxEntry(text, 'Shared Link');
+      playSfx('create');
+      closeAndroidShareModal();
+    }
+
+    function submitAndroidShareModal(e) {
+      if (e) e.preventDefault();
+      if (!activeAndroidShareItem) {
+        closeAndroidShareModal();
+        return;
+      }
+      const urlVal = String(activeAndroidShareItem.url || '').trim();
+      const titleVal = document.getElementById('android-share-title-input')?.value?.trim() || urlVal || 'Shared Resource';
+      const noteVal = document.getElementById('android-share-note-input')?.value?.trim() || '';
+      const bucketVal = document.getElementById('android-share-bucket-select')?.value || 'Media';
+      const newTopicOpen = !document.getElementById('android-share-new-topic-fields')?.classList.contains('hidden');
+      const newTopicTitle = newTopicOpen
+        ? String(document.getElementById('android-share-new-topic-title')?.value || '').trim()
+        : '';
+      const newTopicArea = document.getElementById('android-share-new-topic-area')?.value || 'Knowledge';
+      const selectedKey = !newTopicOpen
+        ? String(document.getElementById('android-share-topic-select')?.value || '').trim()
+        : '';
+
+      if (!newTopicTitle && !selectedKey) {
+        if (typeof showPlannerToast === 'function') {
+          showPlannerToast('Select a Topic or enter a new Topic name', 'warn');
+        }
+        return;
+      }
+
+      const syncPlaylist = Boolean(document.getElementById('android-share-sync-playlist-check')?.checked);
+      const lockHunter = Boolean(document.getElementById('android-share-lock-hunter-check')?.checked);
+
+      const payload = {
+        captureKind: 'resource_link',
+        url: urlVal,
+        title: titleVal,
+        note: noteVal,
+        kind: bucketVal,
+        savedVia: lockHunter ? 'hunter' : 'android-share',
+        syncToMilestone: syncPlaylist,
+        resourceType: syncPlaylist ? 'playlist' : undefined,
+      };
+      if (newTopicTitle) {
+        payload.createTopicTitle = newTopicTitle;
+        payload.createLifeArea = normalizeLifeArea(newTopicArea);
+      } else {
+        payload.topicKey = selectedKey;
+      }
+
+      ingestExternalResourcesBatch([payload], { silent: false });
+      scheduleTopicCatalogSync();
+
+      if (lockHunter) {
+        const updatedCatalog = exportTopicsCatalogSnapshot();
+        const targetNode = newTopicTitle
+          ? updatedCatalog.find((t) => String(t.title || '').toLowerCase() === newTopicTitle.toLowerCase())
+          : updatedCatalog.find((t) => String(t.key) === selectedKey);
+        if (targetNode && window.StructuredPlannerBridge?.setHunterTarget) {
+          window.StructuredPlannerBridge.setHunterTarget({
+            enabled: true,
+            topicKey: targetNode.key,
+            fullLabel: targetNode.fullLabel || targetNode.title,
+          });
+        }
+      }
+      closeAndroidShareModal();
+    }
+
+    async function drainAndroidEdgePending() {
+      const ep = getNativeEdgePlugin();
+      if (!ep || androidDrainInFlight) return;
+      androidDrainInFlight = true;
+      try {
+        const res = await ep.drainPending();
+        const entries = Array.isArray(res?.entries) ? res.entries : [];
+        if (entries.length === 0) return;
+
+        const directEntries = [];
+        const hunterActive = Boolean(state.hunterConfig?.enabled && state.hunterConfig?.topicKey);
+
+        entries.forEach((item) => {
+          if (!item || typeof item !== 'object') return;
+          if (item.captureKind === 'share_link') {
+            if (hunterActive) {
+              const classified = window.TopicResourcesLogic?.classifyResourceUrl
+                ? window.TopicResourcesLogic.classifyResourceUrl(item.url || '')
+                : { kind: 'Media', isPlaylist: false };
+              directEntries.push({
+                ...item,
+                captureKind: 'resource_link',
+                topicKey: state.hunterConfig.topicKey,
+                kind: classified.kind || 'Media',
+                resourceType: classified.isPlaylist ? 'playlist' : 'link',
+                syncToMilestone: Boolean(classified.isPlaylist),
+                savedVia: 'hunter',
+              });
+            } else {
+              androidShareQueue.push(item);
+            }
+          } else {
+            directEntries.push(item);
+          }
+        });
+
+        if (directEntries.length > 0) {
+          ingestExternalResourcesBatch(directEntries, { silent: false });
+        }
+        if (androidShareQueue.length > 0) {
+          const modal = document.getElementById('android-share-topic-modal');
+          if (!modal || modal.classList.contains('hidden')) {
+            openNextAndroidShareModal();
+          }
+        }
+      } catch (_) {
+      } finally {
+        androidDrainInFlight = false;
+      }
+    }
+
+    window.EdgePanelBridge = {
+      isAvailable: () => Boolean(getNativeEdgePlugin()),
+      syncTopics: (catalog, hunterConfig) => {
+        const ep = getNativeEdgePlugin();
+        if (!ep) return;
+        ep.syncCatalog({
+          catalog: Array.isArray(catalog) ? catalog : exportTopicsCatalogSnapshot(),
+          hunterConfig: hunterConfig || state.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+        }).catch(() => {});
+      },
+      drainPending: drainAndroidEdgePending,
+      syncStatusUI: syncAndroidEdgeSettingsUI,
+    };
+
+    function initExternalResourcesBridge() {
+      scheduleTopicCatalogSync();
+      if (isNativeCapacitorAndroid()) {
+        const ep = getNativeEdgePlugin();
+        if (ep) {
+          void syncAndroidEdgeSettingsUI();
+          void drainAndroidEdgePending();
+          if (!androidEdgeListenerAttached && typeof ep.addListener === 'function') {
+            androidEdgeListenerAttached = true;
+            ep.addListener('edgeInboxUpdated', () => {
+              void drainAndroidEdgePending();
+            });
+          }
+        }
+      }
+      if (isLocalNodeServerAvailable()) {
+        void pullLocalExtensionInboxNow({ silent: false });
+        try {
+          if (!extensionSseSource && typeof EventSource !== 'undefined') {
+            extensionSseSource = new EventSource('/api/extension/stream');
+            extensionSseSource.addEventListener('inbox', () => {
+              void pullLocalExtensionInboxNow({ silent: false });
+            });
+            extensionSseSource.addEventListener('hunter', (ev) => {
+              try {
+                const payload = JSON.parse(ev.data || '{}');
+                state.hunterConfig = {
+                  enabled: Boolean(payload.enabled),
+                  topicKey: String(payload.topicKey || ''),
+                  fullLabel: String(payload.fullLabel || ''),
+                };
+              } catch (_) {}
+            });
+          }
+        } catch (_) {}
+        window.addEventListener('focus', () => {
+          void pullLocalExtensionInboxNow({ silent: true });
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          void pullLocalExtensionInboxNow({ silent: true });
+          void drainAndroidEdgePending();
+          void syncAndroidEdgeSettingsUI();
+          if (window.GoogleIntegrations?.isDriveConnected?.() && window.GoogleIntegrations?.pullDriveLinksInboxAndIngest) {
+            void window.GoogleIntegrations.pullDriveLinksInboxAndIngest();
+          }
+        }
+      });
+    }
+
+    window.StructuredPlannerBridge = {
+      exportTopicsCatalog: exportTopicsCatalogSnapshot,
+      ingestExternalResources: ingestExternalResourcesBatch,
+      pushExternalInboxEntry,
+      getHunterTarget: () => state.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+      setHunterTarget: (cfg = {}) => {
+        state.hunterConfig = {
+          enabled: Boolean(cfg.enabled),
+          topicKey: String(cfg.topicKey || ''),
+          fullLabel: String(cfg.fullLabel || ''),
+        };
+        saveState();
+        scheduleTopicCatalogSync();
+        return state.hunterConfig;
+      },
+      scheduleTopicCatalogSync,
+      pullLocalExtensionInboxNow,
+      drainAndroidEdgePending,
+    };
 
     function handleAddTopic(e) {
       e.preventDefault();
@@ -31297,6 +32212,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       applySfxPreference();
       renderNotificationSettingsControls();
       renderDesktopShortcutsSettingsControls();
+      if (typeof initExternalResourcesBridge === 'function') initExternalResourcesBridge();
       appBootReady = true;
       checkAndRunDailyAppOpenTear();
 
@@ -33072,5 +33988,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
   <script type="module" src="/google-integrations.js"></script>
   <script type="module" src="/ai-closet-logic.js"></script>
   <script type="module" src="/inventory-hub-logic.js"></script>
+  <script type="module" src="/topic-resources-logic.js"></script>
 </body>
 </html>

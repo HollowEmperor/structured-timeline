@@ -16,6 +16,8 @@ const DRIVE_SCOPES = [
 ];
 const BACKUP_FILE_PREFIX = 'structured-planner-backup';
 const DEFAULT_BACKUP_FILENAME = 'structured-planner-backup.json';
+const LINKS_INBOX_FILENAME = 'structured-links-inbox.json';
+const TOPICS_INDEX_FILENAME = 'structured-topics-index.json';
 
 // ============================================================================
 // TIER 1: EARLY GLOBAL QUOTA DEFENSE (CASE A — AUTO-PROVISIONED DEMO KEY)
@@ -1083,6 +1085,13 @@ async function signInWithGoogleForDrive() {
     setDriveStatus(okMsg, 'ok');
     notifyIfModalClosed(okMsg, 'ok');
     await Promise.all([refreshDriveBackups(), refreshDriveFiles('')]);
+    void pullDriveLinksInboxAndIngest().catch(() => {});
+    if (window.StructuredPlannerBridge?.exportTopicsCatalog) {
+      void publishTopicsCatalogToDrive(
+        window.StructuredPlannerBridge.exportTopicsCatalog(),
+        window.StructuredPlannerBridge.getHunterTarget?.()
+      ).catch(() => {});
+    }
   } catch (err) {
     console.error('Google Drive sign-in error:', err);
     const code = err?.code || '';
@@ -2091,6 +2100,111 @@ function requestDeleteClosetDriveFile({ fileId, label, onConfirmed, onError }) {
   });
 }
 
+// ============================================================================
+// GOOGLE DRIVE TOPIC CATALOG & LINKS INBOX SYNC (PC <-> Extension <-> Android)
+// ============================================================================
+async function findDriveJsonFileByName(filename) {
+  const escaped = String(filename || '').replace(/'/g, "\\'");
+  const url =
+    `https://www.googleapis.com/drive/v3/files?` +
+    new URLSearchParams({
+      q: `name = '${escaped}' and trashed = false`,
+      fields: 'files(id,name,modifiedTime)',
+      orderBy: 'modifiedTime desc',
+      pageSize: '2',
+    }).toString();
+  const res = await driveFetch(url);
+  const data = await res.json();
+  return Array.isArray(data?.files) && data.files.length > 0 ? data.files[0] : null;
+}
+
+async function writeDriveJsonFile(filename, dataObject, existingFileId = null) {
+  const targetId = existingFileId || (await findDriveJsonFileByName(filename))?.id || null;
+  const metadata = { name: filename, mimeType: 'application/json' };
+  const boundary = 'structured_json_boundary_' + Date.now();
+  const body =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: application/json\r\n\r\n` +
+    `${JSON.stringify(dataObject, null, 2)}\r\n` +
+    `--${boundary}--`;
+  const endpoint = targetId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(targetId)}?uploadType=multipart&fields=id,name,modifiedTime`
+    : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime`;
+  const res = await driveFetch(endpoint, {
+    method: targetId ? 'PATCH' : 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  });
+  return res.json();
+}
+
+async function publishTopicsCatalogToDrive(catalog, hunterConfig = null) {
+  if (!isDriveConnected() || !Array.isArray(catalog)) return null;
+  try {
+    return await writeDriveJsonFile(TOPICS_INDEX_FILENAME, {
+      updatedAt: new Date().toISOString(),
+      hunterConfig: hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+      catalog,
+    });
+  } catch (err) {
+    console.warn('publishTopicsCatalogToDrive warning:', err?.message || err);
+    return null;
+  }
+}
+
+async function enqueueResourceToDriveInbox(entry) {
+  if (!isDriveConnected() || !entry || typeof entry !== 'object') return false;
+  try {
+    const file = await findDriveJsonFileByName(LINKS_INBOX_FILENAME);
+    let current = { entries: [] };
+    if (file?.id) {
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+      const parsed = await res.json();
+      if (Array.isArray(parsed?.entries)) current = parsed;
+    }
+    const nextItem = {
+      ...entry,
+      inboxId: String(entry.inboxId || `drv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+      queuedAt: entry.queuedAt || new Date().toISOString(),
+    };
+    current.entries.push(nextItem);
+    await writeDriveJsonFile(LINKS_INBOX_FILENAME, { entries: current.entries, updatedAt: new Date().toISOString() }, file?.id || null);
+    return true;
+  } catch (err) {
+    console.warn('enqueueResourceToDriveInbox warning:', err?.message || err);
+    return false;
+  }
+}
+
+async function pullDriveLinksInboxAndIngest() {
+  if (!isDriveConnected()) return null;
+  try {
+    const file = await findDriveJsonFileByName(LINKS_INBOX_FILENAME);
+    if (!file?.id) return { processedIds: [], added: 0, updated: 0 };
+    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+    const data = await res.json();
+    const entries = Array.isArray(data?.entries) ? data.entries : [];
+    if (entries.length === 0) return { processedIds: [], added: 0, updated: 0 };
+
+    if (!window.StructuredPlannerBridge?.ingestExternalResources) {
+      return null;
+    }
+    const summary = window.StructuredPlannerBridge.ingestExternalResources(entries, { silent: false });
+    const ackSet = new Set((summary?.processedIds || []).map(String));
+    const remaining = entries.filter((item) => !ackSet.has(String(item.inboxId || item.id)));
+    if (ackSet.size > 0) {
+      await writeDriveJsonFile(LINKS_INBOX_FILENAME, { entries: remaining, updatedAt: new Date().toISOString() }, file.id);
+    }
+    return summary;
+  } catch (err) {
+    console.warn('pullDriveLinksInboxAndIngest warning:', err?.message || err);
+    return null;
+  }
+}
+
 window.GoogleIntegrations = {
   openMapsModal,
   closeMapsModal,
@@ -2109,6 +2223,9 @@ window.GoogleIntegrations = {
   getClosetDriveImageUrl,
   listDriveImageFiles,
   requestDeleteClosetDriveFile,
+  publishTopicsCatalogToDrive,
+  enqueueResourceToDriveInbox,
+  pullDriveLinksInboxAndIngest,
   startLiveLocationTracking,
   stopLiveLocationTracking,
   toggleLiveLocationTracking,

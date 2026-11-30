@@ -1,8 +1,14 @@
 import express from 'express';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, Type } from '@google/genai';
+import {
+  normalizeResourceUrl,
+  extractYouTubePlaylistId,
+  classifyResourceUrl,
+} from './topic-resources-logic.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +19,10 @@ const CLOSET_TEXT_MODEL = 'gemini-4-hydrogen';
 
 const VALID_CLOSET_CATEGORIES = ['Tops', 'Bottoms', 'Outerwear', 'Dresses', 'Shoes', 'Accessories'];
 const VALID_CLOSET_SEASONS = ['All', 'Spring', 'Summer', 'Fall', 'Winter'];
+
+const BRIDGE_DATA_DIR = path.join(os.homedir(), '.structured-timeline');
+const BRIDGE_CATALOG_PATH = path.join(BRIDGE_DATA_DIR, 'topics-catalog.json');
+const BRIDGE_INBOX_PATH = path.join(BRIDGE_DATA_DIR, 'extension-inbox.json');
 
 const BLOCKED_FILES = new Set([
   '/server.js',
@@ -27,7 +37,126 @@ const BLOCKED_FILES = new Set([
   '/carrom-braindump-logic.test.mjs',
   '/task-batch-swipe-logic.test.mjs',
   '/ai-closet-logic.test.mjs',
+  '/inventory-hub-logic.test.mjs',
+  '/topic-resources-logic.test.mjs',
 ]);
+
+function ensureBridgeDir() {
+  if (!fs.existsSync(BRIDGE_DATA_DIR)) {
+    fs.mkdirSync(BRIDGE_DATA_DIR, { recursive: true });
+  }
+}
+
+function readJsonFileSafe(filePath, fallback) {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function writeJsonFileSafe(filePath, value) {
+  try {
+    ensureBridgeDir();
+    fs.writeFileSync(filePath, JSON.stringify(value, null, 2), 'utf8');
+  } catch (err) {
+    console.warn('Bridge state write warning:', err?.message || err);
+  }
+}
+
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+async function fetchYouTubePlaylistData(rawUrl) {
+  const safeUrl = normalizeResourceUrl(rawUrl);
+  const rawListId = extractYouTubePlaylistId(safeUrl);
+  if (!rawListId) {
+    throw new Error('Not a valid YouTube playlist URL.');
+  }
+
+  const ytApiKey = process.env.YOUTUBE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
+  if (ytApiKey) {
+    try {
+      const plMetaRes = await fetch(
+        `https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${encodeURIComponent(rawListId)}&key=${encodeURIComponent(ytApiKey)}`
+      );
+      if (plMetaRes.ok) {
+        const plMeta = await plMetaRes.json();
+        const playlistTitle = plMeta?.items?.[0]?.snippet?.title || `YouTube Playlist (${rawListId})`;
+        const items = [];
+        let pageToken = '';
+        for (let page = 0; page < 4; page++) {
+          const itemsRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(rawListId)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}&key=${encodeURIComponent(ytApiKey)}`
+          );
+          if (!itemsRes.ok) break;
+          const itemsData = await itemsRes.json();
+          (itemsData?.items || []).forEach((it) => {
+            const vid = it?.snippet?.resourceId?.videoId || '';
+            const title = it?.snippet?.title || '';
+            if (vid && title && title !== 'Private video' && title !== 'Deleted video') {
+              items.push({
+                id: `ep-${vid}`,
+                videoId: vid,
+                title,
+                url: `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}&list=${encodeURIComponent(rawListId)}`,
+              });
+            }
+          });
+          pageToken = itemsData?.nextPageToken || '';
+          if (!pageToken) break;
+        }
+        if (items.length > 0) {
+          return {
+            playlistId: `yt:${rawListId}`,
+            title: playlistTitle,
+            url: `https://www.youtube.com/playlist?list=${encodeURIComponent(rawListId)}`,
+            items,
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Public YouTube Atom feed (official public feed, up to latest 15 videos without API key)
+  const feedUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(rawListId)}`;
+  const feedRes = await fetch(feedUrl, { headers: { 'User-Agent': 'StructuredTimeline/1.0' } });
+  if (!feedRes.ok) {
+    throw new Error(`YouTube playlist feed returned HTTP ${feedRes.status}`);
+  }
+  const xml = await feedRes.text();
+  const titleMatch = xml.match(/<feed[\s\S]*?<title>([\s\S]*?)<\/title>/i);
+  const playlistTitle = titleMatch ? decodeXmlEntities(titleMatch[1]).trim() : `YouTube Playlist (${rawListId})`;
+  const entryMatches = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)];
+  const items = entryMatches
+    .map((m) => {
+      const block = m[1];
+      const vid = (block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/i)?.[1] || '').trim();
+      const title = decodeXmlEntities(block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '').trim();
+      if (!vid && !title) return null;
+      return {
+        id: vid ? `ep-${vid}` : undefined,
+        videoId: vid,
+        title: title || `Video ${vid}`,
+        url: vid ? `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}&list=${encodeURIComponent(rawListId)}` : '',
+      };
+    })
+    .filter(Boolean);
+
+  return {
+    playlistId: `yt:${rawListId}`,
+    title: playlistTitle,
+    url: `https://www.youtube.com/playlist?list=${encodeURIComponent(rawListId)}`,
+    items,
+  };
+}
 
 let cachedAiClient = null;
 let cachedAiKey = '';
@@ -117,6 +246,39 @@ export function createApp() {
 
   app.use(express.json({ limit: '16mb' }));
 
+  const sseClients = new Set();
+  function broadcastExtensionEvent(eventName, payload) {
+    const serialized = `event: ${eventName}\ndata: ${JSON.stringify(payload || {})}\n\n`;
+    sseClients.forEach((clientRes) => {
+      try {
+        clientRes.write(serialized);
+      } catch (_) {
+        sseClients.delete(clientRes);
+      }
+    });
+  }
+
+  app.use(['/api/extension', '/api/spatial'], (req, res, next) => {
+    const origin = String(req.headers.origin || '');
+    const allowedOrigin =
+      origin.startsWith('chrome-extension://') ||
+      origin.startsWith('moz-extension://') ||
+      origin.startsWith('http://localhost') ||
+      origin.startsWith('http://127.0.0.1');
+    if (allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    } else if (!origin) {
+      res.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:38471');
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    next();
+  });
+
   app.get('/api/client-config', (_req, res) => {
     const mapsApiKey =
       process.env.GOOGLE_MAPS_API_KEY ||
@@ -129,6 +291,157 @@ export function createApp() {
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
       firebaseConfig: readFirebaseWebConfig(),
     });
+  });
+
+  app.get('/api/extension/ping', (_req, res) => {
+    const catData = readJsonFileSafe(BRIDGE_CATALOG_PATH, { catalog: [], hunterConfig: { enabled: false, topicKey: '', fullLabel: '' } });
+    const inbox = readJsonFileSafe(BRIDGE_INBOX_PATH, []);
+    res.json({
+      ok: true,
+      topicCount: Array.isArray(catData?.catalog) ? catData.catalog.length : 0,
+      pendingCount: Array.isArray(inbox) ? inbox.length : 0,
+      hunterConfig: catData?.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+    });
+  });
+
+  app.get('/api/extension/topics', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const catData = readJsonFileSafe(BRIDGE_CATALOG_PATH, { catalog: [], hunterConfig: { enabled: false, topicKey: '', fullLabel: '' }, updatedAt: null });
+    res.json(catData);
+  });
+
+  app.post('/api/extension/topics-snapshot', (req, res) => {
+    const { catalog, hunterConfig, updatedAt } = req.body || {};
+    const existing = readJsonFileSafe(BRIDGE_CATALOG_PATH, { catalog: [], hunterConfig: { enabled: false, topicKey: '', fullLabel: '' } });
+    const nextData = {
+      catalog: Array.isArray(catalog) ? catalog : existing.catalog || [],
+      hunterConfig: hunterConfig && typeof hunterConfig === 'object' ? hunterConfig : existing.hunterConfig || { enabled: false, topicKey: '', fullLabel: '' },
+      updatedAt: updatedAt || new Date().toISOString(),
+    };
+    writeJsonFileSafe(BRIDGE_CATALOG_PATH, nextData);
+    res.json({ ok: true, count: nextData.catalog.length });
+  });
+
+  app.post('/api/extension/hunter', (req, res) => {
+    const { enabled, topicKey, fullLabel } = req.body || {};
+    const existing = readJsonFileSafe(BRIDGE_CATALOG_PATH, { catalog: [], hunterConfig: {} });
+    const hunterConfig = {
+      enabled: Boolean(enabled),
+      topicKey: String(topicKey || ''),
+      fullLabel: String(fullLabel || ''),
+    };
+    writeJsonFileSafe(BRIDGE_CATALOG_PATH, { ...existing, hunterConfig, updatedAt: new Date().toISOString() });
+    broadcastExtensionEvent('hunter', hunterConfig);
+    res.json({ ok: true, hunterConfig });
+  });
+
+  app.get('/api/extension/stream', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write('event: connected\ndata: {"ok":true}\n\n');
+    sseClients.add(res);
+    req.on('close', () => sseClients.delete(res));
+  });
+
+  app.get('/api/extension/inbox', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const entries = readJsonFileSafe(BRIDGE_INBOX_PATH, []);
+    const catData = readJsonFileSafe(BRIDGE_CATALOG_PATH, { hunterConfig: null });
+    res.json({
+      entries: Array.isArray(entries) ? entries : [],
+      hunterConfig: catData?.hunterConfig || null,
+    });
+  });
+
+  app.post('/api/extension/inbox/ack', (req, res) => {
+    const ids = new Set(Array.isArray(req.body?.processedIds) ? req.body.processedIds.map(String) : []);
+    const existing = readJsonFileSafe(BRIDGE_INBOX_PATH, []);
+    const remaining = Array.isArray(existing) ? existing.filter((e) => !ids.has(String(e.inboxId))) : [];
+    writeJsonFileSafe(BRIDGE_INBOX_PATH, remaining);
+    res.json({ ok: true, remaining: remaining.length });
+  });
+
+  app.post('/api/extension/sync-youtube-playlist', async (req, res) => {
+    try {
+      const url = String(req.body?.url || '').trim();
+      const synced = await fetchYouTubePlaylistData(url);
+      return res.json(synced);
+    } catch (err) {
+      return res.status(400).json({ error: err?.message || 'Unable to sync YouTube playlist.' });
+    }
+  });
+
+  app.post('/api/extension/resources', async (req, res) => {
+    try {
+      const body = req.body || {};
+      const entriesInput = Array.isArray(body.entries) ? body.entries : [body];
+      const existing = readJsonFileSafe(BRIDGE_INBOX_PATH, []);
+      const queue = Array.isArray(existing) ? [...existing] : [];
+      const accepted = [];
+
+      for (const rawEntry of entriesInput) {
+        if (!rawEntry || typeof rawEntry !== 'object') continue;
+        const entry = { ...rawEntry };
+        const safeUrl = normalizeResourceUrl(entry.url || '');
+        const info = classifyResourceUrl(safeUrl, {
+          resourceType: entry.resourceType,
+          preferPlaylist: entry.resourceType === 'playlist',
+          items: entry.items,
+          fallbackKind: entry.kind,
+        });
+
+        // Hydrate YouTube playlist items server-side when not extracted from DOM
+        if (info.resourceType === 'playlist' && info.platform === 'youtube' && (!Array.isArray(entry.items) || entry.items.length === 0)) {
+          try {
+            const ytSynced = await fetchYouTubePlaylistData(safeUrl);
+            entry.title = entry.title || ytSynced.title;
+            entry.items = ytSynced.items;
+            entry.playlistId = ytSynced.playlistId;
+            entry.resourceType = 'playlist';
+          } catch (_) {}
+        }
+
+        const queued = {
+          ...entry,
+          inboxId: String(entry.inboxId || `ext-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+          url: safeUrl || entry.url || '',
+          kind: entry.kind || info.suggestedKind,
+          platform: entry.platform || info.platform,
+          resourceType: (Array.isArray(entry.items) && entry.items.length > 0) || info.resourceType === 'playlist' ? 'playlist' : 'link',
+          queuedAt: new Date().toISOString(),
+        };
+        queue.push(queued);
+        accepted.push(queued);
+      }
+
+      writeJsonFileSafe(BRIDGE_INBOX_PATH, queue);
+      if (accepted.length > 0) {
+        broadcastExtensionEvent('inbox', { count: accepted.length });
+      }
+      return res.json({ ok: true, queued: accepted.length, entries: accepted });
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || 'Unable to queue resources.' });
+    }
+  });
+
+  app.post('/api/spatial/capture', (req, res) => {
+    const body = req.body || {};
+    const existing = readJsonFileSafe(BRIDGE_INBOX_PATH, []);
+    const queue = Array.isArray(existing) ? [...existing] : [];
+    const entry = {
+      inboxId: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      captureKind: 'inbox_item',
+      title: String(body.title || body.tag || 'Spatial Capture').trim(),
+      note: String(body.note || body.filePath || '').trim(),
+      tag: String(body.tag || 'Spatial').trim(),
+      queuedAt: new Date().toISOString(),
+    };
+    queue.push(entry);
+    writeJsonFileSafe(BRIDGE_INBOX_PATH, queue);
+    broadcastExtensionEvent('inbox', { count: 1, tag: entry.tag });
+    res.json({ ok: true, entry });
   });
 
   app.post('/api/closet/auto-tag', async (req, res) => {
@@ -379,6 +692,7 @@ export function createApp() {
     if (
       BLOCKED_FILES.has(normalized) ||
       normalized.startsWith('/node_modules') ||
+      normalized.startsWith('/browser-extension') ||
       normalized.startsWith('/.')
     ) {
       return res.status(404).send('Not Found');

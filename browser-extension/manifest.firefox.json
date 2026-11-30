@@ -1,0 +1,87 @@
+{
+  "manifest_version": 3,
+  "name": "Structured Topic Hunter & Gatherer",
+  "version": "1.0.0",
+  "description": "Save links, reels, and synced playlists from YouTube, Facebook, Instagram, and the web into Structured Timeline Topics using Gatherer or Hunter mode.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "structured-topics@hollowemperor.dev",
+      "strict_min_version": "115.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Structured Topics — Save Resource",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "contextMenus",
+    "alarms",
+    "identity"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:38471/*",
+    "http://localhost:3000/*",
+    "https://www.googleapis.com/*",
+    "https://accounts.google.com/*",
+    "https://www.youtube.com/*",
+    "https://youtu.be/*",
+    "https://www.instagram.com/*",
+    "https://www.facebook.com/*",
+    "https://fb.watch/*"
+  ],
+  "commands": {
+    "quick-save-topic": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save active link or playlist to Topic (instant in Hunter mode)"
+    },
+    "toggle-hunter-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      },
+      "description": "Switch between Gatherer and Hunter mode"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://youtu.be/*",
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://fb.watch/*",
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "shared.js",
+        "content-social.js"
+      ],
+      "css": [
+        "content-social.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

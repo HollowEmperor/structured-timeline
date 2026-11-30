@@ -1,0 +1,229 @@
+/* Scoped styles for Structured Topics Gatherer & Hunter UI */
+#structured-topic-pill,
+#structured-topic-popover,
+#structured-topic-toast {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  box-sizing: border-box;
+  line-height: 1.35;
+}
+
+#structured-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 139, 130, 0.5);
+  background: rgba(24, 24, 28, 0.94);
+  color: #f5f5f7;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+#structured-topic-pill:hover {
+  transform: translateY(-1px);
+  border-color: #f28b82;
+  background: rgba(34, 34, 40, 0.98);
+}
+
+#structured-topic-pill.st-hunter-active {
+  background: #f28b82;
+  color: #141416;
+  border-color: #f28b82;
+}
+
+#structured-topic-pill.st-floating {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 2147483640;
+}
+
+#structured-topic-pill.st-yt-inline {
+  margin-left: 8px;
+  height: 36px;
+  padding: 0 14px;
+}
+
+#structured-topic-popover {
+  position: fixed;
+  right: 22px;
+  bottom: 72px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: min(520px, calc(100vh - 96px));
+  z-index: 2147483646;
+  background: #1a1a1e;
+  color: #f5f5f7;
+  border: 1px solid #383842;
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.st-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st-pop-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f5f5f7;
+}
+
+.st-pop-close {
+  border: none;
+  background: #2b2b32;
+  color: #a1a1aa;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.st-pop-close:hover {
+  color: #ffffff;
+  background: #3b3b44;
+}
+
+.st-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #25252b;
+  border: 1px solid #3c3c46;
+  color: #f5f5f7;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  outline: none;
+}
+
+.st-input:focus {
+  border-color: #f28b82;
+}
+
+.st-topic-list {
+  max-height: 185px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.st-topic-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #232329;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.st-topic-row:hover {
+  border-color: #464652;
+}
+
+.st-topic-row input {
+  accent-color: #f28b82;
+}
+
+.st-topic-meta {
+  font-size: 10.5px;
+  color: #9ca3af;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.st-buckets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.st-bucket-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid #3c3c46;
+  background: #24242a;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.st-bucket-btn.active {
+  background: #f28b82;
+  color: #141416;
+  border-color: #f28b82;
+}
+
+.st-playlist-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(242, 139, 130, 0.12);
+  border: 1px solid rgba(242, 139, 130, 0.35);
+  font-size: 11.5px;
+  color: #fca5a5;
+}
+
+.st-save-btn {
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  padding: 9px 12px;
+  background: #f28b82;
+  color: #141416;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.st-save-btn:hover {
+  opacity: 0.92;
+}
+
+.st-new-row {
+  display: flex;
+  gap: 6px;
+}
+
+#structured-topic-toast {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 2147483647;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(20, 20, 24, 0.96);
+  color: #f5f5f7;
+  border: 1px solid #f28b82;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+}

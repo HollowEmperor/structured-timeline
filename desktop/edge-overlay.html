@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Structured Spatial Edge Overlay</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; user-select: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: #f5f5f7;
+    }
+    .interactive { pointer-events: auto; }
+    .hidden { display: none !important; }
+
+    /* Compact Docked Sliver (matches in-app handle) */
+    #docked-handle {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 16px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .sliver-bar {
+      width: 5px;
+      height: 76px;
+      margin-right: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(242, 139, 130, 0.85), rgba(242, 139, 130, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 12px rgba(242, 139, 130, 0.45);
+      transition: width 0.14s ease, box-shadow 0.14s ease;
+    }
+    #docked-handle:hover .sliver-bar {
+      width: 8px;
+      box-shadow: 0 0 18px rgba(242, 139, 130, 0.8);
+    }
+
+    /* Glass Tool Drawer */
+    #edge-drawer {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 62px;
+      padding: 10px 8px;
+      border-radius: 26px;
+      background: rgba(24, 24, 28, 0.92);
+      border: 1px solid rgba(242, 139, 130, 0.38);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .mascot-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: rgba(43, 43, 47, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .mascot-btn:hover { border-color: #f28b82; }
+    .cap-group {
+      width: 100%;
+      padding: 4px 0;
+      border-radius: 18px;
+      background: rgba(35, 35, 41, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+    .rail-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.06);
+    }
+    .sep { width: 28px; height: 1px; background: rgba(255, 255, 255, 0.12); margin: 2px 0; }
+
+    /* Floating Popout Mascot Bubble + Radial Wheel */
+    #bubble-wrap {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 58px;
+      height: 58px;
+      z-index: 50;
+    }
+    .bubble-core {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #2e2e34, #17171a);
+      border: 1.5px solid rgba(242, 139, 130, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+    }
+    .bubble-core:active { cursor: grabbing; }
+    .wheel-sat {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid #3f3f48;
+      background: rgba(24, 24, 28, 0.96);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      left: 9px;
+      top: 9px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.18s ease, opacity 0.16s ease;
+    }
+    #bubble-wrap.wheel-open .wheel-sat {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(var(--tx), var(--ty));
+    }
+
+    /* Quick Capture Popover (Inbox / Note / Save Link to Topic) */
+    #popover-card {
+      position: fixed;
+      right: 88px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 330px;
+      background: rgba(24, 24, 28, 0.96);
+      border: 1px solid rgba(242, 139, 130, 0.5);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .pop-close {
+      border: none;
+      background: #2c2c33;
+      color: #a1a1aa;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    textarea, input, select {
+      width: 100%;
+      background: #232329;
+      border: 1px solid #3a3a44;
+      color: #f5f5f7;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+    textarea:focus, input:focus, select:focus { border-color: #f28b82; }
+    .pop-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .btn-ghost {
+      border: 1px solid #3c3c46;
+      background: #25252b;
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .btn-accent {
+      border: none;
+      background: #f28b82;
+      color: #141416;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Fullscreen Desktop Sketch Overlay */
+    #sketch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 12, 14, 0.16);
+    }
+    #sketch-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .sketch-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 24, 28, 0.95);
+      border: 1px solid #3c3c46;
+      border-radius: 999px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .color-dot { width: 18px; height: 18px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+    .color-dot.active { border-color: #ffffff; transform: scale(1.12); }
+
+    /* Live Recording / Voice Pill + Toast */
+    #rec-pill {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 24, 28, 0.96);
+      border: 1px solid rgba(242, 139, 130, 0.65);
+      border-radius: 999px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    #toast-pill {
+      position: fixed;
+      top: 18px;
+      right: 88px;
+      background: rgba(20, 20, 24, 0.96);
+      border: 1px solid #f28b82;
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div id="docked-handle" class="interactive" title="Structured Edge Panel (Ctrl+Shift+Space)">
+    <div class="sliver-bar"></div>
+  </div>
+
+  <aside id="edge-drawer" class="interactive hidden" aria-label="System Edge Tools">
+    <button type="button" id="btn-open-main" class="mascot-btn" title="Open Structured Timeline">
+      <svg width="26" height="22" viewBox="0 0 64 52" fill="none">
+        <line x1="32" y1="15" x2="32" y2="8.5" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="32" cy="6.5" r="3.4" fill="#F28B82"/>
+        <path d="M 16 25 C 16 17.5, 22.5 14.5, 32 14.5 C 41.5 14.5, 48 17.5, 48 25 C 52.5 25.5, 54.5 29.5, 53.5 34.5 C 52.5 39, 48 41.5, 42.5 41.8 L 39.2 46.5 C 38.4 47.6, 36.8 47.5, 36.2 46.2 L 34.4 42.2 C 25.5 42.4, 15 40.5, 11.5 35.5 C 9 31.8, 11 26, 16 25 Z" fill="#F5F5F7"/>
+        <rect x="20.5" y="21.5" width="23" height="14.5" rx="7" fill="#141416"/>
+        <path d="M 26.8 25.4 V 31.6 H 29.6" stroke="#F28B82" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M 35.2 25.4 V 31.6 H 38.0" stroke="#F28B82" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="cap-group">
+      <button type="button" data-tool="screenshot" class="rail-btn" style="color:#169859" title="Desktop Screenshot">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button type="button" data-tool="record" class="rail-btn" style="color:#E05246" title="Screen Record">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l5-3v10l-5-3"/></svg>
+      </button>
+      <button type="button" data-tool="audio" class="rail-btn" style="color:#C084FC" title="Voice Memo">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+      </button>
+    </div>
+
+    <button type="button" data-tool="inbox" class="rail-btn" style="color:#169859" title="Add to Inbox">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
+    </button>
+    <button type="button" data-tool="link" class="rail-btn" style="color:#F28B82" title="Save Link to Topic">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+    </button>
+    <button type="button" data-tool="note" class="rail-btn" style="color:#6EA8D8" title="Quick Note">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    </button>
+    <button type="button" data-tool="sketch" class="rail-btn" style="color:#F6C244" title="Draw on Screen">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+    </button>
+
+    <div class="sep"></div>
+
+    <button type="button" id="btn-popout-bubble" class="rail-btn" style="color:#f5f5f7" title="Pop Out Bubble">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5h6m0 0v6m0-6L10 14M5 10v9h9"/></svg>
+    </button>
+    <button type="button" id="btn-collapse-dock" class="rail-btn" style="color:#a1a1aa" title="Dock Back to Edge">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </aside>
+
+  <div id="bubble-wrap" class="interactive hidden">
+    <button type="button" data-tool="screenshot" class="wheel-sat" style="--tx:-58px;--ty:-44px;color:#169859;" title="Screenshot">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    </button>
+    <button type="button" data-tool="record" class="wheel-sat" style="--tx:-74px;--ty:0px;color:#E05246;" title="Screen Record">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l5-3v10l-5-3"/></svg>
+    </button>
+    <button type="button" data-tool="link" class="wheel-sat" style="--tx:-58px;--ty:44px;color:#F28B82;" title="Save Link to Topic">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+    </button>
+    <button type="button" data-tool="inbox" class="wheel-sat" style="--tx:0px;--ty:-64px;color:#169859;" title="Add to Inbox">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859"/></svg>
+    </button>
+    <button type="button" id="btn-bubble-dock" class="wheel-sat" style="--tx:0px;--ty:64px;color:#a1a1aa;" title="Dock Back to Edge">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div id="bubble-core" class="bubble-core" title="Drag to move • Click for radial tools">
+      <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+        <line x1="22" y1="11" x2="22" y2="5.5" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="4.2" r="2.8" fill="#F28B82"/>
+        <path d="M 9 20 C 9 13.5, 14.5 11, 22 11 C 29.5 11, 35 13.5, 35 20 C 38.5 20.5, 40 23.8, 39.2 28 C 38.4 31.8, 34.8 33.8, 30.2 34 L 27.6 38 C 26.9 38.9, 25.6 38.8, 25.1 37.7 L 23.7 34.3 C 16.5 34.5, 8 33, 5.2 28.8 C 3.2 25.6, 4.8 20.8, 9 20 Z" fill="#F5F5F7"/>
+        <rect x="12.5" y="16.8" width="19" height="12" rx="5.8" fill="#141416"/>
+        <path d="M 17.8 20.1 V 25.3 H 20.2" stroke="#F28B82" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M 24.6 20.1 V 25.3 H 27.0" stroke="#F28B82" stroke-width="2.1" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="popover-card" class="interactive hidden"></div>
+
+  <div id="sketch-overlay" class="interactive hidden">
+    <canvas id="sketch-canvas"></canvas>
+    <div class="sketch-bar">
+      <button type="button" class="color-dot active" data-color="#F28B82" style="background:#F28B82;"></button>
+      <button type="button" class="color-dot" data-color="#F6C244" style="background:#F6C244;"></button>
+      <button type="button" class="color-dot" data-color="#81C953" style="background:#81C953;"></button>
+      <button type="button" class="color-dot" data-color="#F5F5F7" style="background:#F5F5F7;"></button>
+      <button type="button" id="sketch-clear" class="btn-ghost">Clear</button>
+      <button type="button" id="sketch-cancel" class="btn-ghost">Cancel</button>
+      <button type="button" id="sketch-save" class="btn-accent">Save to Inbox</button>
+    </div>
+  </div>
+
+  <div id="rec-pill" class="interactive hidden">
+    <span style="width:9px;height:9px;border-radius:999px;background:#E05246;display:inline-block;"></span>
+    <span id="rec-label">REC 00:00</span>
+    <button type="button" id="rec-stop-btn" class="btn-accent" style="padding:4px 10px;">Stop &amp; Save</button>
+  </div>
+
+  <div id="toast-pill" class="interactive hidden"></div>
+
+  <script>
+    (function initDesktopEdgeOverlay() {
+      const api = window.DesktopEdgeAPI;
+      if (!api) return;
+
+      const dockedHandle = document.getElementById('docked-handle');
+      const edgeDrawer = document.getElementById('edge-drawer');
+      const bubbleWrap = document.getElementById('bubble-wrap');
+      const bubbleCore = document.getElementById('bubble-core');
+      const popoverCard = document.getElementById('popover-card');
+      const sketchOverlay = document.getElementById('sketch-overlay');
+      const sketchCanvas = document.getElementById('sketch-canvas');
+      const recPill = document.getElementById('rec-pill');
+      const recLabel = document.getElementById('rec-label');
+      const recStopBtn = document.getElementById('rec-stop-btn');
+      const toastPill = document.getElementById('toast-pill');
+
+      let mode = 'docked'; // 'docked' | 'drawer' | 'bubble' | 'sketch'
+      let bubblePos = { x: window.innerWidth - 96, y: Math.round(window.innerHeight * 0.42) };
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recTimerInterval = null;
+      let recStartTs = 0;
+      let recKind = 'record';
+
+      function notifyToast(text) {
+        toastPill.textContent = text;
+        toastPill.classList.remove('hidden');
+        setTimeout(() => toastPill.classList.add('hidden'), 2800);
+      }
+
+      async function switchOverlayMode(nextMode) {
+        mode = nextMode;
+        dockedHandle.classList.toggle('hidden', nextMode !== 'docked');
+        edgeDrawer.classList.toggle('hidden', nextMode !== 'drawer');
+        bubbleWrap.classList.toggle('hidden', nextMode !== 'bubble');
+        sketchOverlay.classList.toggle('hidden', nextMode !== 'sketch');
+        if (nextMode !== 'bubble') bubbleWrap.classList.remove('wheel-open');
+        if (nextMode === 'docked') popoverCard.classList.add('hidden');
+        await api.setMode(nextMode);
+        if (nextMode === 'bubble') {
+          bubbleWrap.style.transform = `translate3d(${bubblePos.x}px, ${bubblePos.y}px, 0)`;
+        }
+      }
+
+      // Click-through handling for transparent overlay areas in expanded/bubble modes
+      let lastIgnored = false;
+      window.addEventListener('pointermove', (e) => {
+        if (mode === 'docked' || mode === 'sketch') {
+          if (lastIgnored) {
+            lastIgnored = false;
+            api.setIgnoreMouse(false);
+          }
+          return;
+        }
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const overInteractive = Boolean(el && el.closest('.interactive'));
+        const shouldIgnore = !overInteractive;
+        if (shouldIgnore !== lastIgnored) {
+          lastIgnored = shouldIgnore;
+          api.setIgnoreMouse(shouldIgnore);
+        }
+      }, { passive: true });
+
+      dockedHandle.addEventListener('click', () => void switchOverlayMode('drawer'));
+      document.getElementById('btn-open-main').addEventListener('click', () => {
+        api.openMainWindow();
+        void switchOverlayMode('docked');
+      });
+      document.getElementById('btn-collapse-dock').addEventListener('click', () => void switchOverlayMode('docked'));
+      document.getElementById('btn-popout-bubble').addEventListener('click', () => void switchOverlayMode('bubble'));
+      document.getElementById('btn-bubble-dock').addEventListener('click', () => void switchOverlayMode('docked'));
+
+      // Drag / click bubble
+      let dragStart = null;
+      let dragging = false;
+      bubbleCore.addEventListener('pointerdown', (e) => {
+        dragStart = { px: e.clientX, py: e.clientY, bx: bubblePos.x, by: bubblePos.y };
+        dragging = false;
+        bubbleCore.setPointerCapture(e.pointerId);
+      });
+      bubbleCore.addEventListener('pointermove', (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.px;
+        const dy = e.clientY - dragStart.py;
+        if (Math.hypot(dx, dy) > 5) dragging = true;
+        if (dragging) {
+          bubblePos.x = Math.max(8, Math.min(window.innerWidth - 68, dragStart.bx + dx));
+          bubblePos.y = Math.max(8, Math.min(window.innerHeight - 68, dragStart.by + dy));
+          bubbleWrap.style.transform = `translate3d(${bubblePos.x}px, ${bubblePos.y}px, 0)`;
+        }
+      });
+      bubbleCore.addEventListener('pointerup', () => {
+        if (dragStart && !dragging) {
+          bubbleWrap.classList.toggle('wheel-open');
+        }
+        dragStart = null;
+      });
+
+      async function openQuickPopover(kind) {
+        popoverCard.classList.remove('hidden');
+        if (kind === 'link') {
+          const catData = await api.getTopicsCatalog();
+          const catalog = Array.isArray(catData?.catalog) ? catData.catalog : [];
+          popoverCard.innerHTML = `
+            <div class="pop-head"><span>Save Link to Topic</span><button type="button" class="pop-close">x</button></div>
+            <input type="url" id="pop-link-url" placeholder="Paste https:// link or YouTube playlist..." />
+            <input type="text" id="pop-link-title" placeholder="Title (optional)" />
+            <select id="pop-link-topic">${catalog.map((t) => `<option value="${t.key}">${t.fullLabel} (${t.lifeArea})</option>`).join('')}</select>
+            <div class="pop-actions">
+              <button type="button" class="btn-ghost pop-cancel">Cancel</button>
+              <button type="button" class="btn-accent pop-save">Save Link</button>
+            </div>
+          `;
+          popoverCard.querySelector('#pop-link-url').focus();
+          popoverCard.querySelector('.pop-save').onclick = async () => {
+            const url = popoverCard.querySelector('#pop-link-url').value.trim();
+            const title = popoverCard.querySelector('#pop-link-title').value.trim() || url;
+            const topicKey = popoverCard.querySelector('#pop-link-topic').value;
+            if (!url) return;
+            await api.pushCaptureToServer({ route: '/api/extension/resources', body: { topicKey, title, url, savedVia: 'desktop-edge' } });
+            popoverCard.classList.add('hidden');
+            notifyToast('Link queued into Topic Resources');
+          };
+        } else {
+          const isInbox = kind === 'inbox';
+          popoverCard.innerHTML = `
+            <div class="pop-head"><span>${isInbox ? 'Add to Brain Dump' : 'Quick Note'}</span><button type="button" class="pop-close">x</button></div>
+            <textarea id="pop-text" rows="3" placeholder="${isInbox ? 'Capture thought right now...' : 'Jot quick note...'}"></textarea>
+            <div class="pop-actions">
+              <button type="button" class="btn-ghost pop-cancel">Cancel</button>
+              <button type="button" class="btn-accent pop-save">${isInbox ? 'Add to Inbox' : 'Save Note'}</button>
+            </div>
+          `;
+          popoverCard.querySelector('#pop-text').focus();
+          popoverCard.querySelector('.pop-save').onclick = async () => {
+            const text = popoverCard.querySelector('#pop-text').value.trim();
+            if (!text) return;
+            await api.pushCaptureToServer({
+              route: '/api/spatial/capture',
+              body: { title: text, tag: isInbox ? 'Brain Dump' : 'Quick Note' },
+            });
+            popoverCard.classList.add('hidden');
+            notifyToast(isInbox ? 'Added to Brain Dump' : 'Quick Note saved');
+          };
+        }
+        popoverCard.querySelector('.pop-close').onclick = () => popoverCard.classList.add('hidden');
+        popoverCard.querySelector('.pop-cancel').onclick = () => popoverCard.classList.add('hidden');
+      }
+
+      async function startMediaCapture(kind) {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          recStopBtn.click();
+          return;
+        }
+        try {
+          let stream;
+          recKind = kind;
+          if (kind === 'record') {
+            const sources = await api.getDesktopSources();
+            if (!sources || !sources[0]) throw new Error('No display source available');
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: {
+                mandatory: {
+                  chromeMediaSource: 'desktop',
+                  chromeMediaSourceId: sources[0].id,
+                },
+              },
+            });
+          } else {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = async () => {
+            clearInterval(recTimerInterval);
+            recPill.classList.add('hidden');
+            stream.getTracks().forEach((t) => t.stop());
+            const dur = Math.max(1, Math.round((Date.now() - recStartTs) / 1000));
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+            const buf = await blob.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            const b64 = btoa(bin);
+            const tag = recKind === 'record' ? 'Recording' : 'Voice Memo';
+            const saved = await api.saveBinaryCapture(recKind, b64, 'webm', `${tag} (${dur}s)`);
+            notifyToast(`${tag} saved (${dur}s) -> ${saved?.filename || 'Inbox'}`);
+          };
+
+          recStartTs = Date.now();
+          recPill.classList.remove('hidden');
+          recLabel.textContent = `${kind === 'record' ? 'REC' : 'MIC'} 00:00`;
+          recTimerInterval = setInterval(() => {
+            const sec = Math.floor((Date.now() - recStartTs) / 1000);
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            recLabel.textContent = `${kind === 'record' ? 'REC' : 'MIC'} ${mm}:${ss}`;
+          }, 500);
+          mediaRecorder.start(400);
+        } catch (err) {
+          notifyToast(err?.message || 'Capture unavailable');
+        }
+      }
+
+      recStopBtn.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      });
+
+      // Sketch tooling
+      let sketchStrokes = [];
+      let curStroke = null;
+      let sketchColor = '#F28B82';
+      let sketching = false;
+
+      function redrawSketch() {
+        const ctx = sketchCanvas.getContext('2d');
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const items = curStroke ? [...sketchStrokes, curStroke] : sketchStrokes;
+        items.forEach((s) => {
+          if (!s.pts.length) return;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(s.pts[0].x, s.pts[0].y);
+          for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+          ctx.stroke();
+        });
+      }
+
+      sketchCanvas.addEventListener('pointerdown', (e) => {
+        sketching = true;
+        sketchCanvas.setPointerCapture(e.pointerId);
+        curStroke = { color: sketchColor, pts: [{ x: e.clientX, y: e.clientY }] };
+        redrawSketch();
+      });
+      sketchCanvas.addEventListener('pointermove', (e) => {
+        if (!sketching || !curStroke) return;
+        curStroke.pts.push({ x: e.clientX, y: e.clientY });
+        redrawSketch();
+      });
+      sketchCanvas.addEventListener('pointerup', () => {
+        sketching = false;
+        if (curStroke) {
+          sketchStrokes.push(curStroke);
+          curStroke = null;
+        }
+      });
+      document.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          sketchColor = dot.getAttribute('data-color') || '#F28B82';
+          document.querySelectorAll('.color-dot').forEach((d) => d.classList.toggle('active', d === dot));
+        });
+      });
+      document.getElementById('sketch-clear').onclick = () => { sketchStrokes = []; redrawSketch(); };
+      document.getElementById('sketch-cancel').onclick = () => { sketchStrokes = []; void switchOverlayMode('docked'); };
+      document.getElementById('sketch-save').onclick = async () => {
+        const dataUrl = sketchCanvas.toDataURL('image/png');
+        const b64 = dataUrl.replace(/^data:image\/png;base64,/, '');
+        const count = sketchStrokes.length;
+        sketchStrokes = [];
+        await api.saveBinaryCapture('sketch', b64, 'png', `Desktop Sketch (${count} strokes)`);
+        await switchOverlayMode('docked');
+        notifyToast('Screen sketch saved to Inbox');
+      };
+
+      document.querySelectorAll('[data-tool]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const tool = btn.getAttribute('data-tool');
+          if (mode === 'bubble') bubbleWrap.classList.remove('wheel-open');
+          if (tool === 'screenshot') {
+            await switchOverlayMode('docked');
+            const res = await api.captureScreenshot();
+            notifyToast(res?.ok ? `Screenshot saved -> ${res.filename}` : 'Screenshot failed');
+          } else if (tool === 'record' || tool === 'audio') {
+            await startMediaCapture(tool);
+          } else if (tool === 'inbox' || tool === 'note' || tool === 'link') {
+            await openQuickPopover(tool);
+          } else if (tool === 'sketch') {
+            const dpr = window.devicePixelRatio || 1;
+            sketchCanvas.width = window.innerWidth * dpr;
+            sketchCanvas.height = window.innerHeight * dpr;
+            sketchCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            await switchOverlayMode('sketch');
+          }
+        });
+      });
+
+      api.onCommand((payload) => {
+        if (payload?.action === 'toggle-drawer') {
+          void switchOverlayMode(mode === 'drawer' ? 'docked' : 'drawer');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

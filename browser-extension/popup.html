@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Structured Topics Extension</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+    body {
+      margin: 0;
+      width: 360px;
+      background: #141416;
+      color: #f5f5f7;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .brand span { color: #f28b82; }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #212124;
+      border: 1px solid #35353d;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: #a1a1aa;
+    }
+    .mode-btn.active { background: #f28b82; color: #141416; }
+    .card {
+      background: #212124;
+      border: 1px solid #35353d;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; font-weight: 600; }
+    input[type="text"], select {
+      width: 100%;
+      background: #2b2b30;
+      border: 1px solid #40404a;
+      color: #f5f5f7;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: #f28b82; }
+    .buckets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .bucket-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid #40404a;
+      background: #2b2b30;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bucket-btn.active { background: #f28b82; color: #141416; border-color: #f28b82; }
+    .topic-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .topic-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #28282e;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .topic-row input { accent-color: #f28b82; }
+    .topic-area { margin-left: auto; font-size: 10px; color: #9ca3af; }
+    .playlist-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(242, 139, 130, 0.12);
+      border: 1px solid rgba(242, 139, 130, 0.4);
+      font-size: 11px;
+      color: #fca5a5;
+    }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #f28b82;
+      color: #141416;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+    .secondary-btn {
+      border: 1px solid #40404a;
+      background: #2b2b30;
+      color: #f5f5f7;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { border-color: #f28b82; }
+    .footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #9ca3af; }
+    .pill { padding: 3px 7px; border-radius: 999px; background: #212124; border: 1px solid #35353d; font-size: 10.5px; }
+    .pill.ok { color: #81c953; border-color: rgba(129, 201, 83, 0.4); }
+    .pill.warn { color: #f6c244; border-color: rgba(246, 194, 68, 0.4); }
+    .hidden { display: none !important; }
+    .status-msg { font-size: 11.5px; text-align: center; min-height: 16px; color: #81c953; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">Structured <span>Topics</span></div>
+    <span id="bridge-status-pill" class="pill warn">Checking PC...</span>
+  </div>
+
+  <div class="mode-switch">
+    <button type="button" id="mode-gatherer-btn" class="mode-btn active">Gatherer Mode</button>
+    <button type="button" id="mode-hunter-btn" class="mode-btn">Hunter Mode</button>
+  </div>
+
+  <div class="card">
+    <div class="label">Current Page / Link</div>
+    <input type="text" id="page-title-input" placeholder="Page title" />
+    <div id="page-url-preview" style="font-size:10.5px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+    <div id="playlist-banner" class="playlist-banner hidden">
+      <span id="playlist-banner-text">Playlist detected</span>
+      <input type="checkbox" id="save-playlist-chk" checked />
+    </div>
+    <div class="buckets" id="bucket-buttons">
+      <button type="button" class="bucket-btn active" data-bucket="Media">Media</button>
+      <button type="button" class="bucket-btn" data-bucket="Mentors">Mentors</button>
+      <button type="button" class="bucket-btn" data-bucket="Documents">Documents</button>
+      <button type="button" class="bucket-btn" data-bucket="Apps">Apps</button>
+    </div>
+  </div>
+
+  <div id="gatherer-panel" class="card">
+    <div class="label">Save to Topics &amp; Subtopics</div>
+    <input type="text" id="topic-search-input" placeholder="Search Topics..." />
+    <div id="topic-checklist" class="topic-list"></div>
+    <input type="text" id="new-topic-input" placeholder="+ Quick create Topic name (optional)" />
+    <input type="text" id="note-input" placeholder="Optional note or takeaway..." />
+    <button type="button" id="save-gatherer-btn" class="primary-btn">Save Resource to Selected Topics</button>
+  </div>
+
+  <div id="hunter-panel" class="card hidden">
+    <div class="label">Locked Hunter Target Topic</div>
+    <select id="hunter-topic-select"></select>
+    <div id="hunter-summary" style="font-size:11.5px;color:#cbd5e1;">
+      Press Alt+Shift+S or click + Topic on YouTube/IG/FB to send links straight into this Topic's Resources.
+    </div>
+    <button type="button" id="hunt-now-btn" class="primary-btn">Hunt This Page Straight to Topic</button>
+  </div>
+
+  <div id="status-msg" class="status-msg"></div>
+
+  <div class="footer">
+    <button type="button" id="drive-connect-btn" class="secondary-btn">Connect Drive</button>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <span id="queue-badge" class="pill hidden">0 queued</span>
+      <button type="button" id="sync-now-btn" class="secondary-btn">Sync Now</button>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

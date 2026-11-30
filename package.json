@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js",
-    "lint": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js"
+    "build": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js && node --check topic-resources-logic.js",
+    "lint": "node --check server.js && node --check memo-spike-physics.js && node --check ai-closet-logic.js && node --check inventory-hub-logic.js && node --check google-integrations.js && node --check topic-resources-logic.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
