@@ -524,11 +524,10 @@
       color: rgb(var(--color-primarytext));
     }
     .punch-hole-cutout {
-      background-color: rgb(var(--color-appbg));
-      border: 1px solid rgb(var(--color-borderline) / 0.72);
+      background-color: rgb(var(--color-pillbg));
+      border: 1px solid rgb(var(--color-borderline) / 0.85);
       box-shadow:
-        inset 0 2.5px 4.5px var(--punch-hole-shadow-top),
-        inset 0 1px 1.5px var(--punch-hole-shadow-mid),
+        inset 0 2px 3.5px var(--punch-hole-shadow-top),
         0 1px 0 var(--punch-hole-rim-light);
     }
     @keyframes punchHoleImpact {
@@ -1883,106 +1882,243 @@
         <div id="hourly-grid-container" class="hidden relative select-none lg:max-w-[740px] lg:mx-auto"></div>
       </section>
 
-      <!-- VIEW 2: BRAIN DUMP (4-Way Swipe Card Deck + Collapsible Archive Footer) -->
+      <!-- VIEW 2: BRAIN DUMP (4-Way Brain Dump Deck + Main Scheduling Cards Below + Collapsible Archive) -->
       <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-14 pt-3 lg:pt-6">
-        <div class="max-w-[390px] mx-auto flex flex-col items-center pt-2 pb-1 space-y-6">
-          <!-- Primary: Clean 4-Way Swipe Card Stack (Matches Schedule Swipe Deck) -->
-          <div id="brain-dump-swipe-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
-
-          <!-- Minimal Circular Swipe Action Buttons (Monochrome Matte + Single Accent) -->
-          <div class="flex items-center justify-center gap-3.5 sm:gap-4">
-            <div class="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                data-inbox-swipe-btn="left"
-                onclick="triggerBrainDumpSwipe('left')"
-                title="Send to Journal (Left)"
-                aria-label="Send to Journal"
-                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                </svg>
-              </button>
-              <span class="text-[10.5px] font-medium text-secondarytext">Journal</span>
+        <div class="max-w-[420px] mx-auto flex flex-col items-center pt-2 pb-2 space-y-6">
+          <!-- 1. Brain Dump 4-Way Swipe Card Stack -->
+          <div class="w-full flex flex-col items-center space-y-5">
+            <div class="w-full max-w-[360px] flex items-center justify-between gap-2 px-0.5">
+              <h2 class="font-display text-sm font-bold text-primarytext tracking-tight">Brain Dump</h2>
+              <span id="brain-dump-deck-status" class="text-xs font-medium text-secondarytext tabular-nums">0 thoughts</span>
             </div>
 
-            <div class="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                data-inbox-swipe-btn="up"
-                onclick="triggerBrainDumpSwipe('up')"
-                title="Save as Note (Up)"
-                aria-label="Save as Note"
-                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="8" y1="13" x2="16" y2="13"/>
-                  <line x1="8" y1="17" x2="13" y2="17"/>
-                </svg>
-              </button>
-              <span class="text-[10.5px] font-medium text-secondarytext">Notes</span>
-            </div>
+            <div id="brain-dump-swipe-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
 
-            <div class="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                id="inbox-swipe-undo-btn"
-                onclick="undoLastBrainDumpSwipe()"
-                disabled
-                title="Undo last swipe (Z)"
-                aria-label="Undo last swipe"
-                class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
-                </svg>
-              </button>
-              <span class="text-[10.5px] font-medium text-mutedtext">Undo</span>
-            </div>
+            <!-- Minimal Circular Swipe Action Buttons (Monochrome Matte + Single Accent) -->
+            <div class="flex items-center justify-center gap-3.5 sm:gap-4">
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inbox-swipe-btn="left"
+                  onclick="triggerBrainDumpSwipe('left')"
+                  title="Send to Journal (Left)"
+                  aria-label="Send to Journal"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                  </svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Journal</span>
+              </div>
 
-            <div class="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                data-inbox-swipe-btn="down"
-                onclick="triggerBrainDumpSwipe('down')"
-                title="Archive thought (Down)"
-                aria-label="Archive thought"
-                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <polyline points="21 8 21 21 3 21 3 8"/>
-                  <rect x="1" y="3" width="22" height="5" rx="1"/>
-                  <line x1="10" y1="12" x2="14" y2="12"/>
-                </svg>
-              </button>
-              <span class="text-[10.5px] font-medium text-secondarytext">Archive</span>
-            </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inbox-swipe-btn="up"
+                  onclick="triggerBrainDumpSwipe('up')"
+                  title="Save as Note (Up)"
+                  aria-label="Save as Note"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="13" y2="17"/>
+                  </svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Notes</span>
+              </div>
 
-            <div class="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                data-inbox-swipe-btn="right"
-                onclick="triggerBrainDumpSwipe('right')"
-                title="Queue for Schedule (Right)"
-                aria-label="Queue for Schedule"
-                class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-coral/60 text-coral hover:bg-coral/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="3"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-              </button>
-              <span class="text-[10.5px] font-medium text-secondarytext">Schedule</span>
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  id="inbox-swipe-undo-btn"
+                  onclick="undoLastBrainDumpSwipe()"
+                  disabled
+                  title="Undo last swipe (Z)"
+                  aria-label="Undo last swipe"
+                  class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                  </svg>
+                </button>
+                <span class="text-[11px] font-medium text-mutedtext">Undo</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inbox-swipe-btn="down"
+                  onclick="triggerBrainDumpSwipe('down')"
+                  title="Archive thought (Down)"
+                  aria-label="Archive thought"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <polyline points="21 8 21 21 3 21 3 8"/>
+                    <rect x="1" y="3" width="22" height="5" rx="1"/>
+                    <line x1="10" y1="12" x2="14" y2="12"/>
+                  </svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Archive</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inbox-swipe-btn="right"
+                  onclick="triggerBrainDumpSwipe('right')"
+                  title="Queue for Schedule (Right)"
+                  aria-label="Queue for Schedule"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-coral/60 text-coral hover:bg-coral/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Schedule</span>
+              </div>
             </div>
           </div>
 
-          <!-- Collapsible Archived Footer Row -->
+          <!-- 2. Main Scheduling Cards (4-Way Batch Deck Directly Below Brain Dump) -->
+          <div id="inbox-schedule-batch-section" class="w-full border-t border-borderline/65 pt-6 flex flex-col items-center space-y-5">
+            <div class="w-full max-w-[360px] flex items-center justify-between gap-2 px-0.5">
+              <h2 class="font-display text-sm font-bold text-primarytext tracking-tight">Schedule <span class="text-coral">&amp; Batch</span></h2>
+              <span id="inbox-schedule-batch-subtitle" class="text-xs font-medium text-secondarytext tabular-nums">0 to sort · 0 batched</span>
+            </div>
+
+            <div id="inbox-schedule-deck-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
+
+            <!-- Scheduling Swipe Action Buttons -->
+            <div class="flex items-center justify-center gap-3.5 sm:gap-4">
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inline-schedule-btn="left"
+                  onclick="triggerInlineScheduleSwipe('left')"
+                  title="Batch by Energy (Left)"
+                  aria-label="Batch by Energy"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Energy</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inline-schedule-btn="up"
+                  onclick="triggerInlineScheduleSwipe('up')"
+                  title="Batch by Urgency (Up)"
+                  aria-label="Batch by Urgency"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Urgency</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  id="inbox-schedule-undo-btn"
+                  onclick="undoLastInlineScheduleSwipe()"
+                  disabled
+                  title="Undo last batch swipe"
+                  aria-label="Undo last batch swipe"
+                  class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                </button>
+                <span class="text-[11px] font-medium text-mutedtext">Undo</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inline-schedule-btn="down"
+                  onclick="triggerInlineScheduleSwipe('down')"
+                  title="Batch by Time Block (Down)"
+                  aria-label="Batch by Time Block"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-borderline text-primarytext hover:border-coral hover:text-coral disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4.5l3 2"/></svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Time</span>
+              </div>
+
+              <div class="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  data-inline-schedule-btn="right"
+                  onclick="triggerInlineScheduleSwipe('right')"
+                  title="Batch by Location / Route (Right)"
+                  aria-label="Batch by Location or Route"
+                  class="tactile-btn w-12 h-12 rounded-full bg-cardbg border border-coral/60 text-coral hover:bg-coral/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                </button>
+                <span class="text-[11px] font-medium text-secondarytext">Route</span>
+              </div>
+            </div>
+
+            <!-- Live Batch Groups Summary & Apply Controls -->
+            <div id="inbox-schedule-batches-panel" class="w-full rounded-[24px] bg-cardbg/95 border border-borderline/75 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-display text-xs font-bold text-primarytext">Batch Groups</p>
+                  <p id="inbox-schedule-batches-meta" class="text-[11px] text-secondarytext truncate">Swipe cards above to sort into timeline groups</p>
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] text-secondarytext flex-shrink-0">
+                  <span>Start</span>
+                  <select
+                    id="inbox-schedule-start-select"
+                    class="bg-pillbg border border-borderline rounded-lg px-2 py-1 text-xs font-semibold text-primarytext focus:border-coral focus:outline-none"
+                  >
+                    <option value="480">8:00 AM</option>
+                    <option value="540" selected>9:00 AM</option>
+                    <option value="600">10:00 AM</option>
+                    <option value="780">1:00 PM</option>
+                    <option value="900">3:00 PM</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="inbox-schedule-batches-list" class="space-y-2"></div>
+
+              <div class="pt-2 border-t border-borderline/65 flex items-center gap-2">
+                <button
+                  type="button"
+                  id="inbox-schedule-reset-btn"
+                  onclick="resetInlineScheduleBatches()"
+                  disabled
+                  class="tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-secondarytext hover:text-primarytext disabled:opacity-35 whitespace-nowrap"
+                >
+                  Unsort
+                </button>
+                <button
+                  type="button"
+                  id="inbox-schedule-apply-btn"
+                  onclick="applyAllBatchedQueueToTimeline()"
+                  disabled
+                  class="tactile-btn min-h-[40px] flex-1 py-2 px-4 rounded-xl bg-coral text-onaccent text-xs font-bold disabled:opacity-35 whitespace-nowrap"
+                >
+                  Apply Batches to Timeline
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Collapsible Archived Footer Row -->
           <div id="inbox-archive-footer" class="w-full border-t border-borderline/60 pt-1">
             <button
               type="button"
@@ -4928,6 +5064,8 @@
         </div>
 
         <div id="habit-history-linked-task-box" class="bg-cardbg border border-borderline rounded-[22px] p-3.5 space-y-2.5"></div>
+
+        <div id="habit-history-delete-box" class="pt-1"></div>
       </div>
 
       <button
@@ -5259,7 +5397,7 @@
         <section id="horizon-rows-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 py-2 divide-y divide-borderline/60 lg:max-w-[740px] lg:w-full lg:mx-auto"></section>
 
         <!-- Bottom Editorial Underline Horizon Switcher (Daily / Weekly / Quarterly / Monthly / Vision) -->
-        <footer class="relative z-10 px-4 lg:px-8 pt-1.5 pb-4 bg-sheetbg/92 border-t border-borderline/60 flex-shrink-0">
+        <footer class="relative z-10 px-4 lg:px-8 pt-1.5 pb-4 bg-sheetbg/95 border-t border-borderline/60 flex-shrink-0">
           <div id="horizon-scope-pills" class="w-full lg:max-w-[740px] lg:mx-auto grid grid-cols-5 gap-1 text-xs"></div>
         </footer>
       </div>
@@ -8655,11 +8793,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       monthCells: CalLogic.buildMonthGrid(INITIAL_TODAY_DATE.getFullYear(), INITIAL_TODAY_DATE.getMonth()),
       tasks: [],
       unscheduledQueue: [],
+      timelineExpandedBatchGroups: {},
       scheduledFromQueueCount: 0,
       inboxItems: [],
       archivedDumps: [],
       swipeHistory: [],
       habits: [],
+      pendingDeleteHabitId: null,
       journalDays: [
         { id: 101, month: 'NOV', day: '9', fullDate: 'Monday, November 9th', mood: 'neutral', text: '', moodLogs: [], energyLogs: [], exerciseLogs: [] },
         { id: 102, month: 'NOV', day: '8', fullDate: 'Sunday, November 8th', mood: 'neutral', text: '', moodLogs: [], energyLogs: [], exerciseLogs: [] },
@@ -12205,7 +12345,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         projectsTimelineLastStickySide = null;
         container.innerHTML = `
           <div class="py-10 px-4 max-w-[440px] mx-auto">
-            <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-3">
+            <div class="bg-cardbg/95 border border-borderline/75 rounded-[24px] p-6 text-center space-y-3">
               <p class="font-display text-base font-bold text-primarytext">No active projects yet</p>
               <p class="text-xs text-secondarytext leading-relaxed max-w-[260px] mx-auto">
                 Create a project with a date span and dated checkpoints to track concurrent timelines side by side.
@@ -12262,8 +12402,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const colorDashBg = `repeating-linear-gradient(to right, ${c.hex} 0px, ${c.hex} 5px, transparent 5px, transparent 10px)`;
 
           const stickyWrapperCls = stickyOnLeft
-            ? 'sticky left-0 z-30 bg-sheetbg/92 backdrop-blur-sm border-r border-borderline/70 shadow-[6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 sm:pl-3 pr-2 py-2 flex items-center'
-            : 'sticky right-0 z-30 bg-sheetbg/92 backdrop-blur-sm border-l border-borderline/70 shadow-[-6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 pr-2 sm:pr-3 py-2 flex items-center';
+            ? 'sticky left-0 z-30 bg-sheetbg/95 backdrop-blur-sm border-r border-borderline/70 shadow-[6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 sm:pl-3 pr-2 py-2 flex items-center'
+            : 'sticky right-0 z-30 bg-sheetbg/95 backdrop-blur-sm border-l border-borderline/70 shadow-[-6px_0_12px_-8px_rgba(0,0,0,0.38)] pl-2 pr-2 sm:pr-3 py-2 flex items-center';
 
           // Mirror the directional progress bar inside the compact project card
           const cardTimeBarStyle = stickyOnLeft
@@ -12278,7 +12418,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 data-project-focused="${isFocused ? 'true' : 'false'}"
                 onclick="handleProjectHeaderClick('${escapeHtml(p.id)}')"
                 style="${cardStyle}"
-                class="tactile-btn w-full bg-cardbg/92 border border-borderline/75 rounded-2xl p-2 text-left space-y-1 hover:border-coral/55 transition"
+                class="tactile-btn w-full bg-cardbg/95 border border-borderline/75 rounded-2xl p-2 text-left space-y-1 hover:border-coral/55 transition"
                 title="${isFocused ? 'Click to stop highlight • Double-click to edit project' : 'Click to highlight timeframe • Double-click to edit project'}"
               >
                 <div class="flex items-start justify-between gap-1">
@@ -13697,49 +13837,65 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (state.unscheduledQueue.length > 0 && state.compartmentFilter !== 'completed') {
-        const totalQueueCount = state.scheduledFromQueueCount + state.unscheduledQueue.length;
-        html += `
-          <div class="timeline-capsule grid ${state.showTimes ? 'grid-cols-[44px_64px_1fr]' : 'grid-cols-[64px_1fr]'} items-start pt-1 pr-1 transition-all duration-200">
-            ${state.showTimes ? '<div class="text-right pr-2 pt-4 text-[10px] font-semibold text-secondarytext">QUEUE</div>' : ''}
-            <div class="flex flex-col items-center justify-center">
-              <div class="w-[54px] h-[54px] rounded-full bg-cardbg border-2 border-coral/70 text-coral flex items-center justify-center flex-shrink-0">
-                ${ICONS.at}
-              </div>
-              <div class="w-[3.5px] h-7 rounded-full my-1" style="background-color: rgb(var(--color-borderline));"></div>
-            </div>
-            <div class="pl-2.5 pt-0.5 min-w-0">
-              <div class="bg-cardbg border border-borderline rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-primarytext">Schedule Tasks</span>
-                  <div class="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onclick="openTaskSwipeScheduler()"
-                      class="tactile-btn text-[10.5px] font-semibold px-2.5 py-1 rounded-lg bg-coral text-onaccent whitespace-nowrap"
-                    >
-                      Swipe Batch
-                    </button>
-                    <span class="text-[11px] font-medium text-secondarytext tabular-nums">${state.scheduledFromQueueCount}/${totalQueueCount}</span>
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  ${state.unscheduledQueue
+        const queueGroups = typeof getTimelineQueueBatchGroups === 'function'
+          ? getTimelineQueueBatchGroups()
+          : [{ key: 'unsorted', label: 'Unsorted Queue', hint: 'Sort in Brain Dump', items: state.unscheduledQueue, isSorted: false }];
+        const batchedCount = state.unscheduledQueue.filter((q) => Boolean(q && q.batchKey)).length;
+        const expandedMap = state.timelineExpandedBatchGroups || {};
+
+        const groupCardsHtml = queueGroups
+          .map((grp) => {
+            const isExpanded = Boolean(expandedMap[grp.key]);
+            const totalMins = grp.items.reduce((acc, q) => acc + Math.max(15, Number(q.durationMin) || 30), 0);
+            const durLabel = typeof formatDuration === 'function' ? formatDuration(totalMins) : `${totalMins}m`;
+            const countLabel = `${grp.items.length} ${grp.items.length === 1 ? 'task' : 'tasks'}`;
+            const actionBtnHtml = grp.isSorted
+              ? `<button
+                  type="button"
+                  onclick="event.stopPropagation(); applyBatchGroupToTimeline('${grp.key}')"
+                  class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[11px] font-semibold whitespace-nowrap flex-shrink-0"
+                >
+                  Schedule
+                </button>`
+              : `<button
+                  type="button"
+                  onclick="event.stopPropagation(); openTaskSwipeScheduler()"
+                  class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-cardbg border border-borderline hover:border-coral text-[11px] font-semibold text-primarytext hover:text-coral whitespace-nowrap flex-shrink-0 transition"
+                >
+                  Sort
+                </button>`;
+
+            const expandedListHtml = isExpanded
+              ? `<div class="mt-2 pt-2 border-t border-borderline/55 space-y-1.5">
+                  ${grp.items
                     .map(
                       (q) => `
-                      <div class="flex items-center justify-between gap-2 bg-pillbg rounded-xl px-2.5 py-2 border border-borderline">
+                      <div class="flex items-center justify-between gap-2 bg-cardbg/95 rounded-xl px-2.5 py-2 border border-borderline/70">
                         <span class="text-xs font-medium text-primarytext truncate">${escapeHtml(q.text)}</span>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
+                          ${
+                            grp.isSorted
+                              ? `<button
+                                  type="button"
+                                  onclick="unbatchQueueItem(${q.id})"
+                                  class="tactile-btn px-2 py-1 rounded-lg text-[10.5px] font-medium text-secondarytext hover:text-primarytext hover:bg-pillbg transition whitespace-nowrap"
+                                  title="Return to scheduling deck"
+                                >
+                                  Unsort
+                                </button>`
+                              : ''
+                          }
                           <button
                             type="button"
                             onclick="openScheduleFromQueue(${q.id})"
-                            class="tactile-btn text-[10.5px] font-semibold px-2.5 py-1 rounded-lg bg-coral text-onaccent whitespace-nowrap"
+                            class="tactile-btn text-[10.5px] font-semibold px-2.5 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-primarytext hover:text-coral whitespace-nowrap transition"
                           >
                             Set Time
                           </button>
                           <button
                             type="button"
                             onclick="dismissQueueTask(${q.id})"
-                            class="tactile-btn p-1 rounded-lg text-mutedtext hover:text-red-400 hover:bg-cardbg transition"
+                            class="tactile-btn p-1 rounded-lg text-mutedtext hover:text-red-400 hover:bg-pillbg transition"
                             title="Dismiss task"
                           >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -13749,6 +13905,78 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                     `
                     )
                     .join('')}
+                </div>`
+              : '';
+
+            return `
+              <div class="rounded-xl bg-pillbg/90 border border-borderline/75 px-3 py-2.5 transition">
+                <div
+                  role="button"
+                  tabindex="0"
+                  onclick="toggleTimelineBatchGroup('${grp.key}')"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTimelineBatchGroup('${grp.key}');}"
+                  class="flex items-center justify-between gap-2 cursor-pointer select-none"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-cardbg border border-borderline/80 flex items-center justify-center text-xs font-bold flex-shrink-0 ${grp.isSorted ? 'text-coral' : 'text-secondarytext'}">
+                      ${grp.arrow}
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-primarytext truncate">${escapeHtml(grp.label)}</p>
+                      <p class="text-[11px] text-secondarytext tabular-nums truncate">${countLabel} · ${durLabel}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    ${actionBtnHtml}
+                    <svg class="w-4 h-4 text-secondarytext transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                    </svg>
+                  </div>
+                </div>
+                ${expandedListHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        html += `
+          <div class="timeline-capsule grid ${state.showTimes ? 'grid-cols-[44px_64px_1fr]' : 'grid-cols-[64px_1fr]'} items-start pt-1 pr-1 transition-all duration-200">
+            ${state.showTimes ? '<div class="text-right pr-2 pt-4 text-[10px] font-semibold text-secondarytext">BATCHES</div>' : ''}
+            <div class="flex flex-col items-center justify-center">
+              <div class="w-[54px] h-[54px] rounded-full bg-cardbg border-2 border-coral/70 text-coral flex items-center justify-center flex-shrink-0">
+                ${ICONS.at}
+              </div>
+              <div class="w-[3.5px] h-7 rounded-full my-1" style="background-color: rgb(var(--color-borderline));"></div>
+            </div>
+            <div class="pl-2.5 pt-0.5 min-w-0">
+              <div class="bg-cardbg/95 border border-borderline/80 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="font-display text-xs font-bold text-primarytext">Task Batches</span>
+                    <span class="text-[11px] font-medium text-secondarytext tabular-nums ml-1.5">${queueGroups.length} ${queueGroups.length === 1 ? 'group' : 'groups'} · ${state.unscheduledQueue.length} queued</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    ${
+                      batchedCount > 0
+                        ? `<button
+                            type="button"
+                            onclick="applyAllBatchedQueueToTimeline()"
+                            class="tactile-btn min-h-[30px] text-[10.5px] font-semibold px-2.5 py-1 rounded-lg bg-coral text-onaccent whitespace-nowrap"
+                          >
+                            Schedule All
+                          </button>`
+                        : `<button
+                            type="button"
+                            onclick="openTaskSwipeScheduler()"
+                            class="tactile-btn min-h-[30px] text-[10.5px] font-semibold px-2.5 py-1 rounded-lg bg-coral text-onaccent whitespace-nowrap"
+                          >
+                            Sort Cards
+                          </button>`
+                    }
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  ${groupCardsHtml}
                 </div>
               </div>
             </div>
@@ -17672,7 +17900,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (routeId === 'scheduling') {
         const qId = Date.now() + Math.floor(Math.random() * 1000);
-        state.unscheduledQueue.unshift({ id: qId, text: item.text });
+        state.unscheduledQueue.unshift({
+          id: qId,
+          text: item.text,
+          batchKey: null,
+          durationMin: 30,
+          priority: 2,
+          energy: 2,
+          location: '',
+        });
         record.createdId = qId;
         playSfx('swipeKeep');
       } else if (routeId === 'notes') {
@@ -17967,33 +18203,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function renderInboxDeck() {
       const stage = document.getElementById('brain-dump-swipe-stage');
+      const statusEl = document.getElementById('brain-dump-deck-status');
       const items = state.inboxItems || [];
       const queueCount = (state.unscheduledQueue || []).length;
+
+      if (statusEl) {
+        statusEl.textContent = `${items.length} ${items.length === 1 ? 'thought' : 'thoughts'}`;
+      }
 
       if (stage) {
         if (items.length === 0) {
           stage.innerHTML = `
             <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
               <p class="font-display text-lg font-bold text-primarytext">Brain Dump Cleared</p>
-              <p class="text-xs text-secondarytext max-w-[230px] leading-relaxed">
+              <p class="text-xs text-secondarytext max-w-[240px] leading-relaxed">
                 ${
                   queueCount > 0
-                    ? `${queueCount} queued ${queueCount === 1 ? 'task is' : 'tasks are'} ready to batch in Schedule.`
-                    : 'Tap + to capture a thought or open Schedule to batch your tasks.'
+                    ? `${queueCount} queued ${queueCount === 1 ? 'task is' : 'tasks are'} waiting in Schedule & Batch below.`
+                    : 'Tap + to capture a thought, then swipe right to queue it for batch scheduling below.'
                 }
               </p>
               <div class="pt-1 flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  onclick="openTaskSwipeScheduler()"
-                  class="tactile-btn min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap"
-                >
-                  Open Schedule
-                </button>
-                <button
-                  type="button"
                   onclick="openInboxQuickAddPanel()"
-                  class="tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-primarytext hover:border-coral/60 whitespace-nowrap"
+                  class="tactile-btn min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap"
                 >
                   Add Thought
                 </button>
@@ -18062,6 +18296,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       updateInboxArchiveAndControls();
+      if (typeof renderInboxScheduleDeck === 'function') renderInboxScheduleDeck();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -18172,15 +18408,518 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       return items;
     }
 
-    function openTaskSwipeScheduler() {
-      taskSwipeSession.open = true;
-      taskSwipeSession.mobileTab = 'deck';
-      taskSwipeSession.deck = buildTaskSwipeDeckItems();
-      taskSwipeSession.batched = [];
-      taskSwipeSession.history = [];
-      document.getElementById('task-swipe-scheduler-modal')?.classList.remove('hidden');
+    // =========================================================================
+    // INLINE MAIN SCHEDULING CARDS (BELOW BRAIN DUMP) + TIMELINE BATCH GROUPS
+    // =========================================================================
+    const INLINE_BATCH_GROUP_DEFS = [
+      { key: 'urgency', label: 'Urgency Batch', shortLabel: 'Urgency', arrow: '↑', hint: 'Front-load critical tasks first' },
+      { key: 'energy', label: 'Energy Batch', shortLabel: 'Energy', arrow: '←', hint: 'Group deep-focus blocks together' },
+      { key: 'location', label: 'Location / Route', shortLabel: 'Route', arrow: '→', hint: 'Cluster place-based errands' },
+      { key: 'time', label: 'Time Block', shortLabel: 'Time', arrow: '↓', hint: 'Anchor to specific clock windows' },
+    ];
+
+    const inlineScheduleSwipeSession = {
+      animating: false,
+      history: [],
+      gesture: { active: false, startX: 0, startY: 0, dx: 0, dy: 0 },
+    };
+
+    function getUnbatchedQueueItems() {
+      return (state.unscheduledQueue || []).filter((q) => q && !q.batchKey);
+    }
+
+    function getBatchedQueueItems() {
+      return (state.unscheduledQueue || []).filter((q) => q && Boolean(q.batchKey));
+    }
+
+    function getTimelineQueueBatchGroups() {
+      const queue = state.unscheduledQueue || [];
+      const groups = [];
+      INLINE_BATCH_GROUP_DEFS.forEach((def) => {
+        const items = queue.filter((q) => q && q.batchKey === def.key);
+        if (items.length > 0) {
+          groups.push({ ...def, items, isSorted: true });
+        }
+      });
+      const unsorted = queue.filter((q) => q && !q.batchKey);
+      if (unsorted.length > 0) {
+        groups.push({
+          key: 'unsorted',
+          label: 'Unsorted Queue',
+          shortLabel: 'Unsorted',
+          arrow: '•',
+          hint: 'Swipe in Schedule & Batch below Brain Dump',
+          items: unsorted,
+          isSorted: false,
+        });
+      }
+      return groups;
+    }
+
+    function toggleTimelineBatchGroup(groupKey) {
+      if (!state.timelineExpandedBatchGroups || typeof state.timelineExpandedBatchGroups !== 'object') {
+        state.timelineExpandedBatchGroups = {};
+      }
+      state.timelineExpandedBatchGroups[groupKey] = !state.timelineExpandedBatchGroups[groupKey];
+      playSfx('tick');
+      renderTimeline();
+    }
+
+    function commitInlineScheduleSwipe(direction) {
+      inlineScheduleSwipeSession.animating = false;
+      const logic = window.TaskBatchSwipeLogic;
+      const dirMap = { up: 'urgency', right: 'location', down: 'time', left: 'energy' };
+      const batchKey = logic && typeof logic.directionToBatchKey === 'function'
+        ? logic.directionToBatchKey(direction)
+        : dirMap[direction];
+      if (!batchKey) return;
+
+      const unbatched = getUnbatchedQueueItems();
+      if (unbatched.length === 0) return;
+
+      const target = unbatched[0];
+      target.batchKey = batchKey;
+      inlineScheduleSwipeSession.history.push({ queueId: target.id, prevBatchKey: null });
+      playSfx('swipeKeep');
+      saveState();
+      syncTimelineScheduleBadge();
+      renderInboxScheduleDeck();
+      if (state.activeTab === 'timeline') renderTimeline();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+    }
+
+    function animateInlineScheduleCardOut(card, direction) {
+      if (inlineScheduleSwipeSession.animating) return;
+      inlineScheduleSwipeSession.animating = true;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!card || reducedMotion) {
+        commitInlineScheduleSwipe(direction);
+        return;
+      }
+
+      const fly = {
+        right: 'translate3d(340px, 0px, 0) rotate(14deg)',
+        left: 'translate3d(-340px, 0px, 0) rotate(-14deg)',
+        up: 'translate3d(0px, -290px, 0) scale(0.94)',
+        down: 'translate3d(0px, 290px, 0) scale(0.94)',
+      };
+
+      const stamp = card.querySelector(`[data-inline-batch-stamp="${direction}"]`);
+      if (stamp) stamp.style.opacity = '1';
+
+      card.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
+      card.style.transform = fly[direction] || fly.right;
+      card.style.opacity = '0';
+
+      setTimeout(() => commitInlineScheduleSwipe(direction), 170);
+    }
+
+    function triggerInlineScheduleSwipe(direction) {
+      if (inlineScheduleSwipeSession.animating) return;
+      const unbatched = getUnbatchedQueueItems();
+      if (unbatched.length === 0) return;
+      const stage = document.getElementById('inbox-schedule-deck-stage');
+      const topCard = stage ? stage.querySelector('[data-inline-schedule-top-card="true"]') : null;
+      animateInlineScheduleCardOut(topCard, direction);
+    }
+
+    function undoLastInlineScheduleSwipe() {
+      if (inlineScheduleSwipeSession.animating) return;
+      while (inlineScheduleSwipeSession.history.length > 0) {
+        const last = inlineScheduleSwipeSession.history.pop();
+        const qItem = (state.unscheduledQueue || []).find((q) => String(q.id) === String(last.queueId));
+        if (qItem) {
+          qItem.batchKey = last.prevBatchKey || null;
+          playSfx('select');
+          saveState();
+          renderInboxScheduleDeck();
+          if (state.activeTab === 'timeline') renderTimeline();
+          if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+          return;
+        }
+      }
+      renderInboxScheduleDeck();
+    }
+
+    function unbatchQueueItem(queueId) {
+      const qItem = (state.unscheduledQueue || []).find((q) => String(q.id) === String(queueId));
+      if (!qItem) return;
+      qItem.batchKey = null;
+      inlineScheduleSwipeSession.history = inlineScheduleSwipeSession.history.filter(
+        (h) => String(h.queueId) !== String(queueId)
+      );
       playSfx('select');
-      renderTaskSwipeScheduler();
+      saveState();
+      renderInboxScheduleDeck();
+      if (state.activeTab === 'timeline') renderTimeline();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+    }
+
+    function resetInlineScheduleBatches() {
+      let changed = false;
+      (state.unscheduledQueue || []).forEach((q) => {
+        if (q && q.batchKey) {
+          q.batchKey = null;
+          changed = true;
+        }
+      });
+      inlineScheduleSwipeSession.history = [];
+      if (changed) {
+        playSfx('select');
+        saveState();
+      }
+      renderInboxScheduleDeck();
+      if (state.activeTab === 'timeline') renderTimeline();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+    }
+
+    function handleInlineScheduleCardDown(e) {
+      if (inlineScheduleSwipeSession.animating) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      inlineScheduleSwipeSession.gesture.active = true;
+      inlineScheduleSwipeSession.gesture.startX = e.clientX;
+      inlineScheduleSwipeSession.gesture.startY = e.clientY;
+      inlineScheduleSwipeSession.gesture.dx = 0;
+      inlineScheduleSwipeSession.gesture.dy = 0;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function handleInlineScheduleCardMove(e) {
+      if (!inlineScheduleSwipeSession.gesture.active) return;
+      const dx = e.clientX - inlineScheduleSwipeSession.gesture.startX;
+      const dy = e.clientY - inlineScheduleSwipeSession.gesture.startY;
+      inlineScheduleSwipeSession.gesture.dx = dx;
+      inlineScheduleSwipeSession.gesture.dy = dy;
+
+      const card = e.currentTarget;
+      const rot = dx * 0.048;
+      card.style.transition = 'none';
+      card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot.toFixed(1)}deg)`;
+
+      const ops = computeBrainDumpStampOpacities(dx, dy);
+      ['up', 'right', 'down', 'left'].forEach((dir) => {
+        const stamp = card.querySelector(`[data-inline-batch-stamp="${dir}"]`);
+        if (stamp) stamp.style.opacity = String(ops[dir] || 0);
+      });
+    }
+
+    function handleInlineScheduleCardUp(e) {
+      if (!inlineScheduleSwipeSession.gesture.active) return;
+      inlineScheduleSwipeSession.gesture.active = false;
+      const { dx, dy } = inlineScheduleSwipeSession.gesture;
+      const card = e.currentTarget;
+      const dir = classifyBrainDumpSwipe(dx, dy, 62);
+
+      if (dir) {
+        animateInlineScheduleCardOut(card, dir);
+      } else {
+        card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
+        ['up', 'right', 'down', 'left'].forEach((d) => {
+          const stamp = card.querySelector(`[data-inline-batch-stamp="${d}"]`);
+          if (stamp) stamp.style.opacity = '0';
+        });
+      }
+    }
+
+    function scheduleBatchedQueueItemsToTimeline(itemsToSchedule, opts = {}) {
+      const logic = window.TaskBatchSwipeLogic;
+      if (!logic || !Array.isArray(itemsToSchedule) || itemsToSchedule.length === 0) return;
+
+      const dateKey = state.selectedDate || getTodayDateKey();
+      const parsedDate = CalLogic.parseDateKey(dateKey);
+      const dayNum = parsedDate.getDate();
+      const startSelect = document.getElementById('inbox-schedule-start-select');
+      const startMin = opts.startMin ?? (startSelect ? Number(startSelect.value) || 540 : 540);
+
+      const mapped = itemsToSchedule.map((q) => ({
+        uid: `q-${q.id}`,
+        source: 'queue',
+        queueId: q.id,
+        taskId: null,
+        title: q.text,
+        location: q.location || '',
+        startMin,
+        preferredStartMin: null,
+        durationMin: Number(q.durationMin) > 0 ? Number(q.durationMin) : 30,
+        priority: q.priority ?? 2,
+        energy: q.energy ?? 2,
+        color: '',
+        batchKey: q.batchKey,
+      }));
+
+      const plan = logic.buildBatchedTimelinePlan(mapped, {
+        startMin,
+        gapMin: 10,
+        batchBreakMin: 15,
+      });
+
+      const batchIcons = {
+        urgency: 'spark',
+        energy: 'bolt',
+        location: 'map',
+        time: 'clock',
+      };
+
+      const scheduledIds = new Set();
+      plan.forEach((slot, idx) => {
+        const newTask = {
+          id: Date.now() + idx * 7,
+          title: slot.title,
+          dateKey,
+          day: dayNum,
+          projectId: null,
+          habitId: null,
+          startMin: slot.startMin,
+          durationMin: slot.durationMin,
+          color: slot.color || 'coral',
+          icon: batchIcons[slot.batchKey] || 'at',
+          recurring: false,
+          repeat: 'once',
+          weekDays: null,
+          energy: slot.energy,
+          priority: slot.priority,
+          alertStart: false,
+          alertEnd: false,
+          pinned: slot.batchKey === 'urgency',
+          location: slot.location || '',
+          locationPlaceId: '',
+          locationLat: null,
+          locationLng: null,
+          locationRadiusMeters: 150,
+          locationVerifyMode: 'off',
+          driveFiles: [],
+          note: `Scheduled via ${logic.BATCH_META_BY_KEY[slot.batchKey]?.label || slot.batchKey} batch`,
+          prePrompts: [],
+          intraPrompts: [],
+          postPrompts: [],
+          subtasks: null,
+          done: false,
+          doneDays: {},
+          compartment: inferCompartment(slot.startMin),
+          scheduleBatch: slot.batchKey,
+        };
+        state.tasks.push(newTask);
+        if (slot.queueId != null) {
+          scheduledIds.add(String(slot.queueId));
+          state.scheduledFromQueueCount = (state.scheduledFromQueueCount || 0) + 1;
+        }
+      });
+
+      state.unscheduledQueue = (state.unscheduledQueue || []).filter((q) => !scheduledIds.has(String(q.id)));
+      inlineScheduleSwipeSession.history = inlineScheduleSwipeSession.history.filter(
+        (h) => !scheduledIds.has(String(h.queueId))
+      );
+
+      saveState();
+      playSfx('complete');
+      computeSelectedDayRings();
+      renderUnifiedCalendar();
+      syncTimelineScheduleBadge();
+      renderInboxScheduleDeck();
+      if (opts.switchToTimeline && state.activeTab !== 'timeline') {
+        switchBottomTab('timeline');
+      } else {
+        renderTimeline();
+      }
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+      if (typeof showPlannerToast === 'function') {
+        const n = plan.length;
+        showPlannerToast(`Scheduled ${n} ${n === 1 ? 'task' : 'tasks'} onto ${CalLogic.formatHumanDate(dateKey, 'weekday-compact')}.`, 'ok');
+      }
+    }
+
+    function applyBatchGroupToTimeline(batchKey) {
+      const items = (state.unscheduledQueue || []).filter((q) => q && q.batchKey === batchKey);
+      if (items.length === 0) return;
+      scheduleBatchedQueueItemsToTimeline(items, { switchToTimeline: false });
+    }
+
+    function applyAllBatchedQueueToTimeline() {
+      const items = getBatchedQueueItems();
+      if (items.length === 0) return;
+      scheduleBatchedQueueItemsToTimeline(items, { switchToTimeline: true });
+    }
+
+    function renderInboxScheduleDeck() {
+      const stage = document.getElementById('inbox-schedule-deck-stage');
+      const subtitleEl = document.getElementById('inbox-schedule-batch-subtitle');
+      const metaEl = document.getElementById('inbox-schedule-batches-meta');
+      const listEl = document.getElementById('inbox-schedule-batches-list');
+      const undoBtn = document.getElementById('inbox-schedule-undo-btn');
+      const resetBtn = document.getElementById('inbox-schedule-reset-btn');
+      const applyBtn = document.getElementById('inbox-schedule-apply-btn');
+
+      const unbatched = getUnbatchedQueueItems();
+      const batched = getBatchedQueueItems();
+      const hasDeck = unbatched.length > 0;
+
+      if (subtitleEl) {
+        subtitleEl.textContent = `${unbatched.length} to sort · ${batched.length} batched`;
+      }
+      if (metaEl) {
+        const dayLabel = CalLogic.formatHumanDate(state.selectedDate || getTodayDateKey(), 'weekday-compact');
+        metaEl.textContent = batched.length > 0
+          ? `${batched.length} ready for ${dayLabel}`
+          : 'Swipe cards above into Urgency, Energy, Route, or Time';
+      }
+
+      document.querySelectorAll('[data-inline-schedule-btn]').forEach((btn) => {
+        btn.disabled = !hasDeck;
+      });
+      if (undoBtn) undoBtn.disabled = inlineScheduleSwipeSession.history.length === 0;
+      if (resetBtn) resetBtn.disabled = batched.length === 0;
+      if (applyBtn) {
+        applyBtn.disabled = batched.length === 0;
+        applyBtn.textContent = batched.length > 0
+          ? `Apply ${batched.length} Batched ${batched.length === 1 ? 'Task' : 'Tasks'} to Timeline`
+          : 'Apply Batches to Timeline';
+      }
+
+      if (stage) {
+        if (!hasDeck) {
+          stage.innerHTML = `
+            <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+              <p class="font-display text-lg font-bold text-primarytext">
+                ${batched.length > 0 ? 'All Queued Tasks Batched' : 'No Scheduling Cards Yet'}
+              </p>
+              <p class="text-xs text-secondarytext max-w-[240px] leading-relaxed">
+                ${
+                  batched.length > 0
+                    ? 'Your batch groups are ready in Timeline, or apply them directly below.'
+                    : 'Swipe any Brain Dump card right into Schedule to sort it into batches here.'
+                }
+              </p>
+              ${
+                batched.length > 0
+                  ? `<button type="button" onclick="applyAllBatchedQueueToTimeline()" class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap">Apply to Timeline</button>`
+                  : ''
+              }
+            </div>
+          `;
+        } else {
+          const visible = unbatched.slice(0, 3).reverse();
+          stage.innerHTML = visible
+            .map((item, revIdx) => {
+              const depth = visible.length - 1 - revIdx;
+              const isTop = depth === 0;
+              const scale = 1 - depth * 0.045;
+              const offsetY = depth * 11;
+              return `
+                <div
+                  ${
+                    isTop
+                      ? `data-inline-schedule-top-card="true" onpointerdown="handleInlineScheduleCardDown(event)" onpointermove="handleInlineScheduleCardMove(event)" onpointerup="handleInlineScheduleCardUp(event)" onpointercancel="handleInlineScheduleCardUp(event)"`
+                      : ''
+                  }
+                  style="touch-action: none; transform: translateY(${offsetY}px) scale(${scale}); z-index: ${20 - depth};"
+                  class="tinder-card absolute inset-x-0 top-1 h-[284px] rounded-[28px] bg-cardbg border ${
+                    isTop ? 'border-borderline cursor-grab active:cursor-grabbing shadow-xl' : 'border-borderline/60 opacity-70 pointer-events-none'
+                  } p-6 flex flex-col justify-between select-none"
+                >
+                  <div class="flex items-center justify-between gap-2 text-xs text-secondarytext">
+                    <span class="font-semibold text-coral">Schedule Queue</span>
+                    <span class="tabular-nums text-mutedtext whitespace-nowrap">${unbatched.length - depth} left</span>
+                  </div>
+
+                  <div class="relative my-auto py-3">
+                    <span data-inline-batch-stamp="up" style="opacity:0;" class="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                      ↑ Urgency
+                    </span>
+                    <span data-inline-batch-stamp="right" style="opacity:0;" class="pointer-events-none absolute -top-4 left-0 px-2.5 py-0.5 rounded-lg border-2 border-coral text-coral text-xs font-extrabold uppercase tracking-wider -rotate-6 whitespace-nowrap">
+                      Route →
+                    </span>
+                    <span data-inline-batch-stamp="left" style="opacity:0;" class="pointer-events-none absolute -top-4 right-0 px-2.5 py-0.5 rounded-lg border-2 border-primarytext text-primarytext text-xs font-extrabold uppercase tracking-wider rotate-6 whitespace-nowrap">
+                      ← Energy
+                    </span>
+                    <span data-inline-batch-stamp="down" style="opacity:0;" class="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-lg border-2 border-secondarytext text-secondarytext text-xs font-extrabold uppercase tracking-wider whitespace-nowrap">
+                      ↓ Time
+                    </span>
+
+                    <p class="font-display text-2xl font-bold text-primarytext leading-snug line-clamp-3 break-words">
+                      ${escapeHtml(item.text)}
+                    </p>
+                    <p class="text-xs text-secondarytext mt-2 truncate">
+                      Swipe to assign a timeline batch group
+                    </p>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[11px] text-mutedtext">
+                    <span>← Energy</span>
+                    <span>↑ Urgent · ↓ Time</span>
+                    <span>Route →</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      if (listEl) {
+        listEl.innerHTML = INLINE_BATCH_GROUP_DEFS
+          .map((def) => {
+            const list = batched.filter((q) => q.batchKey === def.key);
+            return `
+              <div class="rounded-xl bg-pillbg/85 border border-borderline/70 px-3 py-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs font-bold ${list.length > 0 ? 'text-coral' : 'text-mutedtext'}">${def.arrow}</span>
+                    <span class="text-xs font-semibold text-primarytext truncate">${def.label}</span>
+                  </div>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="text-[11px] font-semibold tabular-nums ${list.length > 0 ? 'text-coral' : 'text-mutedtext'}">${list.length}</span>
+                    ${
+                      list.length > 0
+                        ? `<button type="button" onclick="applyBatchGroupToTimeline('${def.key}')" class="tactile-btn text-[10.5px] font-semibold text-coral hover:underline whitespace-nowrap">Schedule</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+                ${
+                  list.length === 0
+                    ? `<p class="text-[11px] text-mutedtext">${def.hint}</p>`
+                    : `<div class="space-y-1">
+                        ${list
+                          .map(
+                            (it) => `
+                            <div class="flex items-center justify-between gap-2 rounded-lg bg-cardbg border border-borderline/70 px-2.5 py-1.5">
+                              <span class="text-xs font-medium text-primarytext truncate">${escapeHtml(it.text)}</span>
+                              <button
+                                type="button"
+                                onclick="unbatchQueueItem(${it.id})"
+                                title="Return to scheduling deck"
+                                class="text-mutedtext hover:text-coral p-0.5 flex-shrink-0"
+                              >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                              </button>
+                            </div>
+                          `
+                          )
+                          .join('')}
+                      </div>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function openTaskSwipeScheduler() {
+      if (state.activeTab !== 'inbox') {
+        switchBottomTab('inbox');
+      } else {
+        renderInboxDeck();
+      }
+      playSfx('select');
+      requestAnimationFrame(() => {
+        const el = document.getElementById('inbox-schedule-batch-section');
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
     }
 
     function closeTaskSwipeScheduler() {
@@ -18732,12 +19471,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           ? `data-habit-today-slot="${h.id}" data-punch-state="punched"`
           : `data-punch-state="punched"`;
         const dateLabel = slot.dateKey ? CalLogic.formatHumanDate(slot.dateKey, 'short') : 'Punched';
-        const monthColorCls = isStale ? 'text-mutedtext' : 'text-coral';
-        const dayColorCls = isStale ? 'text-secondarytext' : 'text-primarytext/90';
+        const monthText = slot.monthShort
+          ? slot.monthShort.charAt(0).toUpperCase() + slot.monthShort.slice(1).toLowerCase()
+          : '';
+        const monthColorCls = isStale ? 'text-secondarytext' : 'text-coral';
+        const dayColorCls = isStale ? 'text-primarytext/80' : 'text-primarytext';
         const topLabel = slot.isMasterySlot
-          ? `<span class="text-[7px] font-bold uppercase tracking-wider leading-none ${monthColorCls}">★ ${slot.monthShort}</span>`
-          : `<span class="text-[7px] font-bold uppercase tracking-wider leading-none ${monthColorCls}">${slot.monthShort}</span>`;
-        const dayText = `<span class="text-[11px] font-bold tabular-nums leading-none ${dayColorCls}">${slot.dayNum}</span>`;
+          ? `<span class="text-[8.5px] font-bold leading-none ${monthColorCls}">★ ${monthText}</span>`
+          : `<span class="text-[8.5px] font-bold leading-none ${monthColorCls}">${monthText}</span>`;
+        const dayText = `<span class="text-[12px] font-bold tabular-nums leading-none ${dayColorCls}">${slot.dayNum}</span>`;
 
         if (interactive && slot.isTodayPunched) {
           return `
@@ -18746,7 +19488,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               ${commonAttrs}
               onclick="toggleHabitToday(${h.id})"
               title="Punched ${dateLabel} • Tap to unpunch"
-              class="tactile-btn punch-hole-cutout ${justPunched ? 'punch-hole-just-punched' : ''} w-9 h-9 mx-auto rounded-full flex flex-col items-center justify-center gap-[1px] select-none"
+              class="tactile-btn punch-hole-cutout ${justPunched ? 'punch-hole-just-punched' : ''} w-10 h-10 mx-auto rounded-full flex flex-col items-center justify-center gap-[1.5px] select-none"
             >
               ${topLabel}
               ${dayText}
@@ -18758,7 +19500,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <div
             ${commonAttrs}
             title="Punched ${dateLabel}"
-            class="punch-hole-cutout ${justPunched ? 'punch-hole-just-punched' : ''} w-9 h-9 mx-auto rounded-full flex flex-col items-center justify-center gap-[1px] select-none"
+            class="punch-hole-cutout ${justPunched ? 'punch-hole-just-punched' : ''} w-10 h-10 mx-auto rounded-full flex flex-col items-center justify-center gap-[1.5px] select-none"
           >
             ${topLabel}
             ${dayText}
@@ -18769,9 +19511,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       // Next available unpunched hole (no future date shown — ready to punch today)
       if (slot.isNextAvailable) {
         const innerHtml = slot.isMasterySlot
-          ? `<span class="text-[12px] leading-none font-bold ${isStale ? 'text-mutedtext' : 'text-coral'}">★</span>`
-          : `<span class="w-1.5 h-1.5 rounded-full ${isStale ? 'bg-mutedtext/70' : 'bg-coral/70'}"></span>`;
-        const ringCls = isStale ? 'border-mutedtext/70' : 'border-coral/85';
+          ? `<span class="text-[13px] leading-none font-bold ${isStale ? 'text-secondarytext' : 'text-coral'}">★</span>`
+          : `<span class="w-2 h-2 rounded-full ${isStale ? 'bg-secondarytext/70' : 'bg-coral/80'}"></span>`;
+        const ringCls = isStale ? 'border-secondarytext/60' : 'border-coral/85';
 
         if (interactive) {
           return `
@@ -18781,7 +19523,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               data-punch-state="unpunched"
               onclick="toggleHabitToday(${h.id})"
               title="Tap to punch today's completion"
-              class="tactile-btn w-9 h-9 mx-auto rounded-full border-2 border-dashed ${ringCls} bg-cardbg flex items-center justify-center select-none ${isStale ? '' : 'hover:bg-sheetbg/60'} transition-colors"
+              class="tactile-btn w-10 h-10 mx-auto rounded-full border-2 border-dashed ${ringCls} bg-cardbg flex items-center justify-center select-none ${isStale ? '' : 'hover:bg-pillbg'} transition-colors"
             >
               ${innerHtml}
             </button>
@@ -18792,7 +19534,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <div
             data-habit-today-slot="${h.id}"
             data-punch-state="unpunched"
-            class="w-9 h-9 mx-auto rounded-full border-2 border-dashed ${ringCls} bg-cardbg flex items-center justify-center select-none"
+            class="w-10 h-10 mx-auto rounded-full border-2 border-dashed ${ringCls} bg-cardbg flex items-center justify-center select-none"
           >
             ${innerHtml}
           </div>
@@ -18801,14 +19543,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       // Remaining unpunched completion holes (blank — no future dates or missed markers)
       const labelHtml = slot.isMasterySlot
-        ? `<span class="text-[11px] leading-none text-secondarytext/80" title="Mastery Target">★</span>`
+        ? `<span class="text-[12px] leading-none text-secondarytext" title="Mastery Target">★</span>`
         : '';
 
       return `
         <div
           data-punch-state="unpunched"
           title="${slot.isMasterySlot ? 'Mastery target hole' : 'Unpunched hole'}"
-          class="w-9 h-9 mx-auto rounded-full border border-borderline/80 bg-transparent flex items-center justify-center select-none"
+          class="w-10 h-10 mx-auto rounded-full border border-borderline/80 bg-transparent flex items-center justify-center select-none"
         >
           ${labelHtml}
         </div>
@@ -18817,21 +19559,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function formatHabitProgressSummaryHtml(completedDays, masteryDays, isStale) {
       const daysLeft = Math.max(0, masteryDays - completedDays);
-      const pct = Math.min(100, Math.round((completedDays / Math.max(1, masteryDays)) * 100));
-      const isHugeTarget = masteryDays >= 60;
-      const strongCls = isStale ? 'text-secondarytext' : 'text-primarytext/90';
+      const strongCls = isStale ? 'text-primarytext/80' : 'text-primarytext';
 
       if (daysLeft === 0) {
-        return `<span class="font-semibold ${isStale ? 'text-secondarytext' : 'text-coral'}">${isHugeTarget ? '100% · ' : ''}Mastered ★</span>`;
+        return `<span class="font-semibold ${isStale ? 'text-secondarytext' : 'text-coral'}">Mastered ★</span><span aria-hidden="true"> · </span><span class="text-secondarytext">${completedDays}/${masteryDays} days</span>`;
       }
-      if (isHugeTarget) {
-        return `<span class="font-semibold ${strongCls}">${pct}%</span><span aria-hidden="true"> · </span><span class="text-secondarytext">${completedDays}/${masteryDays}</span>`;
-      }
-      // Normal target: > half left -> show completed count; <= half left -> show remaining count only
-      if (daysLeft > masteryDays / 2) {
-        return `<span class="font-semibold ${strongCls}">${completedDays}d completed</span>`;
-      }
-      return `<span class="font-semibold ${strongCls}">${daysLeft}d left</span>`;
+      return `<span class="font-semibold ${strongCls}">${completedDays} of ${masteryDays} days</span><span aria-hidden="true"> · </span><span class="text-secondarytext">${daysLeft} left</span>`;
     }
 
     function renderHabitPunchCardMarkup(h, options = {}) {
@@ -18853,7 +19586,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         : isStale
           ? `background: linear-gradient(90deg, rgb(var(--color-mutedtext) / 0.75) 0%, rgb(var(--color-mutedtext) / 0.75) ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%);`
           : `background: linear-gradient(90deg, rgb(var(--color-accent)) 0%, rgb(var(--color-accent)) ${pct}%, ${trackColor} ${pct}%, ${trackColor} 100%);`;
-      const staleCardCls = isStale ? 'opacity-60 grayscale' : '';
+      const staleCardCls = isStale ? 'opacity-85' : '';
       const progressSummaryHtml = formatHabitProgressSummaryHtml(completedDays, masteryDays, isStale);
 
       const divisionTicksHtml = isHugeTarget
@@ -18902,7 +19635,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         ? `<button
             type="button"
             ${interactive ? `onclick="event.stopPropagation(); openHabitWheelModal(${h.id})"` : 'tabindex="-1"'}
-            class="w-full flex items-center justify-between gap-2 pt-0.5 text-left text-[11.5px] text-secondarytext hover:text-primarytext transition"
+            class="w-full flex items-center justify-between gap-2 pt-0.5 text-left text-xs text-secondarytext hover:text-primarytext transition"
           >
             <span class="truncate">
               <span class="text-mutedtext">${escapeHtml(wheelTopicLabel)}</span>
@@ -18915,31 +19648,35 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                     : 'Tap to spin a subtopic'
               }</span>
             </span>
-            <span class="text-[11px] font-semibold text-coral flex-shrink-0">Spin</span>
+            <span class="text-xs font-semibold text-coral flex-shrink-0">Spin</span>
           </button>`
         : '';
 
       return `
         <article ${cardAttr} ${isStale ? 'data-habit-stale="true"' : ''} class="relative rounded-[22px] p-[2px] ${staleCardCls}${selectedRingCls}" style="${borderProgressStyle}${hiddenStyle}">
           ${divisionTicksHtml}
-          <div class="rounded-[20px] bg-cardbg/94 p-3.5 space-y-3">
+          <div class="rounded-[20px] bg-cardbg p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2.5">
               <button
                 type="button"
                 ${interactive ? `onclick="openHabitHistoryModal(${h.id})"` : 'tabindex="-1"'}
-                class="tactile-btn flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                class="tactile-btn flex items-center gap-3 min-w-0 flex-1 text-left group"
               >
-                <span data-habit-icon-box="${h.id}" ${isStale ? '' : `style="background-color:${habitColor.hex}; color:${habitColor.text};"`} class="w-10 h-10 rounded-xl ${isStale ? 'bg-pillbg text-mutedtext border border-borderline' : ''} flex items-center justify-center flex-shrink-0">
+                <span data-habit-icon-box="${h.id}" ${isStale ? '' : `style="background-color:${habitColor.hex}; color:${habitColor.text};"`} class="w-10 h-10 rounded-xl ${isStale ? 'bg-pillbg text-secondarytext border border-borderline' : ''} flex items-center justify-center flex-shrink-0">
                   ${ICONS[h.icon] || ICONS.spark}
                 </span>
-                <div class="min-w-0">
-                  <p data-habit-title="${h.id}" class="font-display text-[15px] font-bold tracking-tight ${isStale ? 'text-secondarytext' : 'text-primarytext'} truncate leading-snug">${escapeHtml(h.title)}</p>
-                  <p class="text-[11.5px] text-secondarytext tabular-nums truncate">
-                    <span>${escapeHtml(h.timeLabel)}</span>
+                <div class="min-w-0 flex-1">
+                  <p data-habit-title="${h.id}" class="font-display text-[15.5px] font-bold tracking-tight text-primarytext truncate leading-snug">${escapeHtml(h.title)}</p>
+                  <p class="text-xs text-secondarytext tabular-nums truncate mt-0.5">
+                    <span>${escapeHtml(h.timeLabel || 'Daily')}</span>
                     <span aria-hidden="true"> · </span>
                     <span data-habit-summary="${h.id}">${progressSummaryHtml}</span>
+                    ${isStale ? '<span aria-hidden="true"> · </span><span class="text-mutedtext">Paused</span>' : ''}
                   </p>
                 </div>
+                <svg class="w-4 h-4 text-mutedtext group-hover:text-primarytext flex-shrink-0 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
               </button>
               ${wheelButtonHtml}
             </div>
@@ -19395,7 +20132,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (state.habits.length === 0) {
         container.innerHTML = `
-          <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
+          <div class="bg-cardbg/95 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
             <p class="font-display text-base font-bold text-primarytext">No habits tracked yet</p>
             <p class="text-xs text-secondarytext leading-relaxed max-w-[260px] mx-auto">Start a daily rhythm card and punch off each day toward mastery.</p>
             <button
@@ -21170,10 +21907,94 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
     }
 
+    function renderHabitDeleteSectionHtml(habit) {
+      if (!habit) return '';
+      const isConfirming = state.pendingDeleteHabitId !== null && String(state.pendingDeleteHabitId) === String(habit.id);
+      if (isConfirming) {
+        return `
+          <div class="rounded-2xl bg-cardbg border border-red-500/45 p-3.5 space-y-2.5">
+            <p class="text-xs font-semibold text-primarytext">Delete "${escapeHtml(habit.title)}"?</p>
+            <p class="text-[11px] text-secondarytext leading-snug">This removes the habit and its punch history. Any linked timeline tasks will remain unlinked.</p>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onclick="cancelDeleteHabit()"
+                class="tactile-btn min-h-[38px] flex-1 py-2 px-3 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-secondarytext hover:text-primarytext transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onclick="confirmDeleteHabit(${habit.id})"
+                class="tactile-btn min-h-[38px] flex-1 py-2 px-3 rounded-xl bg-red-500 text-white text-xs font-semibold hover:bg-red-600 transition"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <button
+          type="button"
+          onclick="requestDeleteHabit(${habit.id})"
+          class="tactile-btn min-h-[42px] w-full py-2.5 px-3.5 rounded-2xl bg-cardbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 flex items-center justify-center gap-2 transition"
+        >
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span>Delete Habit</span>
+        </button>
+      `;
+    }
+
+    function requestDeleteHabit(habitId) {
+      state.pendingDeleteHabitId = habitId;
+      playSfx('tick');
+      if (state.historyModalHabitId !== null) renderHabitHistoryCalendar();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+    }
+
+    function cancelDeleteHabit() {
+      state.pendingDeleteHabitId = null;
+      playSfx('tick');
+      if (state.historyModalHabitId !== null) renderHabitHistoryCalendar();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+    }
+
+    function confirmDeleteHabit(habitId) {
+      const target = (state.habits || []).find((h) => String(h.id) === String(habitId));
+      if (!target) return;
+      const deletedTitle = target.title;
+      state.habits = (state.habits || []).filter((h) => String(h.id) !== String(habitId));
+      (state.tasks || []).forEach((t) => {
+        if (t && t.habitId !== null && t.habitId !== undefined && String(t.habitId) === String(habitId)) {
+          t.habitId = null;
+        }
+      });
+      state.pendingDeleteHabitId = null;
+      if (state.historyModalHabitId !== null && String(state.historyModalHabitId) === String(habitId)) {
+        state.historyModalHabitId = null;
+        document.getElementById('habit-history-modal')?.classList.add('hidden');
+      }
+      if (state.desktopSelectedHabitId !== null && String(state.desktopSelectedHabitId) === String(habitId)) {
+        state.desktopSelectedHabitId = null;
+      }
+      saveState();
+      playSfx('delete');
+      renderHabits();
+      if (state.activeTab === 'timeline') renderTimeline();
+      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+      if (typeof showPlannerToast === 'function') {
+        showPlannerToast(`Deleted habit "${deletedTitle}".`, 'ok');
+      }
+    }
+
     function openHabitHistoryModal(habitId) {
       const habit = state.habits.find((h) => h.id === habitId);
       if (!habit) return;
       normalizeHabitData(habit);
+      state.pendingDeleteHabitId = null;
       if (typeof window !== 'undefined' && window.innerWidth >= 1024 && typeof selectDesktopHabitInspector === 'function') {
         selectDesktopHabitInspector(habitId);
         return;
@@ -21189,6 +22010,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function closeHabitHistoryModal() {
       document.getElementById('habit-history-modal')?.classList.add('hidden');
       state.historyModalHabitId = null;
+      state.pendingDeleteHabitId = null;
       renderHabits();
     }
 
@@ -21309,6 +22131,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const linkedBox = document.getElementById('habit-history-linked-task-box');
       if (linkedBox && typeof renderHabitLinkedTaskPanelHtml === 'function') {
         linkedBox.innerHTML = renderHabitLinkedTaskPanelHtml(habit);
+      }
+
+      const deleteBox = document.getElementById('habit-history-delete-box');
+      if (deleteBox && typeof renderHabitDeleteSectionHtml === 'function') {
+        deleteBox.innerHTML = renderHabitDeleteSectionHtml(habit);
       }
     }
 
@@ -23450,7 +24277,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (filtered.length === 0) {
         streamEl.innerHTML = `
-          <div class="bg-cardbg/92 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
+          <div class="bg-cardbg/95 border border-borderline/75 rounded-[24px] p-6 text-center space-y-2.5 max-w-[440px] mx-auto my-4">
             <p class="font-display text-base font-bold text-primarytext">No entries match this filter</p>
             <p class="text-xs text-secondarytext leading-relaxed">Switch the mood filter or capture a fresh reflection for today.</p>
           </div>
@@ -23555,7 +24382,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
           return `
             <div class="flex flex-col">
-              <div class="bg-cardbg/92 border border-borderline/75 rounded-2xl p-4 sm:p-5 transition focus-within:border-coral/65">
+              <div class="bg-cardbg/95 border border-borderline/75 rounded-2xl p-4 sm:p-5 transition focus-within:border-coral/70">
                 <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
                   <div class="flex flex-col items-center justify-center leading-tight">
                     <span class="text-[11px] font-semibold tracking-wide text-secondarytext">${escapeHtml(entry.month)}</span>
@@ -26501,23 +27328,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const lifeArea = normalizeLifeArea(areaSelect?.value || state.newTopicArea || 'Knowledge');
       const now = Date.now();
-      const branchId = `b-${now}-1`;
 
       const newTopic = {
         id: now,
         title,
         lifeArea,
         pinned: true,
-        branches: [
-          {
-            id: branchId,
-            title: `${title} Fundamentals`,
-            tier: 1,
-            status: 'unlocked',
-            xp: 100,
-            drills: [],
-          },
-        ],
+        branches: [],
         milestones: [],
         achievements: [],
         resources: [],
@@ -28393,7 +29210,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         </form>
       `;
 
-      const activeRowCls = 'bg-cardbg/92 border border-borderline/75 -mx-2 px-3 rounded-2xl my-1';
+      const activeRowCls = 'bg-cardbg/95 border border-borderline/75 -mx-2 px-3 rounded-2xl my-1';
       const idleRowCls = 'hover:bg-cardbg/55 -mx-2 px-2 rounded-2xl transition-colors';
 
       if (scope === 'weekly') {
@@ -29104,7 +29921,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               ${typeof renderHabitLinkedTaskPanelHtml === 'function' ? renderHabitLinkedTaskPanelHtml(selectedHabit) : ''}
             </div>
 
-            <div class="mt-auto pt-2">
+            <div class="mt-auto pt-2 space-y-2.5">
               <button
                 type="button"
                 onclick="toggleHabitToday(${selectedHabit.id})"
@@ -29116,6 +29933,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               >
                 ${selectedHabit.done ? '<svg class="w-4 h-4 text-coral" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Punched Today</span>' : '<span>Punch Today</span>'}
               </button>
+              ${typeof renderHabitDeleteSectionHtml === 'function' ? renderHabitDeleteSectionHtml(selectedHabit) : ''}
             </div>
           </div>
         `;
@@ -29171,20 +29989,32 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function renderDesktopInboxInspector(pane) {
       const queue = state.unscheduledQueue || [];
-      const queueHtml = queue.length
-        ? queue
+      const queueGroups = typeof getTimelineQueueBatchGroups === 'function' ? getTimelineQueueBatchGroups() : [];
+      const batchedCount = queue.filter((q) => q && Boolean(q.batchKey)).length;
+
+      const groupsHtml = queueGroups.length
+        ? queueGroups
             .map(
-              (q) => `
+              (grp) => `
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-primarytext truncate">${escapeHtml(q.text)}</span>
-                <button type="button" onclick="openScheduleFromQueue(${q.id})" class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[11px] font-semibold whitespace-nowrap flex-shrink-0">
-                  Set Time
-                </button>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-primarytext truncate">${escapeHtml(grp.label)}</p>
+                  <p class="text-[11px] text-secondarytext tabular-nums">${grp.items.length} ${grp.items.length === 1 ? 'task' : 'tasks'}</p>
+                </div>
+                ${
+                  grp.isSorted
+                    ? `<button type="button" onclick="applyBatchGroupToTimeline('${grp.key}')" class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[11px] font-semibold whitespace-nowrap flex-shrink-0">
+                        Schedule
+                      </button>`
+                    : `<button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-lg bg-pillbg border border-borderline hover:border-coral text-primarytext text-[11px] font-semibold whitespace-nowrap flex-shrink-0">
+                        Sort
+                      </button>`
+                }
               </div>
             `
             )
             .join('')
-        : `<p class="text-xs text-mutedtext leading-relaxed">Swipe thoughts right into Schedule to queue them for 4-way batch scheduling.</p>`;
+        : `<p class="text-xs text-mutedtext leading-relaxed">Swipe thoughts right into Schedule, then sort them into Urgency, Energy, Route, or Time groups below Brain Dump.</p>`;
 
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
@@ -29197,23 +30027,25 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </div>
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-coral tabular-nums">${queue.length}</p>
-                <p class="text-[11px] text-secondarytext">Schedule</p>
+                <p class="text-[11px] text-secondarytext">Queued</p>
               </div>
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
-                <p class="font-display text-lg font-bold text-secondarytext tabular-nums">${(state.archivedDumps || []).length}</p>
-                <p class="text-[11px] text-secondarytext">Archived</p>
+                <p class="font-display text-lg font-bold text-secondarytext tabular-nums">${batchedCount}</p>
+                <p class="text-[11px] text-secondarytext">Batched</p>
               </div>
             </div>
           </div>
 
           <div class="space-y-2.5 border-t border-borderline/60 pt-4">
             <div class="flex items-center justify-between gap-2">
-              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Ready to Schedule</p>
-              <button type="button" onclick="openTaskSwipeScheduler()" class="tactile-btn text-xs font-semibold text-coral hover:underline whitespace-nowrap">
-                Swipe Batch
-              </button>
+              <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Schedule Batch Groups</p>
+              ${
+                batchedCount > 0
+                  ? `<button type="button" onclick="applyAllBatchedQueueToTimeline()" class="tactile-btn text-xs font-semibold text-coral hover:underline whitespace-nowrap">Schedule All</button>`
+                  : ''
+              }
             </div>
-            <div class="space-y-2">${queueHtml}</div>
+            <div class="space-y-2">${groupsHtml}</div>
           </div>
         </div>
       `;
