@@ -17,6 +17,14 @@ import {
   getPreviousDateKey,
   computeYesterdayProgressDelta,
   buildTopicSkillGraph,
+  isValidTopicDateKey,
+  formatTopicCreatedDate,
+  indexAllTopicNodes,
+  addTopicCrossLink,
+  removeTopicCrossLink,
+  sanitizeTopicLinks,
+  getLinkedNodesForKey,
+  buildGlobalTopicsGraph,
 } from './progress-system-logic.js';
 
 test('slow-start curve: Level 1->2 requires strictly more progress than every higher level, capping at Level 10', () => {
@@ -385,4 +393,149 @@ test('buildTopicSkillGraph shows all multi-depth connections on main topic and o
   const subChild = subGraph.nodes.find((n) => n.id === 'sk-1a');
   assert.deepEqual(subChild.pathIds, [1, 'sk-1', 'sk-1a']);
 });
+
+test('Obsidian two-way topic/subtopic links normalize, deduplicate, prevent self/parent-child links, and prune deleted nodes', () => {
+  const topics = [
+    {
+      id: 1,
+      title: 'Drawing',
+      lifeArea: 'Aesthetic',
+      createdAt: '2026-11-10',
+      branches: [
+        { id: 's-1', title: 'Perspective', createdAt: '2026-11-12', milestones: [], branches: [] },
+      ],
+    },
+    {
+      id: 2,
+      title: 'Architecture',
+      lifeArea: 'Portfolio',
+      createdAt: '2026-11-15',
+      branches: [
+        { id: 's-2', title: 'Spatial Grids', createdAt: '2026-11-16', milestones: [], branches: [] },
+      ],
+    },
+  ];
+  topics.forEach((t) => ensureTopicTreeSchema(t));
+
+  // Self-link rejected
+  const selfRes = addTopicCrossLink(topics, [], '1>s-1', '1>s-1');
+  assert.equal(selfRes.added, false);
+
+  // Direct parent-child link rejected (already structurally connected)
+  const pcRes = addTopicCrossLink(topics, [], '1', '1>s-1');
+  assert.equal(pcRes.added, false);
+  assert.equal(pcRes.reason, 'already_parent_child');
+
+  // Cross-link subtopic "Drawing > Perspective" <-> root topic "Architecture"
+  const r1 = addTopicCrossLink(topics, [], '1>s-1', '2', '2026-11-29');
+  assert.equal(r1.added, true);
+  assert.equal(r1.links.length, 1);
+
+  // Reverse direction deduplicated automatically
+  const rDup = addTopicCrossLink(topics, r1.links, '2', '1>s-1');
+  assert.equal(rDup.added, false);
+  assert.equal(rDup.reason, 'already_linked');
+
+  // Backlinks appear symmetrically on BOTH endpoints
+  const fromPerspective = getLinkedNodesForKey(topics, r1.links, '1>s-1');
+  const fromArch = getLinkedNodesForKey(topics, r1.links, '2');
+  assert.equal(fromPerspective.length, 1);
+  assert.equal(fromPerspective[0].entry.title, 'Architecture');
+  assert.equal(fromArch.length, 1);
+  assert.equal(fromArch[0].entry.title, 'Perspective');
+
+  // Removing works from either direction
+  const removed = removeTopicCrossLink(r1.links, '2', '1>s-1');
+  assert.equal(removed.removed, true);
+  assert.equal(removed.links.length, 0);
+
+  // Deleting a referenced subtopic prunes orphaned links cleanly
+  const r2 = addTopicCrossLink(topics, [], '1>s-1', '2>s-2', '2026-11-29');
+  assert.equal(r2.links.length, 1);
+  topics[0].branches = [];
+  const pruned = sanitizeTopicLinks(topics, r2.links);
+  assert.equal(pruned.length, 0);
+});
+
+test('linked subtopics roll progress into both topics safely without cycles or double-counting', () => {
+  const topics = [
+    {
+      id: 1,
+      title: 'Drawing',
+      lifeArea: 'Aesthetic',
+      milestones: [{ id: 'm1', lessons: [{ id: 'l1', title: 'Gesture', done: true }] }],
+      branches: [
+        {
+          id: 'persp',
+          title: 'Perspective',
+          milestones: [
+            {
+              id: 'm-p',
+              lessons: [
+                { id: 'lp1', title: '1-Point', done: true },
+                { id: 'lp2', title: '2-Point', done: false },
+              ],
+            },
+          ],
+          branches: [],
+        },
+      ],
+    },
+    {
+      id: 2,
+      title: 'Architecture',
+      lifeArea: 'Portfolio',
+      milestones: [{ id: 'm2', lessons: [{ id: 'l2', title: 'Floor Plan', done: false }] }],
+      branches: [
+        {
+          id: 'cad',
+          title: 'CAD',
+          milestones: [{ id: 'm-c', lessons: [{ id: 'lc1', title: 'Layers', done: true }] }],
+          branches: [],
+        },
+      ],
+    },
+  ];
+  topics.forEach((t) => ensureTopicTreeSchema(t, 'Knowledge', DEFAULT_LIFE_AREAS, '2026-11-20'));
+
+  // Link Drawing>Perspective <-> Architecture, AND Drawing>Perspective <-> Architecture>CAD (creates cycle!)
+  let links = addTopicCrossLink(topics, [], '1>persp', '2').links;
+  links = addTopicCrossLink(topics, links, '1>persp', '2>cad').links;
+
+  // Architecture natively has 1/2 (Floor Plan 0/1 + CAD 1/1), plus linked Perspective (1/2) => 2/4 total!
+  const archStats = computeTopicProgress(topics[1], { topics, topicLinks: links, nodeKey: '2' });
+  assert.equal(archStats.doneMilestones, 2);
+  assert.equal(archStats.totalMilestones, 4);
+  assert.equal(archStats.linkedDoneMilestones, 1);
+  assert.equal(archStats.linkedTotalMilestones, 2);
+  assert.equal(archStats.linkedSkillCount, 1);
+
+  // Drawing natively has 2/3 (Gesture 1/1 + Perspective 1/2), plus linked CAD (1/1) => 3/4 total (no double-counting Perspective!)
+  const drawStats = computeTopicProgress(topics[0], { topics, topicLinks: links, nodeKey: '1' });
+  assert.equal(drawStats.doneMilestones, 3);
+  assert.equal(drawStats.totalMilestones, 4);
+
+  // Overall workspace completion counts each native milestone once (3/5 = 60%), never inflated >100%
+  assert.equal(computeOverallProgressPct(topics), 60);
+
+  // Local graph for Architecture shows Architecture + CAD + 1-hop external Perspective with dashed cross-edges
+  const localArchGraph = buildTopicSkillGraph(topics[1], [2], { allTopics: topics, topicLinks: links });
+  const extNode = localArchGraph.nodes.find((n) => n.key === '1>persp');
+  assert.ok(extNode);
+  assert.equal(extNode.isExternal, true);
+  assert.equal(extNode.externalOrigin, 'Drawing');
+  assert.ok(localArchGraph.edges.some((e) => e.edgeType === 'cross'));
+
+  // Global graph includes all 4 nodes across both topics + 2 hierarchy edges + 2 cross edges
+  const globalGraph = buildGlobalTopicsGraph(topics, links, { areaFilter: 'All' });
+  assert.equal(globalGraph.nodes.length, 4);
+  assert.equal(globalGraph.crossLinkCount, 2);
+  assert.equal(globalGraph.edges.filter((e) => e.edgeType === 'cross').length, 2);
+
+  // Creation date normalization & formatting
+  assert.equal(isValidTopicDateKey(topics[0].createdAt), true);
+  assert.equal(topics[0].branches[0].createdAt, '2026-11-20');
+  assert.equal(formatTopicCreatedDate('2026-11-29'), 'Nov 29, 2026');
+});
+
 
