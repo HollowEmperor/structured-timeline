@@ -761,6 +761,32 @@ export function computeCalendarRowTimeframeBoxes(rowCells, projects, todayKey, l
   });
 }
 
+/**
+ * Resolves which dateKey should be active when loading persisted state or rolling into a new calendar day.
+ * Whenever a new day begins (lastOpenedDateKey < todayKey) or no valid date was saved (or an older save
+ * without lastOpenedDateKey points to a past day), automatically advances to `todayKey`.
+ * On same-day reloads (lastOpenedDateKey === todayKey), preserves the user's manually chosen date.
+ */
+export function resolveActiveDateOnDayOpen({ savedSelectedDate, lastOpenedDateKey, todayKey } = {}) {
+  const today = isValidDateKey(todayKey) ? todayKey : formatDateKey(new Date());
+  const hasSavedDate = isValidDateKey(savedSelectedDate);
+  const hasLastOpened = isValidDateKey(lastOpenedDateKey);
+
+  if (!hasSavedDate) {
+    return { dateKey: today, advancedToToday: true };
+  }
+
+  if (hasLastOpened && compareDateKeys(lastOpenedDateKey, today) < 0) {
+    return { dateKey: today, advancedToToday: savedSelectedDate !== today };
+  }
+
+  if (!hasLastOpened && compareDateKeys(savedSelectedDate, today) < 0) {
+    return { dateKey: today, advancedToToday: true };
+  }
+
+  return { dateKey: savedSelectedDate, advancedToToday: false };
+}
+
 if (typeof window !== 'undefined') {
   window.CalendarProjectsLogic = {
     MONTH_NAMES_FULL,
@@ -791,5 +817,6 @@ if (typeof window !== 'undefined') {
     computeCalendarTimeframeWindow,
     computeCalendarCellTimeframeBoxes,
     computeCalendarRowTimeframeBoxes,
+    resolveActiveDateOnDayOpen,
   };
 }

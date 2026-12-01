@@ -14,6 +14,7 @@ import {
   computeCalendarTimeframeWindow,
   computeCalendarCellTimeframeBoxes,
   computeCalendarRowTimeframeBoxes,
+  resolveActiveDateOnDayOpen,
 } from './calendar-projects-logic.js';
 
 test('buildMonthGrid produces exact Saturday-first rows with no extra all-overflow rows across 4-, 5-, and 6-row months', () => {
@@ -308,4 +309,65 @@ test('computeCalendarRowTimeframeBoxes builds single seamless row spans with uni
     { startCol: 3, endCol: 5, isStart: true, isEnd: true, rowSlot: 1, insetPx: 3 }
   );
 });
+
+test('resolveActiveDateOnDayOpen advances to today on a new day and preserves manual date on same-day reload', () => {
+  // Opening app the next day advances from yesterday to today
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: '2026-11-29',
+      lastOpenedDateKey: '2026-11-29',
+      todayKey: '2026-11-30',
+    }),
+    { dateKey: '2026-11-30', advancedToToday: true }
+  );
+
+  // Opening across a month/year boundary also lands on today even if user had viewed another date previously
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: '2026-11-25',
+      lastOpenedDateKey: '2026-11-30',
+      todayKey: '2026-12-01',
+    }),
+    { dateKey: '2026-12-01', advancedToToday: true }
+  );
+
+  // Legacy saves without lastOpenedDateKey pointing to a past day advance to today
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: '2026-11-28',
+      lastOpenedDateKey: null,
+      todayKey: '2026-11-30',
+    }),
+    { dateKey: '2026-11-30', advancedToToday: true }
+  );
+
+  // Same-day reload preserves a manually selected past or future date
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: '2026-12-04',
+      lastOpenedDateKey: '2026-11-30',
+      todayKey: '2026-11-30',
+    }),
+    { dateKey: '2026-12-04', advancedToToday: false }
+  );
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: '2026-11-29',
+      lastOpenedDateKey: '2026-11-30',
+      todayKey: '2026-11-30',
+    }),
+    { dateKey: '2026-11-29', advancedToToday: false }
+  );
+
+  // Missing savedSelectedDate defaults to today
+  assert.deepEqual(
+    resolveActiveDateOnDayOpen({
+      savedSelectedDate: null,
+      lastOpenedDateKey: '2026-11-30',
+      todayKey: '2026-11-30',
+    }),
+    { dateKey: '2026-11-30', advancedToToday: true }
+  );
+});
+
 

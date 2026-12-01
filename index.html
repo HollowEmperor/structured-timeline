@@ -7004,6 +7004,26 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         });
       }
 
+      function resolveActiveDateOnDayOpen({ savedSelectedDate, lastOpenedDateKey, todayKey } = {}) {
+        const today = isValidDateKey(todayKey) ? todayKey : formatDateKey(new Date());
+        const hasSavedDate = isValidDateKey(savedSelectedDate);
+        const hasLastOpened = isValidDateKey(lastOpenedDateKey);
+
+        if (!hasSavedDate) {
+          return { dateKey: today, advancedToToday: true };
+        }
+
+        if (hasLastOpened && compareDateKeys(lastOpenedDateKey, today) < 0) {
+          return { dateKey: today, advancedToToday: savedSelectedDate !== today };
+        }
+
+        if (!hasLastOpened && compareDateKeys(savedSelectedDate, today) < 0) {
+          return { dateKey: today, advancedToToday: true };
+        }
+
+        return { dateKey: savedSelectedDate, advancedToToday: false };
+      }
+
       window.CalendarProjectsLogic = {
         MONTH_NAMES_FULL,
         MONTH_NAMES_SHORT,
@@ -7033,6 +7053,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         computeCalendarTimeframeWindow,
         computeCalendarCellTimeframeBoxes,
         computeCalendarRowTimeframeBoxes,
+        resolveActiveDateOnDayOpen,
       };
     })();
   </script>
@@ -10371,17 +10392,28 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             state.topics = parsed.topics;
             state.topics.forEach(stripPlaceholderDrills);
           }
-          if (CalLogic.isValidDateKey(parsed.selectedDate)) {
-            state.selectedDate = parsed.selectedDate;
-            const parsedD = CalLogic.parseDateKey(parsed.selectedDate);
-            state.selectedDay = parsedD.getDate();
-            state.calendarYear = typeof parsed.calendarYear === 'number' ? parsed.calendarYear : parsedD.getFullYear();
-            state.calendarMonth = typeof parsed.calendarMonth === 'number' ? parsed.calendarMonth : parsedD.getMonth();
+          const liveTodayKey = CalLogic.formatDateKey(new Date());
+          const dayOpenResolution = CalLogic.resolveActiveDateOnDayOpen({
+            savedSelectedDate: parsed.selectedDate,
+            lastOpenedDateKey: parsed.lastAppOpenedDateKey,
+            todayKey: liveTodayKey,
+          });
+          const resolvedD = CalLogic.parseDateKey(dayOpenResolution.dateKey);
+          state.selectedDate = dayOpenResolution.dateKey;
+          state.selectedDay = resolvedD.getDate();
+          if (dayOpenResolution.advancedToToday) {
+            state.calendarYear = resolvedD.getFullYear();
+            state.calendarMonth = resolvedD.getMonth();
+            state.desktopMiniCalYear = resolvedD.getFullYear();
+            state.desktopMiniCalMonth = resolvedD.getMonth();
+            state.topicCalendarYear = resolvedD.getFullYear();
+            state.topicCalendarMonth = resolvedD.getMonth();
+            state.topicCalendarSelectedDate = dayOpenResolution.dateKey;
           } else {
-            state.selectedDate = INITIAL_TODAY_KEY;
-            state.selectedDay = INITIAL_TODAY_DATE.getDate();
-            state.calendarYear = INITIAL_TODAY_DATE.getFullYear();
-            state.calendarMonth = INITIAL_TODAY_DATE.getMonth();
+            state.calendarYear = typeof parsed.calendarYear === 'number' ? parsed.calendarYear : resolvedD.getFullYear();
+            state.calendarMonth = typeof parsed.calendarMonth === 'number' ? parsed.calendarMonth : resolvedD.getMonth();
+            state.desktopMiniCalYear = state.calendarYear;
+            state.desktopMiniCalMonth = state.calendarMonth;
           }
           if (parsed.timelineViewMode === 'daily' || parsed.timelineViewMode === 'projects') {
             state.timelineViewMode = parsed.timelineViewMode;
@@ -32246,13 +32278,41 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         if (timelineDrag && (timelineDrag.taskId !== null || timelineDrag.active)) return;
         const freshTodayKey = getTodayDateKey();
         if (freshTodayKey !== lastLiveTickTodayKey) {
+          const prevTickTodayKey = lastLiveTickTodayKey;
           lastLiveTickTodayKey = freshTodayKey;
-          if (state.compartmentAutoTracking) {
-            state.compartmentFilter = liveClockCompId;
-            renderCompartmentBar();
-          }
+          const rollover = CalLogic.resolveActiveDateOnDayOpen({
+            savedSelectedDate: state.selectedDate,
+            lastOpenedDateKey: prevTickTodayKey,
+            todayKey: freshTodayKey,
+          });
+          const td = CalLogic.parseDateKey(rollover.dateKey);
+          state.selectedDate = rollover.dateKey;
+          state.selectedDay = td.getDate();
+          state.calendarYear = td.getFullYear();
+          state.calendarMonth = td.getMonth();
+          state.desktopMiniCalYear = td.getFullYear();
+          state.desktopMiniCalMonth = td.getMonth();
+          state.monthCells = CalLogic.buildMonthGrid(state.calendarYear, state.calendarMonth);
+          state.topicCalendarYear = td.getFullYear();
+          state.topicCalendarMonth = td.getMonth();
+          state.topicCalendarSelectedDate = freshTodayKey;
+          state.compartmentAutoTracking = true;
+          state.compartmentFilter = liveClockCompId;
+
+          saveState();
+          computeSelectedDayRings();
+          syncCalendarHeader();
+          renderCompartmentBar();
           renderUnifiedCalendar();
           renderTimeline();
+          if (state.timelineViewMode === 'projects' && typeof scrollProjectsTimelineToToday === 'function') {
+            scrollProjectsTimelineToToday(false);
+          }
+          if (!habitPunchAnimActive) renderHabits();
+          renderJournalView();
+          if (state.activeTab === 'profile') renderProfileEnergyBars();
+          if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+          checkAndRunDailyAppOpenTear();
           return;
         }
         if (state.activeTab === 'habit') {
@@ -32283,6 +32343,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) runLiveTimelineTick();
       });
+      window.addEventListener('focus', () => {
+        runLiveTimelineTick();
+      });
+      window.addEventListener('pageshow', () => {
+        runLiveTimelineTick();
+      });
+      if (window.Capacitor?.Plugins?.App?.addListener) {
+        window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
+          if (isActive) runLiveTimelineTick();
+        });
+      }
 
       if (state.notificationsEnabled && window.StructuredNotificationEngine) {
         window.StructuredNotificationEngine.requestPermissions().then(() => {
