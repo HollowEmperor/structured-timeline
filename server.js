@@ -13,7 +13,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const CLOSET_TEXT_MODEL = 'gemini-4-hydrogen';
 
@@ -693,6 +693,7 @@ export function createApp() {
       BLOCKED_FILES.has(normalized) ||
       normalized.startsWith('/node_modules') ||
       normalized.startsWith('/browser-extension') ||
+      normalized.startsWith('/desktop') ||
       normalized.startsWith('/.')
     ) {
       return res.status(404).send('Not Found');
@@ -712,7 +713,12 @@ export function createApp() {
   return app;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  (path.resolve(process.argv[1]) === __filename ||
+    (fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(__filename)));
+
+if (isDirectRun) {
   const app = createApp();
   app.listen(PORT, HOST, () => {
     console.log(`Server listening on http://${HOST}:${PORT}`);
