@@ -2243,10 +2243,10 @@
             </div>
           </div>
 
-          <!-- Clean 2x2 Library Grid (De-boxed monochrome icons, calm neutral counts) -->
+          <!-- Clean Library Grid (2x3 mobile / 3x2 tablet+ · Matte monochrome icons) -->
           <div class="border-t border-borderline/60 pt-5 space-y-3">
             <p class="font-display text-base font-bold text-primarytext">Library</p>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onclick="openProfileSubView('topics')"
@@ -2293,6 +2293,30 @@
                   <span id="profile-prompts-count" class="text-sm font-semibold text-secondarytext tabular-nums">5</span>
                 </div>
                 <p class="font-display text-[15px] font-bold text-primarytext truncate">Prompts</p>
+              </button>
+
+              <button
+                type="button"
+                onclick="openProfileSubView('funds')"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+              >
+                <div class="flex items-center justify-between gap-2 w-full">
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+                  <span id="profile-funds-count" class="text-sm font-semibold text-secondarytext tabular-nums">$0</span>
+                </div>
+                <p class="font-display text-[15px] font-bold text-primarytext truncate">Funds</p>
+              </button>
+
+              <button
+                type="button"
+                onclick="openProfileSubView('timer')"
+                class="tactile-btn group bg-cardbg/90 border border-borderline/75 hover:border-coral/45 rounded-2xl p-4 flex flex-col justify-between gap-4 text-left transition"
+              >
+                <div class="flex items-center justify-between gap-2 w-full">
+                  <svg class="w-5 h-5 text-secondarytext group-hover:text-coral transition-colors" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span id="profile-timer-count" class="text-sm font-semibold text-secondarytext tabular-nums">4</span>
+                </div>
+                <p class="font-display text-[15px] font-bold text-primarytext truncate">Timer</p>
               </button>
             </div>
           </div>
@@ -2360,8 +2384,8 @@
           </div>
 
           <div id="profile-topic-detail-view" class="hidden space-y-4 pb-20">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 min-w-[160px] flex-1">
                 <button
                   type="button"
                   onclick="closeTopicDetail()"
@@ -2374,11 +2398,14 @@
                   </svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                  <h3 id="topic-detail-title" class="font-display text-lg font-bold text-primarytext leading-tight truncate">Architectural Drafting</h3>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <h3 id="topic-detail-title" class="font-display text-lg font-bold text-primarytext leading-tight truncate">Architectural Drafting</h3>
+                    <span id="topic-detail-stale-badge" class="hidden"></span>
+                  </div>
                   <p id="topic-detail-back-label" class="text-xs text-secondarytext truncate">Topics</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 flex-shrink-0">
+              <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
                 <span id="topic-detail-level-pill" class="text-xs font-semibold text-coral tabular-nums whitespace-nowrap">
                   LVL 1 / 10
                 </span>
@@ -2394,8 +2421,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10h17M8 3v4M16 3v4"/>
                   </svg>
                 </button>
+                <div id="topic-detail-header-actions" class="flex items-center gap-1.5 flex-wrap justify-end"></div>
               </div>
             </div>
+
+            <div id="topic-detail-delete-banner" class="hidden"></div>
 
             <nav id="topic-detail-breadcrumbs" aria-label="Topic hierarchy" class="hidden flex items-center gap-1.5 flex-wrap text-xs text-secondarytext px-0.5"></nav>
 
@@ -2584,6 +2614,54 @@
           </div>
 
           <div id="profile-prompts-list"></div>
+        </div>
+
+        <!-- Funds Sub-View Inside Profile (MoneyPig Bookkeeping · Records · Statistics · Assets · Categories) -->
+        <div id="profile-funds-content" class="hidden space-y-4 pb-20">
+          <div class="flex items-center justify-between gap-2 pb-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onclick="openProfileSubView('main')"
+                title="Back to Profile"
+                aria-label="Back to Profile"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-bold text-primarytext leading-tight truncate">Funds · MoneyPig</h3>
+                <p id="funds-header-summary" class="text-xs text-secondarytext tabular-nums truncate">Ledger, budgets &amp; wallets</p>
+              </div>
+            </div>
+          </div>
+          <div id="funds-moneypig-workspace" class="space-y-4"></div>
+        </div>
+
+        <!-- Timer Sub-View Inside Profile (Timer · Stopwatch · Clock & Alarms · Ambient Sounds) -->
+        <div id="profile-timer-content" class="hidden space-y-4 pb-20">
+          <div class="flex items-center justify-between gap-2 pb-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onclick="openProfileSubView('main')"
+                title="Back to Profile"
+                aria-label="Back to Profile"
+                class="tactile-btn w-9 h-9 -ml-1.5 rounded-full hover:bg-cardbg text-secondarytext hover:text-primarytext flex items-center justify-center flex-shrink-0 transition"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-bold text-primarytext leading-tight truncate">Timer</h3>
+                <p id="timer-header-summary" class="text-xs text-secondarytext tabular-nums truncate">Focus countdown, clock &amp; sounds</p>
+              </div>
+            </div>
+          </div>
+          <div id="timer-baymax-workspace" class="space-y-4"></div>
         </div>
 
         <!-- Settings Sub-View Inside Profile (Grouped Matte Ledger Lists, De-Boxed) -->
@@ -10809,6 +10887,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       inventoryItems: [],
       aiCloset: null,
       inventoryHub: null,
+      fundsMoneyPig: null,
+      timerBaymax: null,
       routines: [
         {
           id: 1,
@@ -10957,6 +11037,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           inventoryItems: state.inventoryItems,
           aiCloset: state.aiCloset,
           inventoryHub: state.inventoryHub,
+          fundsMoneyPig: state.fundsMoneyPig,
+          timerBaymax: state.timerBaymax,
           compartments: state.compartments,
           journalPrompts: state.journalPrompts,
           spatialPanelEnabled: state.spatialPanelEnabled,
@@ -11160,6 +11242,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
           if (parsed.inventoryHub && typeof parsed.inventoryHub === 'object') {
             state.inventoryHub = parsed.inventoryHub;
+          }
+          if (parsed.fundsMoneyPig && typeof parsed.fundsMoneyPig === 'object') {
+            state.fundsMoneyPig = parsed.fundsMoneyPig;
+          }
+          if (parsed.timerBaymax && typeof parsed.timerBaymax === 'object') {
+            state.timerBaymax = parsed.timerBaymax;
           }
           if (Array.isArray(parsed.compartments) && parsed.compartments.length > 0) state.compartments = parsed.compartments;
           if (Array.isArray(parsed.journalPrompts)) state.journalPrompts = parsed.journalPrompts;
@@ -11665,6 +11753,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderProfileEnergyBars();
       if (state.profileSubView === 'topics' && typeof renderProfileTopics === 'function') {
         renderProfileTopics();
+      } else if (state.profileSubView === 'funds' && typeof renderProfileFunds === 'function') {
+        renderProfileFunds();
+      } else if (state.profileSubView === 'timer' && typeof renderProfileTimer === 'function') {
+        renderProfileTimer();
       }
       window.__obsidianGlobalGraphCtrl?.redraw?.();
       window.__obsidianLocalGraphCtrl?.redraw?.();
@@ -26313,6 +26405,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         routinesCountEl.textContent = autoCount > 0 ? `${state.routines.length} · ${autoCount} auto` : String(state.routines.length);
       }
       if (promptsCountEl) promptsCountEl.textContent = String(state.journalPrompts.length);
+
+      const fundsCountEl = document.getElementById('profile-funds-count');
+      if (fundsCountEl) {
+        if (window.FundsMoneyPig && typeof window.FundsMoneyPig.computeNetWorthSummary === 'function') {
+          const nw = window.FundsMoneyPig.computeNetWorthSummary(ensureFundsStateReady());
+          const sym = ensureFundsStateReady()?.currencySymbol || '$';
+          fundsCountEl.textContent = window.FundsMoneyPig.formatMoney(nw.netWorth, sym);
+        } else {
+          fundsCountEl.textContent = '$0';
+        }
+      }
+
+      const timerCountEl = document.getElementById('profile-timer-count');
+      if (timerCountEl) {
+        const ts = ensureTimerStateReady();
+        if (window.TimerBaymax && ts?.timer?.status === 'running' && ts.timer.endAtMs) {
+          timerCountEl.textContent = window.TimerBaymax.formatCountdownMs(Math.max(0, ts.timer.endAtMs - Date.now()));
+        } else {
+          timerCountEl.textContent = String(Array.isArray(ts?.presets) ? ts.presets.length : 4);
+        }
+      }
     }
 
     function renderProfileEnergyBars() {
@@ -26505,6 +26618,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         state.inventoryAddModalOpen = false;
         window.InventoryHub?.closeModal?.();
       }
+      if (viewName !== 'funds') {
+        window.FundsMoneyPig?.closeModal?.();
+      }
       if (viewName !== 'routines') state.routineAddModalOpen = false;
       if (viewName !== 'prompts') state.promptAddModalOpen = false;
 
@@ -26514,6 +26630,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         inventory: document.getElementById('profile-inventory-content'),
         routines: document.getElementById('profile-routines-content'),
         prompts: document.getElementById('profile-prompts-content'),
+        funds: document.getElementById('profile-funds-content'),
+        timer: document.getElementById('profile-timer-content'),
         settings: document.getElementById('profile-settings-content'),
       };
 
@@ -26531,6 +26649,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (viewName === 'inventory') renderProfileInventory();
       if (viewName === 'routines') renderProfileRoutines();
       if (viewName === 'prompts') renderProfilePrompts();
+      if (viewName === 'funds') renderProfileFunds();
+      if (viewName === 'timer') renderProfileTimer();
       if (viewName === 'settings') {
         renderSettingsThemeControls();
         renderCompartmentEditors();
@@ -26557,10 +26677,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function syncTopicsListFabVisibility() {
       const fabEl = document.getElementById('topics-list-fab');
       const modalEl = document.getElementById('new-topic-modal');
-      const canShowSection = state.activeTab === 'profile' && state.profileSubView === 'topics' && !state.activeTopicId;
-      const showFab = canShowSection && state.topicsViewMode !== 'graph';
+      const inTopicsView = state.activeTab === 'profile' && state.profileSubView === 'topics';
+      const showFab = inTopicsView && !state.activeTopicId && state.topicsViewMode !== 'graph';
+      const canShowModal = inTopicsView && (!state.activeTopicId || state.topicsViewMode === 'graph');
       if (fabEl) fabEl.classList.toggle('hidden', !showFab);
-      if (modalEl) modalEl.classList.toggle('hidden', !(canShowSection && state.newTopicModalOpen));
+      if (modalEl) modalEl.classList.toggle('hidden', !(canShowModal && state.newTopicModalOpen));
     }
 
     function syncTopicDetailFabVisibility() {
@@ -27262,16 +27383,18 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.activeTopicTab = tabName;
       if (changed) playSfx('tick');
       const ctx = getActiveTopicContext();
-      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain, { skipGlobalGraphSync: true });
     }
 
     function closeTopicDetail() {
       state.topicAddModalOpen = false;
+      state.pendingGraphDeleteKey = null;
       playSfx('tick');
       if (Array.isArray(state.topicNavPath) && state.topicNavPath.length > 1) {
         state.topicNavPath = state.topicNavPath.slice(0, -1);
         const ctx = getActiveTopicContext();
         if (ctx) {
+          state.globalGraphSelectedKey = ctx.chain.map((n) => String(n.id)).join('>');
           state.selectedBranchId = ctx.activeNode.branches?.[0]?.id || null;
           renderTopicDetailView(ctx.activeNode, ctx.chain);
           return;
@@ -27279,6 +27402,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
       state.activeTopicId = null;
       state.topicNavPath = [];
+      if (state.topicsViewMode === 'graph') {
+        state.globalGraphSelectedKey = null;
+      }
+      destroyObsidianLocalGraph();
       renderProfileTopics();
     }
 
@@ -27301,12 +27428,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       ensureTopicSkillData(resolved.activeNode);
 
       state.topicNavPath = resolved.chain.map((n) => n.id);
+      state.globalGraphSelectedKey = resolved.chain.map((n) => String(n.id)).join('>');
+      state.pendingGraphDeleteKey = null;
       state.activeTopicTab = 'branches';
       state.selectedBranchId = null;
       state.selectedGraphPath = null;
       state.activeResourceCategory = 'All';
       state.topicAddModalOpen = false;
-      window.__topicGraphRuntime = null;
+      destroyObsidianLocalGraph();
       playSfx('graphOpen');
       renderProfileTopics();
     }
@@ -27319,12 +27448,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!Array.isArray(state.topicNavPath) || depthIndex < 0) return;
       state.topicNavPath = state.topicNavPath.slice(0, depthIndex + 1);
       state.topicAddModalOpen = false;
+      state.pendingGraphDeleteKey = null;
       state.selectedBranchId = null;
       state.selectedGraphPath = null;
-      window.__topicGraphRuntime = null;
+      destroyObsidianLocalGraph();
       playSfx('tick');
       const ctx = getActiveTopicContext();
       if (ctx) {
+        state.globalGraphSelectedKey = ctx.chain.map((n) => String(n.id)).join('>');
         renderTopicDetailView(ctx.activeNode, ctx.chain);
       }
     }
@@ -27337,11 +27468,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         state.topicLinks = res.links;
         if (
           state.globalGraphSelectedKey === targetKey ||
-          (res.mode === 'cascade' && state.globalGraphSelectedKey?.startsWith(`${targetKey}>`))
+          state.globalGraphSelectedKey?.startsWith(`${targetKey}>`)
         ) {
           state.globalGraphSelectedKey = null;
         }
-        if (state.activeTopicId && String(state.activeTopicId) === targetKey) {
+        const activePathKey =
+          Array.isArray(state.topicNavPath) && state.topicNavPath.length > 0
+            ? state.topicNavPath.map((p) => String(p)).join('>')
+            : state.activeTopicId != null
+              ? String(state.activeTopicId)
+              : '';
+        const deletedActiveNode =
+          activePathKey === targetKey || (res.mode === 'cascade' && activePathKey.startsWith(`${targetKey}>`));
+        if (deletedActiveNode || (state.activeTopicId != null && !getActiveTopicContext())) {
           state.activeTopicId = null;
           state.topicNavPath = [];
           state.topicAddModalOpen = false;
@@ -27354,7 +27493,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       playSfx('delete');
       const ctx = getActiveTopicContext();
       if (ctx) {
-        renderTopicDetailView(ctx.activeNode, ctx.chain);
+        state.globalGraphSelectedKey = ctx.chain.map((n) => String(n.id)).join('>');
+        if (state.topicsViewMode === 'graph') {
+          renderProfileTopics();
+        } else {
+          renderTopicDetailView(ctx.activeNode, ctx.chain);
+        }
       } else {
         renderProfileTopics();
       }
@@ -27371,6 +27515,44 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function refreshGlobalGraphSelectionCard() {
       const slot = document.getElementById('global-obsidian-selection-slot');
       if (slot) slot.innerHTML = buildGlobalGraphPreviewHtml(window.__obsidianGlobalGraphData, state.globalGraphSelectedKey);
+      const keyStr = state.globalGraphSelectedKey ? String(state.globalGraphSelectedKey) : '';
+      if (state.topicsViewMode === 'graph' && keyStr && !keyStr.startsWith('area:')) {
+        const resolved = ProgLogic.findTopicNodeByPath(state.topics, keyStr.split('>').filter(Boolean));
+        if (resolved && resolved.activeNode && resolved.rootTopic) {
+          const currentCtx = getActiveTopicContext();
+          const currentKey = currentCtx ? currentCtx.chain.map((n) => String(n.id)).join('>') : null;
+          if (currentKey === keyStr) {
+            renderTopicDetailHeaderActions(resolved.activeNode, resolved.chain);
+          } else {
+            ensureTopicSkillData(resolved.rootTopic);
+            state.activeTopicId = resolved.rootTopic.id;
+            state.topicNavPath = resolved.chain.map((n) => n.id);
+            const detailViewEl = document.getElementById('profile-topic-detail-view');
+            if (detailViewEl) detailViewEl.classList.remove('hidden');
+            syncTopicsListFabVisibility();
+            syncTopicDetailFabVisibility();
+            renderTopicDetailView(resolved.activeNode, resolved.chain, { skipGlobalGraphSync: true });
+          }
+          return;
+        }
+      }
+      if (state.topicsViewMode === 'graph' && (!keyStr || keyStr.startsWith('area:'))) {
+        state.activeTopicId = null;
+        state.topicNavPath = [];
+        state.topicAddModalOpen = false;
+        destroyObsidianLocalGraph();
+        const detailViewEl = document.getElementById('profile-topic-detail-view');
+        if (detailViewEl) {
+          detailViewEl.classList.add('hidden');
+          detailViewEl.removeAttribute('data-global-graph-card');
+          detailViewEl.removeAttribute('data-graph-stale');
+        }
+        syncTopicsListFabVisibility();
+        syncTopicDetailFabVisibility();
+        return;
+      }
+      const ctx = getActiveTopicContext();
+      if (ctx) renderTopicDetailHeaderActions(ctx.activeNode, ctx.chain);
     }
 
     function requestGraphNodeDelete(pathKey) {
@@ -27480,6 +27662,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
       state.activeTopicId = resolved.rootTopic.id;
       state.topicNavPath = resolved.chain.map((n) => n.id);
+      state.globalGraphSelectedKey = resolved.chain.map((n) => String(n.id)).join('>');
+      state.pendingGraphDeleteKey = null;
       state.activeTopicTab = 'branches';
       state.selectedBranchId = null;
       state.selectedGraphPath = null;
@@ -27494,6 +27678,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const next = mode === 'graph' ? 'graph' : 'list';
       if (state.topicsViewMode !== next) {
         state.topicsViewMode = next;
+        if (next === 'list') {
+          state.activeTopicId = null;
+          state.topicNavPath = [];
+          state.topicAddModalOpen = false;
+          state.pendingGraphDeleteKey = null;
+          state.globalGraphSelectedKey = null;
+          destroyObsidianLocalGraph();
+        }
         playSfx('tick');
       }
       renderProfileTopics();
@@ -27528,17 +27720,28 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         state.topicLinks = res.links;
         if (state.globalGraphSelectedKey === srcKeyStr) {
           state.globalGraphSelectedKey = res.newKey;
+        } else if (state.globalGraphSelectedKey?.startsWith(`${srcKeyStr}>`)) {
+          state.globalGraphSelectedKey = `${res.newKey}${state.globalGraphSelectedKey.slice(srcKeyStr.length)}`;
         }
         state.pendingGraphDeleteKey = null;
 
         if (state.activeTopicId) {
-          const newIds = res.newKey.split('>');
-          if (String(state.activeTopicId) === String(srcKeyStr) || state.activeTopicId === srcKeyStr) {
-            state.activeTopicId = Number(newIds[0]) || newIds[0];
-            const resolvedNew = ProgLogic.findTopicNodeByPath(state.topics, newIds);
-            if (resolvedNew) {
+          const activeKeyStr =
+            Array.isArray(state.topicNavPath) && state.topicNavPath.length > 0
+              ? state.topicNavPath.map((p) => String(p)).join('>')
+              : String(state.activeTopicId);
+          let nextActiveIds = null;
+          if (activeKeyStr === srcKeyStr) {
+            nextActiveIds = res.newKey.split('>');
+          } else if (activeKeyStr.startsWith(`${srcKeyStr}>`)) {
+            nextActiveIds = `${res.newKey}${activeKeyStr.slice(srcKeyStr.length)}`.split('>');
+          }
+          if (nextActiveIds) {
+            const resolvedNew = ProgLogic.findTopicNodeByPath(state.topics, nextActiveIds);
+            if (resolvedNew && resolvedNew.rootTopic) {
               state.activeTopicId = resolvedNew.rootTopic.id;
               state.topicNavPath = resolvedNew.chain.map((n) => n.id);
+              state.globalGraphSelectedKey = resolvedNew.chain.map((n) => String(n.id)).join('>');
               state.selectedGraphPath = null;
               state.selectedBranchId = null;
             }
@@ -27547,6 +27750,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             if (!activeCtx) {
               state.activeTopicId = null;
               state.topicNavPath = [];
+              state.globalGraphSelectedKey = null;
             } else {
               state.selectedGraphPath = null;
               state.selectedBranchId = null;
@@ -27570,7 +27774,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       closeTopicHierarchyPickerModal();
       const ctx = getActiveTopicContext();
       if (ctx && state.activeTopicId) {
-        renderTopicDetailView(ctx.activeNode, ctx.chain);
+        if (state.topicsViewMode === 'graph') {
+          renderProfileTopics();
+        } else {
+          renderTopicDetailView(ctx.activeNode, ctx.chain);
+        }
       } else {
         renderProfileTopics();
       }
@@ -28019,6 +28227,161 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       `;
     }
 
+    function getTopicNodeStaleBadgeMeta(nodeObj, chain, stats) {
+      const chainArr = Array.isArray(chain) && chain.length > 0 ? chain : [nodeObj];
+      const rootTopic = chainArr[0] || nodeObj;
+      const activeKey = chainArr.map((n) => String(n.id)).join('>');
+      const globalNode = window.__obsidianGlobalGraphData?.nodes?.find((n) => n.key === activeKey) || null;
+      const staleInfo =
+        globalNode ||
+        (typeof ProgLogic.computeTopicNodeStaleInfo === 'function'
+          ? ProgLogic.computeTopicNodeStaleInfo(nodeObj, {
+              todayKey: getTodayDateKey(),
+              stats,
+              pathIds: chainArr.map((n) => n.id),
+              isRoot: chainArr.length <= 1,
+              topicProgressLog: state.topicProgressLog,
+              fallbackCreatedAt: rootTopic?.createdAt || nodeObj?.createdAt,
+            })
+          : null);
+      const isStale = Boolean(staleInfo?.isStale);
+      const idleDays = Math.max(8, Number(staleInfo?.idleDays) || 8);
+      const label =
+        staleInfo?.staleReason === 'no_milestones'
+          ? 'No milestones'
+          : staleInfo?.staleReason === 'no_progress'
+            ? 'No progress'
+            : `Inactive ${idleDays}d`;
+      const title =
+        staleInfo?.staleReason === 'no_milestones'
+          ? 'No milestones added yet'
+          : staleInfo?.staleReason === 'no_progress'
+            ? 'No progress recorded yet'
+            : 'No progress recorded in over 7 days';
+      return { isStale, label, title };
+    }
+
+    function buildGraphNodeActionButtonsHtml(pathKey, title, directChildCount, descendantCount, isConfirmingDelete) {
+      const keyEsc = escapeHtml(pathKey);
+      if (isConfirmingDelete) {
+        return `
+          <button
+            type="button"
+            onclick="cancelGraphNodeDelete()"
+            class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap transition"
+          >Cancel</button>
+          <button
+            type="button"
+            data-graph-confirm-delete="${keyEsc}"
+            data-graph-confirm-node-only="${keyEsc}"
+            onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'node_only')"
+            class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-semibold whitespace-nowrap transition"
+          >${directChildCount > 0 ? 'Delete node only' : 'Confirm Delete'}</button>
+          ${
+            directChildCount > 0
+              ? `<button
+                  type="button"
+                  data-graph-confirm-cascade="${keyEsc}"
+                  onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'cascade')"
+                  class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-red-500/50 hover:bg-red-500/15 text-xs font-semibold text-red-400 whitespace-nowrap transition"
+                >Delete all (${descendantCount + 1})</button>`
+              : ''
+          }
+        `;
+      }
+      return `
+        <button
+          type="button"
+          onclick="openTopicLinkPickerModal('${keyEsc}')"
+          class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
+        >+ Link</button>
+        <button
+          type="button"
+          data-graph-hierarchy-btn="${keyEsc}"
+          onclick="openTopicHierarchyPickerModal('${keyEsc}')"
+          class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
+        >Hierarchy</button>
+        <button
+          type="button"
+          data-graph-request-delete="${keyEsc}"
+          onclick="requestGraphNodeDelete('${keyEsc}')"
+          title="Delete ${escapeHtml(title)}"
+          aria-label="Delete ${escapeHtml(title)}"
+          class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 inline-flex items-center gap-1 whitespace-nowrap transition"
+        >
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          <span>Delete</span>
+        </button>
+      `;
+    }
+
+    function renderTopicDetailHeaderActions(topic, chainArg = null, statsArg = null) {
+      const ctx = Array.isArray(chainArg) && chainArg.length > 0
+        ? { rootTopic: chainArg[0], activeNode: topic, chain: chainArg }
+        : getActiveTopicContext();
+      if (!ctx || !ctx.activeNode) return;
+      const nodeObj = ctx.activeNode;
+      const chain = ctx.chain;
+      const activeKey = chain.map((n) => String(n.id)).join('>');
+      const stats = statsArg || computeTopicStats(nodeObj, activeKey);
+      const isRootTopic = chain.length <= 1;
+      const directChildCount = Array.isArray(nodeObj.branches) ? nodeObj.branches.length : 0;
+      const countDescendants = (n) =>
+        (Array.isArray(n?.branches) ? n.branches : []).reduce((acc, ch) => acc + 1 + countDescendants(ch), 0);
+      const descendantCount = countDescendants(nodeObj);
+      const isConfirmingDelete = Boolean(state.pendingGraphDeleteKey && state.pendingGraphDeleteKey === activeKey);
+      const staleMeta = getTopicNodeStaleBadgeMeta(nodeObj, chain, stats);
+
+      const detailViewEl = document.getElementById('profile-topic-detail-view');
+      if (detailViewEl) {
+        const inlineInGraph = state.topicsViewMode === 'graph';
+        detailViewEl.classList.toggle('mt-4', inlineInGraph);
+        detailViewEl.classList.toggle('pt-4', inlineInGraph);
+        detailViewEl.classList.toggle('border-t', inlineInGraph);
+        detailViewEl.classList.toggle('border-borderline/75', inlineInGraph);
+        detailViewEl.setAttribute('data-global-graph-card', activeKey);
+        detailViewEl.setAttribute('data-graph-stale', staleMeta.isStale ? 'true' : 'false');
+      }
+
+      const staleBadgeEl = document.getElementById('topic-detail-stale-badge');
+      if (staleBadgeEl) {
+        if (staleMeta.isStale) {
+          staleBadgeEl.setAttribute('data-graph-stale-badge', activeKey);
+          staleBadgeEl.title = staleMeta.title;
+          staleBadgeEl.textContent = staleMeta.label;
+          staleBadgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-medium text-mutedtext whitespace-nowrap shrink-0';
+        } else {
+          staleBadgeEl.removeAttribute('data-graph-stale-badge');
+          staleBadgeEl.textContent = '';
+          staleBadgeEl.className = 'hidden';
+        }
+      }
+
+      const actionsEl = document.getElementById('topic-detail-header-actions');
+      if (actionsEl) {
+        actionsEl.innerHTML = buildGraphNodeActionButtonsHtml(
+          activeKey,
+          nodeObj.title,
+          directChildCount,
+          descendantCount,
+          isConfirmingDelete
+        );
+      }
+
+      const bannerEl = document.getElementById('topic-detail-delete-banner');
+      if (bannerEl) {
+        if (isConfirmingDelete) {
+          bannerEl.className = 'bg-cardbg/95 border border-red-500/45 rounded-xl px-3.5 py-2.5 text-[11px] text-secondarytext leading-snug';
+          bannerEl.innerHTML = directChildCount > 0
+            ? `Remove only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong> (${isRootTopic ? `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} as top-level topics` : `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} connected under the parent`}), or delete the whole branch?`
+            : `Delete only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong>?`;
+        } else {
+          bannerEl.className = 'hidden';
+          bannerEl.innerHTML = '';
+        }
+      }
+    }
+
     function buildGlobalGraphPreviewHtml(graph, focusedKey) {
       if (!graph || !focusedKey) return '';
       const focusedNode = (graph.nodes || []).find((n) => n.key === focusedKey) || null;
@@ -28066,124 +28429,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           </div>
         `;
       }
-      const resolved = ProgLogic.findTopicNodeByPath(state.topics, focusedNode.pathIds);
-      const nodeObj = resolved ? resolved.activeNode : null;
-      if (!nodeObj) return '';
-      const stats = computeTopicStats(nodeObj, focusedNode.key);
-      const createdLabel = stats.createdAtLabel || ProgLogic.formatTopicCreatedDate(focusedNode.createdAt);
-      const breadcrumbStr =
-        focusedNode.breadcrumb && focusedNode.breadcrumb.length > 1
-          ? focusedNode.breadcrumb.slice(0, -1).join(' › ')
-          : focusedNode.lifeArea;
-      const keyEsc = escapeHtml(focusedNode.key);
-      const isConfirmingDelete = Boolean(state.pendingGraphDeleteKey && state.pendingGraphDeleteKey === focusedNode.key);
-      const directChildCount = Array.isArray(nodeObj.branches) ? nodeObj.branches.length : 0;
-      const countDescendants = (n) =>
-        (Array.isArray(n?.branches) ? n.branches : []).reduce((acc, ch) => acc + 1 + countDescendants(ch), 0);
-      const descendantCount = countDescendants(nodeObj);
-      const metaParts = [
-        focusedNode.isRootTopic ? `Topic · ${focusedNode.lifeArea}` : `Sub-topic · ${breadcrumbStr}`,
-        `LVL ${stats.level}/${stats.maxLevel}`,
-        `${stats.doneMilestones}/${stats.totalMilestones} milestones`,
-        stats.backlinkCount > 0 ? `${stats.backlinkCount} ${stats.backlinkCount === 1 ? 'link' : 'links'}` : '0 links',
-        createdLabel ? `Created ${createdLabel}` : null,
-      ].filter(Boolean);
-      const isStaleNode = Boolean(focusedNode.isStale);
-      const staleDaysLabel = Math.max(8, Number(focusedNode.idleDays) || 8);
-      const staleBadgeLabel =
-        focusedNode.staleReason === 'no_milestones'
-          ? 'No milestones'
-          : focusedNode.staleReason === 'no_progress'
-            ? 'No progress'
-            : `Inactive ${staleDaysLabel}d`;
-      const staleBadgeTitle =
-        focusedNode.staleReason === 'no_milestones'
-          ? 'No milestones added yet'
-          : focusedNode.staleReason === 'no_progress'
-            ? 'No progress recorded yet'
-            : 'No progress recorded in over 7 days';
-      return `
-        <div class="bg-cardbg/95 border ${isConfirmingDelete ? 'border-red-500/45' : 'border-borderline'} rounded-2xl p-4 space-y-3 ${isStaleNode ? 'opacity-85' : ''}" data-global-graph-card="${keyEsc}" data-graph-stale="${isStaleNode ? 'true' : 'false'}">
-          <div class="flex items-start justify-between gap-2.5 flex-wrap">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 min-w-0">
-                <h4 class="font-display text-sm font-bold ${isStaleNode ? 'text-secondarytext' : 'text-primarytext'} truncate">${escapeHtml(nodeObj.title)}</h4>
-                ${
-                  isStaleNode
-                    ? `<span data-graph-stale-badge="${keyEsc}" class="inline-flex items-center px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-medium text-mutedtext whitespace-nowrap shrink-0" title="${staleBadgeTitle}">${staleBadgeLabel}</span>`
-                    : ''
-                }
-              </div>
-              <p class="text-xs text-secondarytext tabular-nums mt-0.5">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
-              ${
-                isConfirmingDelete
-                  ? `<button
-                      type="button"
-                      onclick="cancelGraphNodeDelete()"
-                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap transition"
-                    >Cancel</button>
-                    <button
-                      type="button"
-                      data-graph-confirm-delete="${keyEsc}"
-                      data-graph-confirm-node-only="${keyEsc}"
-                      onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'node_only')"
-                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-semibold whitespace-nowrap transition"
-                    >${directChildCount > 0 ? 'Delete node only' : 'Confirm Delete'}</button>
-                    ${
-                      directChildCount > 0
-                        ? `<button
-                            type="button"
-                            data-graph-confirm-cascade="${keyEsc}"
-                            onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'cascade')"
-                            class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-red-500/50 hover:bg-red-500/15 text-xs font-semibold text-red-400 whitespace-nowrap transition"
-                          >Delete all (${descendantCount + 1})</button>`
-                        : ''
-                    }`
-                  : `<button
-                      type="button"
-                      onclick="openTopicLinkPickerModal('${keyEsc}')"
-                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
-                    >+ Link</button>
-                    <button
-                      type="button"
-                      data-graph-hierarchy-btn="${keyEsc}"
-                      onclick="openTopicHierarchyPickerModal('${keyEsc}')"
-                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
-                    >Hierarchy</button>
-                    <button
-                      type="button"
-                      onclick="openTopicByPathKey('${keyEsc}')"
-                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap transition"
-                    >Open →</button>
-                    <button
-                      type="button"
-                      data-graph-request-delete="${keyEsc}"
-                      onclick="requestGraphNodeDelete('${keyEsc}')"
-                      title="Delete ${escapeHtml(nodeObj.title)}"
-                      aria-label="Delete ${escapeHtml(nodeObj.title)}"
-                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 inline-flex items-center gap-1 whitespace-nowrap transition"
-                    >
-                      <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                      <span>Delete</span>
-                    </button>`
-              }
-            </div>
-          </div>
-          ${
-            isConfirmingDelete
-              ? directChildCount > 0
-                ? `<p class="text-[11px] text-secondarytext leading-snug">Remove only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong> (${focusedNode.isRootTopic ? `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} as top-level topics` : `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} connected under the parent`}), or delete the whole branch?</p>`
-                : `<p class="text-[11px] text-secondarytext leading-snug">Delete only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong>?</p>`
-              : ''
-          }
-          <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-            <div class="h-full rounded-full ${isStaleNode ? 'bg-mutedtext/75' : stats.isMaxLevel ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${stats.isMaxLevel ? 100 : stats.levelProgressPct}%;"></div>
-          </div>
-          ${renderTopicBacklinksSectionHtml(focusedNode.key)}
-        </div>
-      `;
+      return '';
     }
 
     function buildLocalGraphInspectorHtml(topic, chain, rootKey, graph) {
@@ -28505,31 +28751,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderTopicDetailView(ctx.activeNode, ctx.chain);
     }
 
-    function renderProfileTopics() {
-      const listViewEl = document.getElementById('profile-topics-list-view');
-      const detailViewEl = document.getElementById('profile-topic-detail-view');
+    function renderTopicsListHeaderControls() {
       const filterBarEl = document.getElementById('topics-area-filter-bar');
-      const listEl = document.getElementById('profile-topics-list');
-      const globalGraphEl = document.getElementById('profile-topics-global-graph');
       const modeListBtn = document.getElementById('topics-view-mode-list');
       const modeGraphBtn = document.getElementById('topics-view-mode-graph');
-
-      state.topics.forEach((t) => ensureTopicSkillData(t));
-      state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, state.topicLinks);
-      const ctx = getActiveTopicContext();
-      const activeNode = ctx ? ctx.activeNode : null;
-      if (listViewEl) listViewEl.classList.toggle('hidden', Boolean(activeNode));
-      if (detailViewEl) detailViewEl.classList.toggle('hidden', !activeNode);
-      syncTopicsListFabVisibility();
-      syncTopicDetailFabVisibility();
-
-      if (activeNode) {
-        destroyObsidianGlobalGraph();
-        renderTopicDetailView(activeNode, ctx.chain);
-        return;
-      }
-      destroyObsidianLocalGraph();
-
       const isGraphMode = state.topicsViewMode === 'graph';
       if (modeListBtn && modeGraphBtn) {
         modeListBtn.setAttribute('aria-selected', String(!isGraphMode));
@@ -28571,14 +28796,69 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           })
           .join('');
       }
+    }
+
+    function syncInlineGlobalGraphFromDetail() {
+      if (state.topicsViewMode !== 'graph') return;
+      if (state.activeTab !== 'profile' || state.profileSubView !== 'topics') return;
+      const listViewEl = document.getElementById('profile-topics-list-view');
+      const globalGraphEl = document.getElementById('profile-topics-global-graph');
+      if (!globalGraphEl || globalGraphEl.classList.contains('hidden') || listViewEl?.classList.contains('hidden')) {
+        return;
+      }
+      renderTopicsListHeaderControls();
+      renderGlobalTopicsGraphView();
+    }
+
+    function renderProfileTopics() {
+      const listViewEl = document.getElementById('profile-topics-list-view');
+      const detailViewEl = document.getElementById('profile-topic-detail-view');
+      const listEl = document.getElementById('profile-topics-list');
+      const globalGraphEl = document.getElementById('profile-topics-global-graph');
+
+      state.topics.forEach((t) => ensureTopicSkillData(t));
+      state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, state.topicLinks);
+      const isGraphMode = state.topicsViewMode === 'graph';
+      const ctx = getActiveTopicContext();
+      const activeNode = ctx ? ctx.activeNode : null;
+
+      if (isGraphMode && activeNode && ctx) {
+        const activeKey = ctx.chain.map((n) => String(n.id)).join('>');
+        state.globalGraphSelectedKey = activeKey;
+      }
+
+      if (listViewEl) listViewEl.classList.toggle('hidden', !isGraphMode && Boolean(activeNode));
+      if (detailViewEl) {
+        detailViewEl.classList.toggle('hidden', !activeNode);
+        if (!activeNode) {
+          detailViewEl.removeAttribute('data-global-graph-card');
+          detailViewEl.removeAttribute('data-graph-stale');
+        }
+      }
+      syncTopicsListFabVisibility();
+      syncTopicDetailFabVisibility();
+
+      if (!isGraphMode && activeNode) {
+        destroyObsidianGlobalGraph();
+        renderTopicDetailView(activeNode, ctx.chain, { skipGlobalGraphSync: true });
+        return;
+      }
+
+      renderTopicsListHeaderControls();
 
       if (listEl) listEl.classList.toggle('hidden', isGraphMode);
       if (globalGraphEl) globalGraphEl.classList.toggle('hidden', !isGraphMode);
 
       if (isGraphMode) {
         renderGlobalTopicsGraphView();
+        if (activeNode && ctx) {
+          renderTopicDetailView(activeNode, ctx.chain, { skipGlobalGraphSync: true });
+        } else {
+          destroyObsidianLocalGraph();
+        }
         return;
       }
+      destroyObsidianLocalGraph();
       destroyObsidianGlobalGraph();
 
       if (!listEl) return;
@@ -28730,12 +29010,60 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const globalCallbacks = {
         onSelectNode: (node) => {
-          state.globalGraphSelectedKey = node.key;
+          if (!node) return;
           if (state.pendingGraphDeleteKey !== node.key) {
             state.pendingGraphDeleteKey = null;
           }
+          if (node.isLifeArea) {
+            state.globalGraphSelectedKey = node.key;
+            state.activeTopicId = null;
+            state.topicNavPath = [];
+            state.topicAddModalOpen = false;
+            destroyObsidianLocalGraph();
+            const detailViewEl = document.getElementById('profile-topic-detail-view');
+            if (detailViewEl) {
+              detailViewEl.classList.add('hidden');
+              detailViewEl.removeAttribute('data-global-graph-card');
+              detailViewEl.removeAttribute('data-graph-stale');
+            }
+            syncTopicsListFabVisibility();
+            syncTopicDetailFabVisibility();
+            playSfx('select');
+            refreshPreviewSlot(node.key);
+            return;
+          }
+          const resolved = ProgLogic.findTopicNodeByPath(state.topics, node.pathIds || String(node.key).split('>').filter(Boolean));
+          if (!resolved || !resolved.activeNode || !resolved.rootTopic) {
+            state.globalGraphSelectedKey = node.key;
+            refreshPreviewSlot(node.key);
+            return;
+          }
+          ensureTopicSkillData(resolved.rootTopic);
+          const prevKey =
+            Array.isArray(state.topicNavPath) && state.topicNavPath.length > 0
+              ? state.topicNavPath.map((p) => String(p)).join('>')
+              : state.activeTopicId != null
+                ? String(state.activeTopicId)
+                : null;
+          const switchedNode = prevKey !== node.key;
+          state.globalGraphSelectedKey = node.key;
+          state.activeTopicId = resolved.rootTopic.id;
+          state.topicNavPath = resolved.chain.map((n) => n.id);
+          if (switchedNode) {
+            state.activeTopicTab = 'branches';
+            state.selectedBranchId = null;
+            state.selectedGraphPath = null;
+            state.activeResourceCategory = 'All';
+            state.topicAddModalOpen = false;
+            destroyObsidianLocalGraph();
+          }
+          refreshPreviewSlot(null);
+          const detailViewEl = document.getElementById('profile-topic-detail-view');
+          if (detailViewEl) detailViewEl.classList.remove('hidden');
+          syncTopicsListFabVisibility();
+          syncTopicDetailFabVisibility();
           playSfx('select');
-          refreshPreviewSlot(node.key);
+          renderTopicDetailView(resolved.activeNode, resolved.chain, { skipGlobalGraphSync: true });
         },
         onOpenNode: (node) => {
           state.pendingGraphDeleteKey = null;
@@ -28743,11 +29071,33 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             setTopicAreaFilter(node.lifeArea || node.title);
             return;
           }
+          const activeKey =
+            Array.isArray(state.topicNavPath) && state.topicNavPath.length > 0
+              ? state.topicNavPath.map((p) => String(p)).join('>')
+              : state.activeTopicId != null
+                ? String(state.activeTopicId)
+                : null;
+          if (activeKey === node.key) {
+            document.getElementById('profile-topic-detail-view')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
           openTopicByPathKey(node.key);
         },
         onClearSelection: () => {
           state.globalGraphSelectedKey = null;
           state.pendingGraphDeleteKey = null;
+          state.activeTopicId = null;
+          state.topicNavPath = [];
+          state.topicAddModalOpen = false;
+          destroyObsidianLocalGraph();
+          const detailViewEl = document.getElementById('profile-topic-detail-view');
+          if (detailViewEl) {
+            detailViewEl.classList.add('hidden');
+            detailViewEl.removeAttribute('data-global-graph-card');
+            detailViewEl.removeAttribute('data-graph-stale');
+          }
+          syncTopicsListFabVisibility();
+          syncTopicDetailFabVisibility();
           refreshPreviewSlot(null);
         },
         onCreateLink: (sourceKey, targetKey) => {
@@ -28907,12 +29257,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       ensureTopicSkillData(topic);
       state.activeTopicId = topic.id;
       state.topicNavPath = [topic.id];
+      state.globalGraphSelectedKey = String(topic.id);
+      state.pendingGraphDeleteKey = null;
       state.activeTopicTab = 'branches';
       state.selectedBranchId = null;
       state.selectedGraphPath = null;
       state.activeResourceCategory = 'All';
       state.topicAddModalOpen = false;
-      window.__topicGraphRuntime = null;
+      destroyObsidianLocalGraph();
       renderProfileTopics();
     }
 
@@ -28920,19 +29272,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.selectedBranchId = branchId;
       state.subTopicVideoPlaying = false;
       const ctx = getActiveTopicContext();
-      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain, { skipGlobalGraphSync: true });
     }
 
     function toggleSubTopicVideoPlay() {
       state.subTopicVideoPlaying = !state.subTopicVideoPlaying;
       const ctx = getActiveTopicContext();
-      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain, { skipGlobalGraphSync: true });
     }
 
     function setTopicResourceCategory(cat) {
       state.activeResourceCategory = cat;
       const ctx = getActiveTopicContext();
-      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain, { skipGlobalGraphSync: true });
     }
 
     function normalizeResourceCategory(kind) {
@@ -28944,7 +29296,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       return 'Documents';
     }
 
-    function renderTopicDetailView(topic, chainArg = null) {
+    function renderTopicDetailView(topic, chainArg = null, options = {}) {
       ensureTopicSkillData(topic);
       const ctx = chainArg ? { rootTopic: chainArg[0], activeNode: topic, chain: chainArg } : getActiveTopicContext();
       const chain = ctx ? ctx.chain : [topic];
@@ -28953,6 +29305,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const parentNode = isSubtopic ? chain[chain.length - 2] : null;
       const activeNodeKey = chain.map((n) => String(n.id)).join('>');
       const stats = computeTopicStats(topic, activeNodeKey);
+
+      if (!options?.skipGlobalGraphSync) {
+        syncInlineGlobalGraphFromDetail();
+      }
+      renderTopicDetailHeaderActions(topic, chain, stats);
 
       const backLabelEl = document.getElementById('topic-detail-back-label');
       const breadcrumbsEl = document.getElementById('topic-detail-breadcrumbs');
@@ -30955,6 +31312,75 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           syncProfileActionCounts();
           if (window.InventoryHub?.render) window.InventoryHub.render();
           else window.AICloset?.render?.();
+        }, 80);
+      }
+    }
+
+    function ensureFundsStateReady() {
+      if (window.FundsMoneyPig && typeof window.FundsMoneyPig.normalizeFundsState === 'function') {
+        state.fundsMoneyPig = window.FundsMoneyPig.normalizeFundsState(state.fundsMoneyPig, getTodayDateKey());
+      }
+      return state.fundsMoneyPig;
+    }
+
+    function ensureTimerStateReady() {
+      if (window.TimerBaymax && typeof window.TimerBaymax.normalizeTimerState === 'function') {
+        state.timerBaymax = window.TimerBaymax.normalizeTimerState(state.timerBaymax);
+      }
+      return state.timerBaymax;
+    }
+
+    window.__StructuredFundsHost = {
+      getFundsState: () => ensureFundsStateReady(),
+      setFundsState: (next) => {
+        state.fundsMoneyPig = next;
+      },
+      getTodayKey: () => getTodayDateKey(),
+      saveAndSync: () => {
+        saveState();
+        syncProfileActionCounts();
+      },
+      playSfx: (name) => playSfx(name),
+      showToast: (msg, tone, actionConfig) => showPlannerToast(msg, tone, actionConfig),
+    };
+
+    window.__StructuredTimerHost = {
+      getTimerState: () => ensureTimerStateReady(),
+      setTimerState: (next) => {
+        state.timerBaymax = next;
+      },
+      saveAndSync: () => {
+        saveState();
+        syncProfileActionCounts();
+      },
+      playSfx: (name) => playSfx(name),
+      showToast: (msg, tone, actionConfig) => showPlannerToast(msg, tone, actionConfig),
+    };
+
+    function renderProfileFunds() {
+      ensureFundsStateReady();
+      syncProfileActionCounts();
+      if (window.FundsMoneyPig && typeof window.FundsMoneyPig.render === 'function') {
+        window.FundsMoneyPig.render();
+      } else {
+        setTimeout(() => {
+          ensureFundsStateReady();
+          syncProfileActionCounts();
+          window.FundsMoneyPig?.render?.();
+        }, 80);
+      }
+    }
+
+    function renderProfileTimer() {
+      ensureTimerStateReady();
+      syncProfileActionCounts();
+      if (window.TimerBaymax && typeof window.TimerBaymax.render === 'function') {
+        window.TimerBaymax.render();
+      } else {
+        setTimeout(() => {
+          ensureTimerStateReady();
+          syncProfileActionCounts();
+          window.TimerBaymax?.render?.();
         }, 80);
       }
     }
@@ -33756,6 +34182,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         { id: 'routines', label: 'Routines (Notes & Automate)' },
         { id: 'inventory', label: 'Inventory' },
         { id: 'prompts', label: 'Reflection Prompts' },
+        { id: 'funds', label: 'Funds (MoneyPig)' },
+        { id: 'timer', label: 'Timer' },
         { id: 'settings', label: 'Settings' },
       ];
       const activeSub = state.profileSubView || 'main';
@@ -34700,6 +35128,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
   <script type="module" src="/google-integrations.js"></script>
   <script type="module" src="/ai-closet-logic.js"></script>
   <script type="module" src="/inventory-hub-logic.js"></script>
+  <script type="module" src="/funds-moneypig-logic.js"></script>
+  <script type="module" src="/timer-baymax-logic.js"></script>
   <script type="module" src="/topic-resources-logic.js"></script>
   <script type="module" src="/obsidian-graph-engine.js"></script>
 </body>

@@ -38,6 +38,8 @@ const BLOCKED_FILES = new Set([
   '/task-batch-swipe-logic.test.mjs',
   '/ai-closet-logic.test.mjs',
   '/inventory-hub-logic.test.mjs',
+  '/funds-moneypig-logic.test.mjs',
+  '/timer-baymax-logic.test.mjs',
   '/topic-resources-logic.test.mjs',
 ]);
 
