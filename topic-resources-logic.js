@@ -625,6 +625,7 @@ export function ingestExternalResourceEntries(topics, entries, options = {}) {
       topicTitle: entry.topicTitle,
     });
 
+    const existingRootIds = new Set(topics.map((t) => String(t?.id)));
     if (!resolved && entry.createTopicTitle) {
       const newTitle = String(entry.createTopicTitle).trim().slice(0, 80);
       if (newTitle) {
@@ -632,8 +633,11 @@ export function ingestExternalResourceEntries(topics, entries, options = {}) {
         if (existingByName) {
           resolved = existingByName;
         } else {
+          let uniqueTopicId = nowTs;
+          while (existingRootIds.has(String(uniqueTopicId))) uniqueTopicId += 1;
+          existingRootIds.add(String(uniqueTopicId));
           const newTopic = {
-            id: nowTs,
+            id: uniqueTopicId,
             title: newTitle,
             lifeArea: String(entry.createLifeArea || 'Knowledge'),
             createdAt: todayKey,
@@ -664,8 +668,14 @@ export function ingestExternalResourceEntries(topics, entries, options = {}) {
             pathIds: [...resolved.pathIds, String(existingBranch.id)],
           };
         } else {
+          const siblingBranchIds = new Set(resolved.node.branches.map((b) => String(b?.id)));
+          let branchId = `b-${nowTs}`;
+          let bump = 1;
+          while (siblingBranchIds.has(branchId)) {
+            branchId = `b-${nowTs}-${bump++}`;
+          }
           const branch = {
-            id: `b-${nowTs}`,
+            id: branchId,
             title: branchTitle,
             lifeArea: resolved.rootTopic.lifeArea || 'Knowledge',
             createdAt: todayKey,

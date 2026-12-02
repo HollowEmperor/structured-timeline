@@ -62,6 +62,174 @@ export function formatTopicCreatedDate(dateKey) {
   return `${SHORT_MONTHS[monthIdx]} ${day}, ${year}`;
 }
 
+export function getTopicDateGapDays(prevDateKey, todayKey) {
+  if (!isValidTopicDateKey(prevDateKey) || !isValidTopicDateKey(todayKey)) return 0;
+  const [py, pm, pd] = String(prevDateKey).split('-').map(Number);
+  const [ty, tm, td] = String(todayKey).split('-').map(Number);
+  const d1 = new Date(py, pm - 1, pd).getTime();
+  const d2 = new Date(ty, tm - 1, td).getTime();
+  return Math.round((d2 - d1) / 86400000);
+}
+
+export function buildTopicProgressDateIndex(topicProgressLog = [], todayKey = getLocalTodayDateKey()) {
+  const latestByTopicId = new Map();
+  const latestBySkillKey = new Map();
+  const safeToday = isValidTopicDateKey(todayKey) ? todayKey : getLocalTodayDateKey();
+  const logs = Array.isArray(topicProgressLog) ? topicProgressLog : [];
+
+  for (const entry of logs) {
+    if (!entry || typeof entry !== 'object') continue;
+    const dk = String(entry.dateKey || '');
+    if (!isValidTopicDateKey(dk) || dk > safeToday) continue;
+    const tid = entry.topicId != null ? String(entry.topicId) : '';
+    if (!tid) continue;
+
+    const prevRoot = latestByTopicId.get(tid);
+    if (!prevRoot || dk > prevRoot) {
+      latestByTopicId.set(tid, dk);
+    }
+
+    if (entry.skillTitle) {
+      const sk = `${tid}::${String(entry.skillTitle).trim().toLowerCase()}`;
+      const prevSkill = latestBySkillKey.get(sk);
+      if (!prevSkill || dk > prevSkill) {
+        latestBySkillKey.set(sk, dk);
+      }
+    }
+  }
+
+  return { latestByTopicId, latestBySkillKey };
+}
+
+function collectNodeTitlesAndStampDates(node, todayKey, outTitles, outDates, signals = null) {
+  if (!node || typeof node !== 'object') return;
+  if (node.title) outTitles.push(String(node.title).trim().toLowerCase());
+  for (const field of ['lastProgressDateKey', 'lastCompletedDateKey']) {
+    const dk = node[field];
+    if (isValidTopicDateKey(dk) && dk <= todayKey) {
+      outDates.push(dk);
+    }
+  }
+  if (signals) {
+    const mc = countDirectNodeMilestones(node);
+    signals.directTotal += mc.directTotal;
+    signals.directDone += mc.directDone;
+    const drills = Array.isArray(node.drills) ? node.drills : [];
+    for (const d of drills) {
+      if (!d || typeof d !== 'object') continue;
+      signals.directTotal += 1;
+      if (d.done || (Number(d.count) || 0) > 0) signals.directDone += 1;
+    }
+    const resources = Array.isArray(node.resources) ? node.resources : [];
+    for (const r of resources) {
+      if (!r || typeof r !== 'object') continue;
+      if (Array.isArray(r.items) && r.items.length > 0) {
+        signals.directTotal += r.items.length;
+        signals.directDone += r.items.filter((it) => it && it.done).length;
+      } else if (r.done) {
+        signals.directTotal += 1;
+        signals.directDone += 1;
+      }
+    }
+  }
+  const kids = getDirectChildNodes(node);
+  for (const kid of kids) {
+    collectNodeTitlesAndStampDates(kid, todayKey, outTitles, outDates, signals);
+  }
+}
+
+export function computeTopicNodeStaleInfo(node, options = {}) {
+  const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+  const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+  if (!node || typeof node !== 'object') {
+    return { isStale: false, staleReason: null, idleDays: 0, lastProgressDateKey: null, referenceDateKey: null, staleThresholdDays: staleDays };
+  }
+
+  const stats = options.stats || null;
+  const isMastered = Boolean(
+    (stats && (stats.isMaxLevel || stats.rawCompletionPct >= 100)) ||
+    node.status === 'mastered'
+  );
+  if (isMastered) {
+    return { isStale: false, staleReason: 'mastered', idleDays: 0, lastProgressDateKey: null, referenceDateKey: null, staleThresholdDays: staleDays };
+  }
+
+  const titles = [];
+  const dates = [];
+  const signals = { directTotal: 0, directDone: 0 };
+  collectNodeTitlesAndStampDates(node, todayKey, titles, dates, signals);
+
+  const pathIds = Array.isArray(options.pathIds) && options.pathIds.length > 0 ? options.pathIds : [node.id];
+  const rootId = pathIds[0] != null ? String(pathIds[0]) : '';
+  const isRootNode = options.isRoot != null ? Boolean(options.isRoot) : pathIds.length <= 1;
+  const logIndex =
+    options.progressDateIndex ||
+    (Array.isArray(options.topicProgressLog) ? buildTopicProgressDateIndex(options.topicProgressLog, todayKey) : null);
+
+  if (logIndex && rootId) {
+    if (isRootNode) {
+      const rootLogDate = logIndex.latestByTopicId.get(rootId);
+      if (rootLogDate) dates.push(rootLogDate);
+    } else {
+      for (const t of titles) {
+        const skDate = logIndex.latestBySkillKey.get(`${rootId}::${t}`);
+        if (skDate) dates.push(skDate);
+      }
+    }
+  }
+
+  let latestProgressDateKey = null;
+  for (const dk of dates) {
+    if (!latestProgressDateKey || dk > latestProgressDateKey) {
+      latestProgressDateKey = dk;
+    }
+  }
+
+  const fallbackCreatedAt = isValidTopicDateKey(node.createdAt)
+    ? node.createdAt
+    : isValidTopicDateKey(options.fallbackCreatedAt)
+      ? options.fallbackCreatedAt
+      : null;
+
+  const totalMilestonesCount = stats ? Number(stats.totalMilestones || 0) : 0;
+  const doneMilestonesCount = stats ? Number(stats.doneMilestones || 0) : 0;
+  const hasAnyItem = totalMilestonesCount > 0 || signals.directTotal > 0;
+  const hasRecordedProgress = Boolean(latestProgressDateKey) || doneMilestonesCount > 0 || signals.directDone > 0;
+
+  const referenceDateKey = latestProgressDateKey || fallbackCreatedAt;
+  const idleDays = referenceDateKey ? Math.max(0, getTopicDateGapDays(referenceDateKey, todayKey)) : 0;
+
+  if (!hasAnyItem && !hasRecordedProgress) {
+    return {
+      isStale: true,
+      staleReason: 'no_milestones',
+      idleDays,
+      lastProgressDateKey: null,
+      referenceDateKey,
+      staleThresholdDays: staleDays,
+    };
+  }
+  if (!hasRecordedProgress) {
+    return {
+      isStale: true,
+      staleReason: 'no_progress',
+      idleDays,
+      lastProgressDateKey: null,
+      referenceDateKey,
+      staleThresholdDays: staleDays,
+    };
+  }
+  const isIdleStale = Boolean(referenceDateKey && idleDays > staleDays);
+  return {
+    isStale: isIdleStale,
+    staleReason: isIdleStale ? 'idle' : 'active',
+    idleDays,
+    lastProgressDateKey: latestProgressDateKey,
+    referenceDateKey,
+    staleThresholdDays: staleDays,
+  };
+}
+
 export function normalizeLifeArea(area, lifeAreas = DEFAULT_LIFE_AREAS) {
   const val = String(area || '').trim().toLowerCase();
   const match = lifeAreas.find((a) => a.toLowerCase() === val);
@@ -286,6 +454,336 @@ export function getLinkedNodesForKey(topics, links, sourceKey) {
     results.push({ link, key: otherKey, entry });
   }
   return results;
+}
+
+/**
+ * Reparents a topic or sub-topic in the hierarchy while rewriting all affected
+ * cross-link keys (and nested descendant keys) safely without cycles:
+ * - Target `area:<Name>` reassigns a root topic's Area of Life, or promotes a sub-topic to a root topic in that Area.
+ * - Target `<topicOrBranchKey>` nests source (and its subtree) as a branch under target.
+ */
+export function reparentTopicNode(topics, links, sourceKey, targetKey, options = {}) {
+  const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
+  const srcKeyStr = String(sourceKey || '').trim();
+  const dstKeyStr = String(targetKey || '').trim();
+  const clonedTopics = JSON.parse(JSON.stringify(Array.isArray(topics) ? topics : []));
+  const safeLinks = Array.isArray(links) ? links : [];
+
+  if (!srcKeyStr || !dstKeyStr || srcKeyStr.startsWith('area:')) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'invalid_source' };
+  }
+
+  const idx = indexAllTopicNodes(clonedTopics);
+  const srcEntry = idx.byKey.get(srcKeyStr);
+  if (!srcEntry) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+  }
+
+  const remapCrossLinks = (oldPrefix, newPrefix) => {
+    const remapKey = (k) => {
+      const ks = String(k || '');
+      if (ks === oldPrefix) return newPrefix;
+      if (ks.startsWith(`${oldPrefix}>`)) return newPrefix + ks.slice(oldPrefix.length);
+      return ks;
+    };
+    const remapped = safeLinks.map((l) => (l && typeof l === 'object' ? { ...l, a: remapKey(l.a), b: remapKey(l.b) } : l));
+    return sanitizeTopicLinks(clonedTopics, remapped);
+  };
+
+  if (dstKeyStr.startsWith('area:')) {
+    const areaName = normalizeLifeArea(dstKeyStr.slice(5), lifeAreas);
+    if (srcEntry.isRootTopic) {
+      if (srcEntry.lifeArea === areaName) {
+        return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'already_in_area' };
+      }
+      srcEntry.node.lifeArea = areaName;
+      ensureTopicTreeSchema(srcEntry.node, areaName, lifeAreas, srcEntry.node.createdAt);
+      return {
+        topics: clonedTopics,
+        links: sanitizeTopicLinks(clonedTopics, safeLinks),
+        changed: true,
+        action: 'assigned_area',
+        oldKey: srcKeyStr,
+        newKey: srcKeyStr,
+        movedTitle: srcEntry.title,
+        targetTitle: areaName,
+      };
+    }
+
+    const parentEntry = idx.byKey.get(srcEntry.parentKey);
+    if (!parentEntry || !Array.isArray(parentEntry.node.branches)) {
+      return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'parent_missing' };
+    }
+    const targetChildId = String(srcEntry.id);
+    const branchIdx = parentEntry.node.branches.findIndex((b) => String(b.id) === targetChildId);
+    if (branchIdx < 0) {
+      return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+    }
+    const [detachedNode] = parentEntry.node.branches.splice(branchIdx, 1);
+
+    const rootIds = new Set(clonedTopics.map((t) => String(t.id)));
+    if (rootIds.has(String(detachedNode.id))) {
+      const isNum = typeof detachedNode.id === 'number' || /^\d+$/.test(String(detachedNode.id));
+      detachedNode.id = isNum
+        ? Math.max(1, ...clonedTopics.map((t) => Number(t.id) || 0)) + 1
+        : `${detachedNode.id}-${Date.now()}`;
+    }
+    detachedNode.lifeArea = areaName;
+    ensureTopicTreeSchema(detachedNode, areaName, lifeAreas, detachedNode.createdAt);
+    clonedTopics.push(detachedNode);
+
+    const newRootKey = String(detachedNode.id);
+    return {
+      topics: clonedTopics,
+      links: remapCrossLinks(srcKeyStr, newRootKey),
+      changed: true,
+      action: 'promoted_topic',
+      oldKey: srcKeyStr,
+      newKey: newRootKey,
+      movedTitle: detachedNode.title || 'Untitled',
+      targetTitle: areaName,
+    };
+  }
+
+  if (srcKeyStr === dstKeyStr) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'self' };
+  }
+  if (dstKeyStr.startsWith(`${srcKeyStr}>`)) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'descendant_cycle' };
+  }
+  if (srcEntry.parentKey === dstKeyStr) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'already_parent' };
+  }
+  const dstEntry = idx.byKey.get(dstKeyStr);
+  if (!dstEntry) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'target_not_found' };
+  }
+
+  let detachedNode = null;
+  if (srcEntry.isRootTopic) {
+    const rIdx = clonedTopics.findIndex((t) => String(t.id) === String(srcEntry.id));
+    if (rIdx >= 0) [detachedNode] = clonedTopics.splice(rIdx, 1);
+  } else {
+    const oldParent = idx.byKey.get(srcEntry.parentKey);
+    if (oldParent && Array.isArray(oldParent.node.branches)) {
+      const bIdx = oldParent.node.branches.findIndex((b) => String(b.id) === String(srcEntry.id));
+      if (bIdx >= 0) [detachedNode] = oldParent.node.branches.splice(bIdx, 1);
+    }
+  }
+  if (!detachedNode) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+  }
+
+  if (!Array.isArray(dstEntry.node.branches)) dstEntry.node.branches = [];
+  const siblingIds = new Set(dstEntry.node.branches.map((b) => String(b.id)));
+  if (siblingIds.has(String(detachedNode.id))) {
+    detachedNode.id = `${detachedNode.id}-${Date.now()}`;
+  }
+  detachedNode.tier = Math.max(1, dstEntry.depth + 1);
+  if (!detachedNode.status) detachedNode.status = 'unlocked';
+  if (!Array.isArray(detachedNode.drills)) detachedNode.drills = [];
+  detachedNode.lifeArea = dstEntry.lifeArea;
+  ensureTopicTreeSchema(detachedNode, dstEntry.lifeArea, lifeAreas, detachedNode.createdAt);
+  dstEntry.node.branches.push(detachedNode);
+
+  const newSubKey = `${dstKeyStr}>${String(detachedNode.id)}`;
+  return {
+    topics: clonedTopics,
+    links: remapCrossLinks(srcKeyStr, newSubKey),
+    changed: true,
+    action: 'reparented',
+    oldKey: srcKeyStr,
+    newKey: newSubKey,
+    movedTitle: detachedNode.title || 'Untitled',
+    targetTitle: dstEntry.title || 'Untitled',
+  };
+}
+
+/**
+ * Ensures every root topic and sibling branch at every depth has a distinct string ID,
+ * remapping cross-link keys safely so batch-imported nodes never collide on delete.
+ */
+export function repairDuplicateTopicTreeIds(topics, links = []) {
+  const safeTopics = Array.isArray(topics) ? JSON.parse(JSON.stringify(topics)) : [];
+  const safeLinks = Array.isArray(links) ? links : [];
+  const keyReplacements = [];
+  let seq = 1;
+
+  const allocUniqueId = (baseId, usedSet, isBranch = false) => {
+    const clean = String(baseId ?? '').trim();
+    if (clean && !usedSet.has(clean)) {
+      usedSet.add(clean);
+      return baseId;
+    }
+    const prefix = isBranch ? `b-${clean || 'sub'}` : clean || 'topic';
+    let candidate;
+    do {
+      candidate = `${prefix}-u${seq++}`;
+    } while (usedSet.has(candidate));
+    usedSet.add(candidate);
+    return candidate;
+  };
+
+  function repairChildren(list, parentPrefix) {
+    if (!Array.isArray(list)) return;
+    const seen = new Set();
+    for (const node of list) {
+      if (!node || typeof node !== 'object') continue;
+      const oldIdStr = node.id != null ? String(node.id) : '';
+      const nextId = allocUniqueId(node.id, seen, Boolean(parentPrefix));
+      const newIdStr = String(nextId);
+      const oldKey = parentPrefix ? `${parentPrefix}>${oldIdStr}` : oldIdStr;
+      const newKey = parentPrefix ? `${parentPrefix}>${newIdStr}` : newIdStr;
+      if (newIdStr !== oldIdStr) {
+        node.id = nextId;
+        if (oldIdStr) keyReplacements.push([oldKey, newKey]);
+      }
+      if (Array.isArray(node.branches)) repairChildren(node.branches, newKey);
+    }
+  }
+
+  repairChildren(safeTopics, '');
+
+  if (keyReplacements.length === 0) {
+    return { topics: safeTopics, links: sanitizeTopicLinks(safeTopics, safeLinks), repairedCount: 0 };
+  }
+
+  const remapKey = (rawKey) => {
+    let cur = String(rawKey || '');
+    for (const [oldPfx, newPfx] of keyReplacements) {
+      if (cur === oldPfx) {
+        cur = newPfx;
+        break;
+      }
+      if (cur.startsWith(`${oldPfx}>`)) {
+        cur = newPfx + cur.slice(oldPfx.length);
+        break;
+      }
+    }
+    return cur;
+  };
+  const remapped = safeLinks.map((l) => (l && typeof l === 'object' ? { ...l, a: remapKey(l.a), b: remapKey(l.b) } : l));
+  return {
+    topics: safeTopics,
+    links: sanitizeTopicLinks(safeTopics, remapped),
+    repairedCount: keyReplacements.length,
+  };
+}
+
+/**
+ * Deletes a single node by path key (`rootId` or `rootId>branchId>...`).
+ * - `mode: 'node_only'` (default): removes ONLY the target node and promotes any child branches up
+ *   to the deleted node's parent level (preserving all milestones, sub-skills & cross-links).
+ * - `mode: 'cascade'`: removes the target node along with its entire downstream subtree.
+ */
+export function deleteTopicNode(topics, links = [], targetKey = '', options = {}) {
+  const mode = options.mode === 'cascade' ? 'cascade' : 'node_only';
+  const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
+  const keyStr = Array.isArray(targetKey) ? targetKey.map((p) => String(p)).join('>') : String(targetKey || '').trim();
+  const ids = keyStr.split('>').filter(Boolean);
+  const clonedTopics = JSON.parse(JSON.stringify(Array.isArray(topics) ? topics : []));
+  const safeLinks = Array.isArray(links) ? links : [];
+
+  if (ids.length === 0 || keyStr.startsWith('area:')) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'invalid_target' };
+  }
+
+  let containerArr = clonedTopics;
+  let parentCtx = null;
+  if (ids.length >= 2) {
+    parentCtx = findTopicNodeByPath(clonedTopics, ids.slice(0, -1));
+    if (!parentCtx || !Array.isArray(parentCtx.activeNode?.branches)) {
+      return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'not_found' };
+    }
+    containerArr = parentCtx.activeNode.branches;
+  }
+
+  const targetIdStr = String(ids[ids.length - 1]);
+  const matchIdx = containerArr.findIndex((n) => n && String(n.id) === targetIdStr);
+  if (matchIdx < 0) {
+    return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'not_found' };
+  }
+
+  const [deletedNode] = containerArr.splice(matchIdx, 1);
+  const children = Array.isArray(deletedNode.branches) ? deletedNode.branches : [];
+  const promotedMappings = [];
+
+  if (mode === 'node_only' && children.length > 0) {
+    const usedIds = new Set(containerArr.map((n) => (n && n.id != null ? String(n.id) : '')).filter(Boolean));
+    const inheritedArea =
+      ids.length === 1
+        ? normalizeLifeArea(deletedNode.lifeArea || deletedNode.category, lifeAreas)
+        : normalizeLifeArea(parentCtx.rootTopic?.lifeArea || 'Knowledge', lifeAreas);
+    const parentPrefix = ids.length === 1 ? '' : ids.slice(0, -1).join('>');
+
+    children.forEach((child, cIdx) => {
+      if (!child || typeof child !== 'object') return;
+      const oldChildIdStr = String(child.id);
+      const oldChildKey = `${keyStr}>${oldChildIdStr}`;
+
+      if (!child.id || usedIds.has(oldChildIdStr)) {
+        if (ids.length === 1) {
+          const isNum = typeof child.id === 'number' || /^\d+$/.test(oldChildIdStr);
+          if (isNum) {
+            let maxNum = 1;
+            usedIds.forEach((idVal) => {
+              const n = Number(idVal);
+              if (Number.isFinite(n) && n >= maxNum) maxNum = n + 1;
+            });
+            child.id = maxNum;
+          } else {
+            let suffix = cIdx + 1;
+            while (usedIds.has(`${oldChildIdStr || 'topic'}-${suffix}`)) suffix += 1;
+            child.id = `${oldChildIdStr || 'topic'}-${suffix}`;
+          }
+        } else {
+          let suffix = cIdx + 1;
+          while (usedIds.has(`${oldChildIdStr || 'b'}-${suffix}`)) suffix += 1;
+          child.id = `${oldChildIdStr || 'b'}-${suffix}`;
+        }
+      }
+      usedIds.add(String(child.id));
+
+      if (ids.length >= 2) {
+        child.tier = Math.max(1, ids.length - 1);
+      }
+      child.lifeArea = inheritedArea;
+      ensureTopicTreeSchema(child, inheritedArea, lifeAreas, child.createdAt);
+      containerArr.splice(matchIdx + cIdx, 0, child);
+
+      const newChildKey = parentPrefix ? `${parentPrefix}>${String(child.id)}` : String(child.id);
+      promotedMappings.push({ oldKey: oldChildKey, newKey: newChildKey });
+    });
+  }
+
+  const remapKey = (rawKey) => {
+    const ks = String(rawKey || '');
+    for (const m of promotedMappings) {
+      if (ks === m.oldKey) return m.newKey;
+      if (ks.startsWith(`${m.oldKey}>`)) return m.newKey + ks.slice(m.oldKey.length);
+    }
+    return ks;
+  };
+  const nextLinksRaw = [];
+  for (const l of safeLinks) {
+    if (!l || typeof l !== 'object') continue;
+    const mappedA = remapKey(l.a);
+    const mappedB = remapKey(l.b);
+    if (mappedA === keyStr || mappedB === keyStr) continue;
+    if (mode === 'cascade' && (mappedA.startsWith(`${keyStr}>`) || mappedB.startsWith(`${keyStr}>`))) continue;
+    nextLinksRaw.push({ ...l, a: mappedA, b: mappedB });
+  }
+
+  return {
+    topics: clonedTopics,
+    links: sanitizeTopicLinks(clonedTopics, nextLinksRaw),
+    deleted: true,
+    mode,
+    deletedKey: keyStr,
+    deletedTitle: deletedNode.title || 'Untitled',
+    promotedCount: promotedMappings.length,
+    promotedKeys: promotedMappings.map((m) => m.newKey),
+  };
 }
 
 function countDirectNodeMilestones(node) {
@@ -787,6 +1285,9 @@ export function buildTopicSkillGraph(rootNode, rootPath = [], options = {}) {
   const hasLinksContext = Boolean(allTopics && topicLinks.length > 0);
   const globalIndex = hasLinksContext ? indexAllTopicNodes(allTopics) : null;
   const cleanedLinks = hasLinksContext ? sanitizeTopicLinks(allTopics, topicLinks) : [];
+  const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+  const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+  const progressDateIndex = buildTopicProgressDateIndex(options.topicProgressLog, todayKey);
 
   const basePath = Array.isArray(rootPath) && rootPath.length > 0 ? rootPath.map((id) => id) : [rootNode.id];
   const nodes = [];
@@ -829,6 +1330,15 @@ export function buildTopicSkillGraph(rootNode, rootPath = [], options = {}) {
 
     const isMastered = stats.isMaxLevel || node.status === 'mastered';
     const isUnlocked = depth === 0 || isMastered || node.status === 'unlocked' || stats.doneMilestones > 0;
+    const staleInfo = computeTopicNodeStaleInfo(node, {
+      todayKey,
+      staleDays,
+      stats,
+      pathIds,
+      isRoot: pathIds.length <= 1,
+      progressDateIndex,
+      fallbackCreatedAt: rootNode.createdAt,
+    });
 
     const gNode = {
       key,
@@ -836,9 +1346,14 @@ export function buildTopicSkillGraph(rootNode, rootPath = [], options = {}) {
       title: node.title || 'Untitled',
       depth,
       isRoot: depth === 0,
+      isRootTopic: pathIds.length <= 1,
       isExternal: false,
       externalOrigin: '',
       createdAt: isValidTopicDateKey(node.createdAt) ? node.createdAt : '',
+      lastProgressDateKey: staleInfo.lastProgressDateKey,
+      isStale: staleInfo.isStale,
+      staleReason: staleInfo.staleReason,
+      idleDays: staleInfo.idleDays,
       parentKey,
       pathIds: [...pathIds],
       status: isMastered ? 'mastered' : isUnlocked ? 'unlocked' : 'locked',
@@ -941,6 +1456,15 @@ export function buildTopicSkillGraph(rootNode, rootPath = [], options = {}) {
         _cleanedLinks: cleanedLinks,
       });
       const isMastered = stats.isMaxLevel || entry.node.status === 'mastered';
+      const extStaleInfo = computeTopicNodeStaleInfo(entry.node, {
+        todayKey,
+        staleDays,
+        stats,
+        pathIds: entry.pathIds,
+        isRoot: entry.isRootTopic,
+        progressDateIndex,
+        fallbackCreatedAt: entry.createdAt,
+      });
 
       const extNode = {
         key: extKey,
@@ -953,6 +1477,10 @@ export function buildTopicSkillGraph(rootNode, rootPath = [], options = {}) {
         externalOrigin: entry.isRootTopic ? entry.lifeArea : entry.rootTopicTitle,
         breadcrumb: entry.breadcrumb,
         createdAt: entry.createdAt,
+        lastProgressDateKey: extStaleInfo.lastProgressDateKey,
+        isStale: extStaleInfo.isStale,
+        staleReason: extStaleInfo.staleReason,
+        idleDays: extStaleInfo.idleDays,
         parentKey: null,
         pathIds: [...entry.pathIds],
         status: isMastered ? 'mastered' : 'unlocked',
@@ -1087,21 +1615,30 @@ export function buildGlobalTopicsGraph(topics, topicLinks = [], options = {}) {
   const width = Number(options.width) || 560;
   const height = Number(options.height) || 380;
   const areaFilter = options.areaFilter && options.areaFilter !== 'All' ? String(options.areaFilter) : 'All';
+  const includeLifeAreas = Boolean(options.includeLifeAreas);
+  const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
   const cx = width / 2;
   const cy = height / 2;
 
   const safeTopics = Array.isArray(topics) ? topics : [];
-  if (safeTopics.length === 0) {
+  if (safeTopics.length === 0 && (!includeLifeAreas || areaFilter !== 'All')) {
     return { width, height, nodes: [], edges: [], crossLinkCount: 0 };
   }
 
   const globalIndex = indexAllTopicNodes(safeTopics);
   const cleanedLinks = sanitizeTopicLinks(safeTopics, topicLinks);
+  const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+  const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+  const progressDateIndex = buildTopicProgressDateIndex(options.topicProgressLog, todayKey);
 
   const primaryTopics =
     areaFilter === 'All'
       ? safeTopics
-      : safeTopics.filter((t) => normalizeLifeArea(t.lifeArea || t.category) === areaFilter);
+      : safeTopics.filter((t) => normalizeLifeArea(t.lifeArea || t.category, lifeAreas) === areaFilter);
+
+  if (areaFilter !== 'All' && primaryTopics.length === 0) {
+    return { width, height, nodes: [], edges: [], crossLinkCount: 0 };
+  }
 
   const includedKeys = new Set();
   const nodes = [];
@@ -1120,6 +1657,15 @@ export function buildGlobalTopicsGraph(topics, topicLinks = [], options = {}) {
     const children = getDirectChildNodes(entry.node);
     const isMastered = stats.isMaxLevel || entry.node.status === 'mastered';
     const isUnlocked = entry.isRootTopic || isMastered || entry.node.status === 'unlocked' || stats.doneMilestones > 0;
+    const staleInfo = computeTopicNodeStaleInfo(entry.node, {
+      todayKey,
+      staleDays,
+      stats,
+      pathIds: entry.pathIds,
+      isRoot: entry.isRootTopic,
+      progressDateIndex,
+      fallbackCreatedAt: entry.createdAt,
+    });
 
     const gNode = {
       key: entry.key,
@@ -1133,6 +1679,10 @@ export function buildGlobalTopicsGraph(topics, topicLinks = [], options = {}) {
       lifeArea: entry.lifeArea,
       breadcrumb: entry.breadcrumb,
       createdAt: entry.createdAt,
+      lastProgressDateKey: staleInfo.lastProgressDateKey,
+      isStale: staleInfo.isStale,
+      staleReason: staleInfo.staleReason,
+      idleDays: staleInfo.idleDays,
       parentKey: entry.parentKey,
       pathIds: [...entry.pathIds],
       status: isMastered ? 'mastered' : isUnlocked ? 'unlocked' : 'locked',
@@ -1247,6 +1797,101 @@ export function buildGlobalTopicsGraph(topics, topicLinks = [], options = {}) {
     }
   }
 
+  // Optionally add top-level Areas of Life hubs connected to their primary topics
+  if (includeLifeAreas) {
+    const areaProgressList = computeAreasOfLifeProgress(safeTopics, lifeAreas, cleanedLinks);
+    const areaProgressMap = new Map(areaProgressList.map((a) => [a.label, a]));
+    const targetAreas = areaFilter === 'All' ? lifeAreas : [normalizeLifeArea(areaFilter, lifeAreas)];
+    const areaRingR = Math.min(width, height) * 0.34;
+
+    targetAreas.forEach((areaLabel, aIdx) => {
+      const areaKey = `area:${areaLabel}`;
+      if (nodeByKey.has(areaKey)) return;
+      const stat = areaProgressMap.get(areaLabel) || {
+        label: areaLabel,
+        linearSum: 0,
+        barPct: 0,
+        topicCount: 0,
+        doneMilestones: 0,
+        totalMilestones: 0,
+      };
+      const attachedTopics = primaryTopics
+        .map((t) => nodeByKey.get(String(t.id)))
+        .filter((gNode) => gNode && normalizeLifeArea(gNode.lifeArea, lifeAreas) === areaLabel);
+
+      let ax = cx;
+      let ay = cy;
+      if (attachedTopics.length > 0) {
+        const avgX = attachedTopics.reduce((s, n) => s + n.x, 0) / attachedTopics.length;
+        const avgY = attachedTopics.reduce((s, n) => s + n.y, 0) / attachedTopics.length;
+        const dx = avgX - cx;
+        const dy = avgY - cy;
+        const mag = Math.hypot(dx, dy);
+        if (mag > 4) {
+          ax = avgX + (dx / mag) * 48;
+          ay = avgY + (dy / mag) * 48;
+        } else {
+          const fallbackA = -Math.PI / 2 + (aIdx / Math.max(1, targetAreas.length)) * Math.PI * 2;
+          ax = cx + Math.cos(fallbackA) * areaRingR;
+          ay = cy + Math.sin(fallbackA) * areaRingR;
+        }
+      } else {
+        const angle = -Math.PI / 2 + (aIdx / Math.max(1, targetAreas.length)) * Math.PI * 2;
+        ax = cx + Math.cos(angle) * areaRingR;
+        ay = cy + Math.sin(angle) * areaRingR;
+      }
+
+      const areaNode = {
+        key: areaKey,
+        id: areaKey,
+        title: areaLabel,
+        depth: -1,
+        isRoot: false,
+        isRootTopic: false,
+        isLifeArea: true,
+        isExternal: false,
+        externalOrigin: '',
+        lifeArea: areaLabel,
+        breadcrumb: [areaLabel],
+        createdAt: '',
+        parentKey: null,
+        pathIds: [areaKey],
+        status: stat.topicCount > 0 && stat.barPct >= 100 ? 'mastered' : stat.topicCount > 0 ? 'unlocked' : 'locked',
+        level: 0,
+        isMaxLevel: false,
+        rawCompletionPct: Math.round(stat.linearSum || 0),
+        barPct: Math.round(stat.barPct || 0),
+        topicCount: stat.topicCount || 0,
+        doneMilestones: stat.doneMilestones || 0,
+        totalMilestones: stat.totalMilestones || 0,
+        childCount: attachedTopics.length,
+        degree: attachedTopics.length,
+        x: ax,
+        y: ay,
+        vx: 0,
+        vy: 0,
+        radius: Math.max(11, Math.min(16, 11 + Math.sqrt(attachedTopics.length) * 1.4)),
+      };
+      nodes.push(areaNode);
+      nodeByKey.set(areaKey, areaNode);
+      includedKeys.add(areaKey);
+
+      attachedTopics.forEach((topicG) => {
+        topicG.degree += 1;
+        edges.push({
+          id: `${areaKey}->${topicG.key}`,
+          source: areaKey,
+          target: topicG.key,
+          edgeType: 'area',
+          sourceDepth: -1,
+          targetDepth: 0,
+          mastered: areaNode.status === 'mastered' && topicG.status === 'mastered',
+          active: true,
+        });
+      });
+    });
+  }
+
   // Force-directed relaxation tuned for multi-cluster Obsidian global constellations
   const padX = 44;
   const padY = 34;
@@ -1286,8 +1931,8 @@ export function buildGlobalTopicsGraph(topics, topicLinks = [], options = {}) {
       const dx = dst.x - src.x;
       const dy = dst.y - src.y;
       const dist = Math.max(1, Math.hypot(dx, dy));
-      const idealLen = edge.edgeType === 'cross' ? 96 : edge.targetDepth === 1 ? 66 : 50;
-      const spring = edge.edgeType === 'cross' ? 0.04 : 0.095;
+      const idealLen = edge.edgeType === 'area' ? 104 : edge.edgeType === 'cross' ? 96 : edge.targetDepth === 1 ? 66 : 50;
+      const spring = edge.edgeType === 'area' ? 0.065 : edge.edgeType === 'cross' ? 0.04 : 0.095;
       const pull = (dist - idealLen) * spring;
       const fx = (dx / dist) * pull;
       const fy = (dy / dist) * pull;

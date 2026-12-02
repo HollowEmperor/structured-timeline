@@ -1,0 +1,8 @@
+{
+  "appId": "com.hollowemperor.structuredtimeline",
+  "appName": "Structured Timeline",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}

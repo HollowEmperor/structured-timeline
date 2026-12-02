@@ -25,6 +25,7 @@ import {
   sanitizeTopicLinks,
   getLinkedNodesForKey,
   buildGlobalTopicsGraph,
+  computeTopicNodeStaleInfo,
 } from './progress-system-logic.js';
 
 test('slow-start curve: Level 1->2 requires strictly more progress than every higher level, capping at Level 10', () => {
@@ -536,6 +537,260 @@ test('linked subtopics roll progress into both topics safely without cycles or d
   assert.equal(isValidTopicDateKey(topics[0].createdAt), true);
   assert.equal(topics[0].branches[0].createdAt, '2026-11-20');
   assert.equal(formatTopicCreatedDate('2026-11-29'), 'Nov 29, 2026');
+
+  // Including Areas of Life adds all 7 Area hubs + 'area' edges linking topics to their Area
+  const withAreasGraph = buildGlobalTopicsGraph(topics, links, { areaFilter: 'All', includeLifeAreas: true });
+  const areaNodes = withAreasGraph.nodes.filter((n) => n.isLifeArea);
+  const areaEdges = withAreasGraph.edges.filter((e) => e.edgeType === 'area');
+  assert.equal(areaNodes.length, DEFAULT_LIFE_AREAS.length);
+  assert.equal(areaEdges.length, 2);
+  assert.ok(areaEdges.some((e) => e.source === 'area:Aesthetic' && e.target === '1'));
+  assert.ok(areaEdges.some((e) => e.source === 'area:Portfolio' && e.target === '2'));
+
+  // Scoped area filter with includeLifeAreas shows only that active Area hub
+  const scopedAreaGraph = buildGlobalTopicsGraph(topics, links, { areaFilter: 'Aesthetic', includeLifeAreas: true });
+  assert.equal(scopedAreaGraph.nodes.filter((n) => n.isLifeArea).length, 1);
+  assert.equal(scopedAreaGraph.nodes.find((n) => n.isLifeArea)?.title, 'Aesthetic');
 });
+
+import { reparentTopicNode, deleteTopicNode, repairDuplicateTopicTreeIds } from './progress-system-logic.js';
+
+test('reparentTopicNode moves subtopics, promotes to Area, nests root topics, blocks cycles, and rewrites cross-links', () => {
+  const topics = [
+    {
+      id: 1,
+      title: 'Drawing',
+      lifeArea: 'Aesthetic',
+      createdAt: '2026-11-10',
+      branches: [
+        {
+          id: 'persp',
+          title: 'Perspective',
+          createdAt: '2026-11-12',
+          milestones: [{ id: 'mp', lessons: [{ id: 'lp1', title: 'Vanishing Point', done: true }] }],
+          branches: [
+            { id: 'axon', title: 'Axonometric', createdAt: '2026-11-13', milestones: [], branches: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: 2,
+      title: 'Architecture',
+      lifeArea: 'Portfolio',
+      createdAt: '2026-11-15',
+      branches: [],
+    },
+  ];
+  topics.forEach((t) => ensureTopicTreeSchema(t));
+
+  // Cross-link grandchild '1>persp>axon' <-> '2'
+  let links = addTopicCrossLink(topics, [], '1>persp>axon', '2').links;
+  assert.equal(links.length, 1);
+
+  // Reject nesting a parent into its own descendant
+  const cycleRes = reparentTopicNode(topics, links, '1', '1>persp');
+  assert.equal(cycleRes.changed, false);
+  assert.equal(cycleRes.reason, 'descendant_cycle');
+
+  // 1. Reparent '1>persp' (with child 'axon' & cross-link!) under '2' (Architecture)
+  const moved = reparentTopicNode(topics, links, '1>persp', '2');
+  assert.equal(moved.changed, true);
+  assert.equal(moved.action, 'reparented');
+  assert.equal(moved.newKey, '2>persp');
+  assert.equal(moved.topics[0].branches.length, 0);
+  assert.equal(moved.topics[1].branches[0].id, 'persp');
+  assert.equal(moved.topics[1].branches[0].lifeArea, 'Portfolio');
+  // Cross-link on child 'axon' automatically updated to '2>persp>axon' <-> '2'!
+  assert.equal(moved.links.length, 1);
+  assert.deepEqual([moved.links[0].a, moved.links[0].b].sort(), ['2', '2>persp>axon']);
+
+  // 2. Promote '2>persp' out to its own Root Topic inside 'Strength'
+  const promoted = reparentTopicNode(moved.topics, moved.links, '2>persp', 'area:Strength');
+  assert.equal(promoted.changed, true);
+  assert.equal(promoted.action, 'promoted_topic');
+  assert.equal(promoted.topics.length, 3);
+  const promotedTopic = promoted.topics.find((t) => t.title === 'Perspective');
+  assert.ok(promotedTopic);
+  assert.equal(promotedTopic.lifeArea, 'Strength');
+  assert.equal(promotedTopic.branches[0].id, 'axon');
+  const promotedKey = `${promotedTopic.id}>axon`;
+  assert.ok(promoted.links.some((l) => [l.a, l.b].includes(promotedKey) && [l.a, l.b].includes('2')));
+
+  // 3. Reassign root topic 'Drawing' directly to 'Knowledge' Area
+  const reassigned = reparentTopicNode(promoted.topics, promoted.links, '1', 'area:Knowledge');
+  assert.equal(reassigned.changed, true);
+  assert.equal(reassigned.action, 'assigned_area');
+  assert.equal(reassigned.topics.find((t) => String(t.id) === '1')?.lifeArea, 'Knowledge');
+});
+
+test('deleteTopicNode removes only the specific node by default (stitching children) and repairs duplicate IDs', () => {
+  // Repair duplicate IDs across sibling/root topics so deleting one never removes unrelated strings
+  const dupTopics = [
+    { id: 100, title: 'Topic A', lifeArea: 'Knowledge', branches: [{ id: 'b1', title: 'Skill 1', branches: [{ id: 'c1', title: 'Leaf 1', branches: [] }] }] },
+    { id: 100, title: 'Topic B', lifeArea: 'Knowledge', branches: [] },
+  ];
+  dupTopics.forEach((t) => ensureTopicTreeSchema(t));
+  const repaired = repairDuplicateTopicTreeIds(dupTopics, []);
+  assert.equal(repaired.repairedCount, 1);
+  assert.notEqual(String(repaired.topics[0].id), String(repaired.topics[1].id));
+
+  // Deleting Topic A with node_only promotes Skill 1 -> Root Topic, keeping Leaf 1 & Topic B completely intact!
+  const withLink = addTopicCrossLink(repaired.topics, [], '100>b1>c1', String(repaired.topics[1].id)).links;
+  const delRootOnly = deleteTopicNode(repaired.topics, withLink, '100', { mode: 'node_only' });
+  assert.equal(delRootOnly.deleted, true);
+  assert.equal(delRootOnly.promotedCount, 1);
+  const idx1 = indexAllTopicNodes(delRootOnly.topics);
+  assert.equal(idx1.list.some((e) => e.title === 'Topic A'), false);
+  assert.equal(idx1.list.some((e) => e.title === 'Topic B'), true);
+  const promotedSkill = delRootOnly.topics.find((t) => t.title === 'Skill 1');
+  assert.ok(promotedSkill);
+  assert.equal(promotedSkill.branches[0].title, 'Leaf 1');
+  const survivingLeafKey = `${promotedSkill.id}>c1`;
+  assert.equal(delRootOnly.links.length, 1);
+  assert.ok([delRootOnly.links[0].a, delRootOnly.links[0].b].includes(survivingLeafKey));
+
+  // Deleting an intermediate branch ('node_only') stitches its children under the parent without losing downstream nodes
+  const chainTopics = [
+    {
+      id: 1,
+      title: 'Music',
+      lifeArea: 'Aesthetic',
+      branches: [
+        { id: 'guitar', title: 'Guitar', branches: [{ id: 'chords', title: 'Chords', branches: [{ id: 'triads', title: 'Triads', branches: [] }] }] },
+      ],
+    },
+  ];
+  chainTopics.forEach((t) => ensureTopicTreeSchema(t));
+  const delMidOnly = deleteTopicNode(chainTopics, [], '1>guitar', { mode: 'node_only' });
+  assert.equal(delMidOnly.deleted, true);
+  assert.equal(delMidOnly.topics[0].branches.length, 1);
+  assert.equal(delMidOnly.topics[0].branches[0].title, 'Chords');
+  assert.equal(delMidOnly.topics[0].branches[0].branches[0].title, 'Triads');
+
+  // Explicit 'cascade' mode deletes the whole subtree when chosen
+  const delCascade = deleteTopicNode(chainTopics, [], '1>guitar', { mode: 'cascade' });
+  assert.equal(delCascade.deleted, true);
+  assert.equal(delCascade.topics[0].branches.length, 0);
+});
+
+test('computeTopicNodeStaleInfo & graph builders gray out >7d inactive nodes like Habits while exempting mastered 100% topics', () => {
+  const todayKey = '2026-12-02';
+  const topics = [
+    {
+      id: 'active_old_parent',
+      title: 'Architecture',
+      lifeArea: 'Knowledge',
+      createdAt: '2026-11-01',
+      milestones: [
+        { id: 'm1', title: 'M1', lessons: [{ id: 'l1', title: 'L1', done: true }, { id: 'l2', title: 'L2', done: false }] },
+      ],
+      branches: [
+        {
+          id: 'fresh_sub',
+          title: 'Joinery',
+          createdAt: '2026-11-01',
+          lastProgressDateKey: '2026-11-28',
+          drills: [{ id: 'd1', title: 'Tenon', done: false }],
+        },
+        {
+          id: 'idle_sub',
+          title: 'Vaulting',
+          createdAt: '2026-11-01',
+          drills: [{ id: 'd2', title: 'Ribs', done: false }],
+        },
+      ],
+    },
+    {
+      id: 'idle_topic',
+      title: 'Latin',
+      lifeArea: 'Knowledge',
+      createdAt: '2026-11-10',
+      milestones: [
+        { id: 'm2', title: 'Declensions', lessons: [{ id: 'l3', title: '1st', done: true }, { id: 'l4', title: '2nd', done: false }, { id: 'l5', title: '3rd', done: false }] },
+      ],
+      branches: [],
+    },
+    {
+      id: 'mastered_old',
+      title: 'Geometry',
+      lifeArea: 'Aesthetic',
+      createdAt: '2026-10-01',
+      milestones: [
+        { id: 'm3', title: 'Shapes', lessons: [{ id: 'l6', title: 'Done', done: true }] },
+      ],
+      branches: [],
+    },
+    {
+      id: 'empty_today',
+      title: 'Empty Topic',
+      lifeArea: 'Knowledge',
+      createdAt: todayKey,
+      milestones: [],
+      branches: [],
+    },
+    {
+      id: 'unstarted_today',
+      title: 'Unstarted Topic',
+      lifeArea: 'Knowledge',
+      createdAt: todayKey,
+      milestones: [
+        { id: 'm4', title: 'Setup', lessons: [{ id: 'l7', title: 'Step 1', done: false }] },
+      ],
+      branches: [],
+    },
+  ];
+  topics.forEach((t) => ensureTopicTreeSchema(t, t.lifeArea, DEFAULT_LIFE_AREAS, t.createdAt));
+
+  // Verify topicProgressLog date resolution works even without lastProgressDateKey field
+  const logOnlyInfo = computeTopicNodeStaleInfo(
+    { id: 'x1', title: 'Via Log', createdAt: '2026-10-01', milestones: [{ id: 'm', lessons: [{ id: 'a', done: false }] }] },
+    {
+      todayKey,
+      pathIds: ['x1'],
+      topicProgressLog: [{ dateKey: '2026-11-26', topicId: 'x1', itemId: 'm' }],
+    }
+  );
+  assert.equal(logOnlyInfo.isStale, false);
+  assert.equal(logOnlyInfo.idleDays, 6);
+
+  const gGraph = buildGlobalTopicsGraph(topics, [], {
+    todayKey,
+    includeLifeAreas: true,
+    lifeAreas: DEFAULT_LIFE_AREAS,
+  });
+
+  const nArch = gGraph.nodes.find((n) => n.key === 'active_old_parent');
+  const nFreshSub = gGraph.nodes.find((n) => n.key === 'active_old_parent>fresh_sub');
+  const nIdleSub = gGraph.nodes.find((n) => n.key === 'active_old_parent>idle_sub');
+  const nIdleTopic = gGraph.nodes.find((n) => n.key === 'idle_topic');
+  const nMastered = gGraph.nodes.find((n) => n.key === 'mastered_old');
+  const nEmptyToday = gGraph.nodes.find((n) => n.key === 'empty_today');
+  const nUnstartedToday = gGraph.nodes.find((n) => n.key === 'unstarted_today');
+
+  assert.equal(nArch.isStale, false, 'Parent topic stays active via child progress within 7 days');
+  assert.equal(nFreshSub.isStale, false);
+  assert.equal(nIdleSub.isStale, true);
+  assert.equal(nIdleSub.idleDays, 31);
+  assert.equal(nIdleTopic.isStale, true);
+  assert.equal(nIdleTopic.staleReason, 'idle');
+  assert.equal(nIdleTopic.idleDays, 22);
+  assert.equal(nIdleTopic.rawCompletionPct, 33);
+  assert.equal(nMastered.isStale, false, 'Mastered 100% topic stays exempt from stale graying');
+  assert.equal(nEmptyToday.isStale, true, 'Topic with 0 milestones created today must gray out immediately');
+  assert.equal(nEmptyToday.staleReason, 'no_milestones');
+  assert.equal(nUnstartedToday.isStale, true, 'Topic with 0 completed progress created today must gray out immediately');
+  assert.equal(nUnstartedToday.staleReason, 'no_progress');
+
+  // Local Topic Graph must propagate the exact same stale flags
+  const lGraph = buildTopicSkillGraph(topics[0], ['active_old_parent'], {
+    allTopics: topics,
+    topicLinks: [],
+    todayKey,
+  });
+  assert.equal(lGraph.nodes.find((n) => n.key === 'active_old_parent>idle_sub')?.isStale, true);
+  assert.equal(lGraph.nodes.find((n) => n.key === 'active_old_parent>fresh_sub')?.isStale, false);
+});
+
 
 

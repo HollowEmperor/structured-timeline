@@ -3091,6 +3091,45 @@
         </div>
       </div>
 
+      <!-- Obsidian-Style Hierarchy / Reparenting Picker Modal -->
+      <div
+        id="topic-hierarchy-picker-modal"
+        class="hidden fixed inset-0 z-[130] flex flex-col justify-end lg:justify-center lg:items-center lg:p-6 theme-modal-scrim backdrop-blur-[2px] transition-opacity"
+        onclick="if (event.target === this) closeTopicHierarchyPickerModal()"
+      >
+        <div class="bg-sheetbg border-t lg:border border-borderline rounded-t-[28px] lg:rounded-[28px] px-5 pt-3 pb-7 space-y-3.5 max-h-[86%] w-full lg:max-w-lg flex flex-col overflow-hidden">
+          <div class="w-9 h-1 rounded-full bg-borderline mx-auto lg:hidden flex-shrink-0"></div>
+          <div class="flex items-start justify-between gap-3 flex-shrink-0">
+            <div class="min-w-0">
+              <h3 class="font-display text-lg font-bold text-primarytext leading-tight">Change Hierarchy</h3>
+              <p id="topic-hierarchy-picker-subtitle" class="text-xs text-secondarytext truncate mt-0.5">Move under another topic/skill or promote to a top-level Area</p>
+            </div>
+            <button
+              type="button"
+              onclick="closeTopicHierarchyPickerModal()"
+              class="tactile-btn w-9 h-9 rounded-full text-secondarytext hover:text-primarytext hover:bg-cardbg flex items-center justify-center flex-shrink-0 transition"
+              title="Close"
+              aria-label="Close Hierarchy Picker"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="relative flex-shrink-0">
+            <svg class="w-4 h-4 text-mutedtext absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.1 5.1a7.5 7.5 0 0011.55 11.55z"/>
+            </svg>
+            <input
+              id="topic-hierarchy-picker-search"
+              type="text"
+              placeholder="Search parent topics, sub-topics, or life area..."
+              oninput="handleTopicHierarchyPickerSearch(this.value)"
+              class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext pl-10 pr-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none"
+            />
+          </div>
+          <div id="topic-hierarchy-picker-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-3 pr-0.5"></div>
+        </div>
+      </div>
+
       <!-- Desktop Keyboard Shortcuts Reference Overlay -->
       <div
         id="desktop-shortcuts-modal"
@@ -7110,6 +7149,174 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return `${SHORT_MONTHS[monthIdx]} ${day}, ${year}`;
       }
 
+      function getTopicDateGapDays(prevDateKey, todayKey) {
+        if (!isValidTopicDateKey(prevDateKey) || !isValidTopicDateKey(todayKey)) return 0;
+        const [py, pm, pd] = String(prevDateKey).split('-').map(Number);
+        const [ty, tm, td] = String(todayKey).split('-').map(Number);
+        const d1 = new Date(py, pm - 1, pd).getTime();
+        const d2 = new Date(ty, tm - 1, td).getTime();
+        return Math.round((d2 - d1) / 86400000);
+      }
+
+      function buildTopicProgressDateIndex(topicProgressLog = [], todayKey = getLocalTodayDateKey()) {
+        const latestByTopicId = new Map();
+        const latestBySkillKey = new Map();
+        const safeToday = isValidTopicDateKey(todayKey) ? todayKey : getLocalTodayDateKey();
+        const logs = Array.isArray(topicProgressLog) ? topicProgressLog : [];
+
+        for (const entry of logs) {
+          if (!entry || typeof entry !== 'object') continue;
+          const dk = String(entry.dateKey || '');
+          if (!isValidTopicDateKey(dk) || dk > safeToday) continue;
+          const tid = entry.topicId != null ? String(entry.topicId) : '';
+          if (!tid) continue;
+
+          const prevRoot = latestByTopicId.get(tid);
+          if (!prevRoot || dk > prevRoot) {
+            latestByTopicId.set(tid, dk);
+          }
+
+          if (entry.skillTitle) {
+            const sk = `${tid}::${String(entry.skillTitle).trim().toLowerCase()}`;
+            const prevSkill = latestBySkillKey.get(sk);
+            if (!prevSkill || dk > prevSkill) {
+              latestBySkillKey.set(sk, dk);
+            }
+          }
+        }
+
+        return { latestByTopicId, latestBySkillKey };
+      }
+
+      function collectNodeTitlesAndStampDates(node, todayKey, outTitles, outDates, signals = null) {
+        if (!node || typeof node !== 'object') return;
+        if (node.title) outTitles.push(String(node.title).trim().toLowerCase());
+        for (const field of ['lastProgressDateKey', 'lastCompletedDateKey']) {
+          const dk = node[field];
+          if (isValidTopicDateKey(dk) && dk <= todayKey) {
+            outDates.push(dk);
+          }
+        }
+        if (signals) {
+          const mc = countDirectNodeMilestones(node);
+          signals.directTotal += mc.directTotal;
+          signals.directDone += mc.directDone;
+          const drills = Array.isArray(node.drills) ? node.drills : [];
+          for (const d of drills) {
+            if (!d || typeof d !== 'object') continue;
+            signals.directTotal += 1;
+            if (d.done || (Number(d.count) || 0) > 0) signals.directDone += 1;
+          }
+          const resources = Array.isArray(node.resources) ? node.resources : [];
+          for (const r of resources) {
+            if (!r || typeof r !== 'object') continue;
+            if (Array.isArray(r.items) && r.items.length > 0) {
+              signals.directTotal += r.items.length;
+              signals.directDone += r.items.filter((it) => it && it.done).length;
+            } else if (r.done) {
+              signals.directTotal += 1;
+              signals.directDone += 1;
+            }
+          }
+        }
+        const kids = getDirectChildNodes(node);
+        for (const kid of kids) {
+          collectNodeTitlesAndStampDates(kid, todayKey, outTitles, outDates, signals);
+        }
+      }
+
+      function computeTopicNodeStaleInfo(node, options = {}) {
+        const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+        const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+        if (!node || typeof node !== 'object') {
+          return { isStale: false, staleReason: null, idleDays: 0, lastProgressDateKey: null, referenceDateKey: null, staleThresholdDays: staleDays };
+        }
+
+        const stats = options.stats || null;
+        const isMastered = Boolean(
+          (stats && (stats.isMaxLevel || stats.rawCompletionPct >= 100)) ||
+          node.status === 'mastered'
+        );
+        if (isMastered) {
+          return { isStale: false, staleReason: 'mastered', idleDays: 0, lastProgressDateKey: null, referenceDateKey: null, staleThresholdDays: staleDays };
+        }
+
+        const titles = [];
+        const dates = [];
+        const signals = { directTotal: 0, directDone: 0 };
+        collectNodeTitlesAndStampDates(node, todayKey, titles, dates, signals);
+
+        const pathIds = Array.isArray(options.pathIds) && options.pathIds.length > 0 ? options.pathIds : [node.id];
+        const rootId = pathIds[0] != null ? String(pathIds[0]) : '';
+        const isRootNode = options.isRoot != null ? Boolean(options.isRoot) : pathIds.length <= 1;
+        const logIndex =
+          options.progressDateIndex ||
+          (Array.isArray(options.topicProgressLog) ? buildTopicProgressDateIndex(options.topicProgressLog, todayKey) : null);
+
+        if (logIndex && rootId) {
+          if (isRootNode) {
+            const rootLogDate = logIndex.latestByTopicId.get(rootId);
+            if (rootLogDate) dates.push(rootLogDate);
+          } else {
+            for (const t of titles) {
+              const skDate = logIndex.latestBySkillKey.get(`${rootId}::${t}`);
+              if (skDate) dates.push(skDate);
+            }
+          }
+        }
+
+        let latestProgressDateKey = null;
+        for (const dk of dates) {
+          if (!latestProgressDateKey || dk > latestProgressDateKey) {
+            latestProgressDateKey = dk;
+          }
+        }
+
+        const fallbackCreatedAt = isValidTopicDateKey(node.createdAt)
+          ? node.createdAt
+          : isValidTopicDateKey(options.fallbackCreatedAt)
+            ? options.fallbackCreatedAt
+            : null;
+
+        const totalMilestonesCount = stats ? Number(stats.totalMilestones || 0) : 0;
+        const doneMilestonesCount = stats ? Number(stats.doneMilestones || 0) : 0;
+        const hasAnyItem = totalMilestonesCount > 0 || signals.directTotal > 0;
+        const hasRecordedProgress = Boolean(latestProgressDateKey) || doneMilestonesCount > 0 || signals.directDone > 0;
+
+        const referenceDateKey = latestProgressDateKey || fallbackCreatedAt;
+        const idleDays = referenceDateKey ? Math.max(0, getTopicDateGapDays(referenceDateKey, todayKey)) : 0;
+
+        if (!hasAnyItem && !hasRecordedProgress) {
+          return {
+            isStale: true,
+            staleReason: 'no_milestones',
+            idleDays,
+            lastProgressDateKey: null,
+            referenceDateKey,
+            staleThresholdDays: staleDays,
+          };
+        }
+        if (!hasRecordedProgress) {
+          return {
+            isStale: true,
+            staleReason: 'no_progress',
+            idleDays,
+            lastProgressDateKey: null,
+            referenceDateKey,
+            staleThresholdDays: staleDays,
+          };
+        }
+        const isIdleStale = Boolean(referenceDateKey && idleDays > staleDays);
+        return {
+          isStale: isIdleStale,
+          staleReason: isIdleStale ? 'idle' : 'active',
+          idleDays,
+          lastProgressDateKey: latestProgressDateKey,
+          referenceDateKey,
+          staleThresholdDays: staleDays,
+        };
+      }
+
       function normalizeLifeArea(area, lifeAreas = DEFAULT_LIFE_AREAS) {
         const val = String(area || '').trim().toLowerCase();
         const match = lifeAreas.find((a) => a.toLowerCase() === val);
@@ -7323,6 +7530,320 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           results.push({ link, key: otherKey, entry });
         }
         return results;
+      }
+
+      function reparentTopicNode(topics, links, sourceKey, targetKey, options = {}) {
+        const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
+        const srcKeyStr = String(sourceKey || '').trim();
+        const dstKeyStr = String(targetKey || '').trim();
+        const clonedTopics = JSON.parse(JSON.stringify(Array.isArray(topics) ? topics : []));
+        const safeLinks = Array.isArray(links) ? links : [];
+
+        if (!srcKeyStr || !dstKeyStr || srcKeyStr.startsWith('area:')) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'invalid_source' };
+        }
+
+        const idx = indexAllTopicNodes(clonedTopics);
+        const srcEntry = idx.byKey.get(srcKeyStr);
+        if (!srcEntry) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+        }
+
+        const remapCrossLinks = (oldPrefix, newPrefix) => {
+          const remapKey = (k) => {
+            const ks = String(k || '');
+            if (ks === oldPrefix) return newPrefix;
+            if (ks.startsWith(`${oldPrefix}>`)) return newPrefix + ks.slice(oldPrefix.length);
+            return ks;
+          };
+          const remapped = safeLinks.map((l) => (l && typeof l === 'object' ? { ...l, a: remapKey(l.a), b: remapKey(l.b) } : l));
+          return sanitizeTopicLinks(clonedTopics, remapped);
+        };
+
+        if (dstKeyStr.startsWith('area:')) {
+          const areaName = normalizeLifeArea(dstKeyStr.slice(5), lifeAreas);
+          if (srcEntry.isRootTopic) {
+            if (srcEntry.lifeArea === areaName) {
+              return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'already_in_area' };
+            }
+            srcEntry.node.lifeArea = areaName;
+            ensureTopicTreeSchema(srcEntry.node, areaName, lifeAreas, srcEntry.node.createdAt);
+            return {
+              topics: clonedTopics,
+              links: sanitizeTopicLinks(clonedTopics, safeLinks),
+              changed: true,
+              action: 'assigned_area',
+              oldKey: srcKeyStr,
+              newKey: srcKeyStr,
+              movedTitle: srcEntry.title,
+              targetTitle: areaName,
+            };
+          }
+
+          const parentEntry = idx.byKey.get(srcEntry.parentKey);
+          if (!parentEntry || !Array.isArray(parentEntry.node.branches)) {
+            return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'parent_missing' };
+          }
+          const targetChildId = String(srcEntry.id);
+          const branchIdx = parentEntry.node.branches.findIndex((b) => String(b.id) === targetChildId);
+          if (branchIdx < 0) {
+            return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+          }
+          const [detachedNode] = parentEntry.node.branches.splice(branchIdx, 1);
+
+          const rootIds = new Set(clonedTopics.map((t) => String(t.id)));
+          if (rootIds.has(String(detachedNode.id))) {
+            const isNum = typeof detachedNode.id === 'number' || /^\d+$/.test(String(detachedNode.id));
+            detachedNode.id = isNum
+              ? Math.max(1, ...clonedTopics.map((t) => Number(t.id) || 0)) + 1
+              : `${detachedNode.id}-${Date.now()}`;
+          }
+          detachedNode.lifeArea = areaName;
+          ensureTopicTreeSchema(detachedNode, areaName, lifeAreas, detachedNode.createdAt);
+          clonedTopics.push(detachedNode);
+
+          const newRootKey = String(detachedNode.id);
+          return {
+            topics: clonedTopics,
+            links: remapCrossLinks(srcKeyStr, newRootKey),
+            changed: true,
+            action: 'promoted_topic',
+            oldKey: srcKeyStr,
+            newKey: newRootKey,
+            movedTitle: detachedNode.title || 'Untitled',
+            targetTitle: areaName,
+          };
+        }
+
+        if (srcKeyStr === dstKeyStr) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'self' };
+        }
+        if (dstKeyStr.startsWith(`${srcKeyStr}>`)) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'descendant_cycle' };
+        }
+        if (srcEntry.parentKey === dstKeyStr) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'already_parent' };
+        }
+        const dstEntry = idx.byKey.get(dstKeyStr);
+        if (!dstEntry) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'target_not_found' };
+        }
+
+        let detachedNode = null;
+        if (srcEntry.isRootTopic) {
+          const rIdx = clonedTopics.findIndex((t) => String(t.id) === String(srcEntry.id));
+          if (rIdx >= 0) [detachedNode] = clonedTopics.splice(rIdx, 1);
+        } else {
+          const oldParent = idx.byKey.get(srcEntry.parentKey);
+          if (oldParent && Array.isArray(oldParent.node.branches)) {
+            const bIdx = oldParent.node.branches.findIndex((b) => String(b.id) === String(srcEntry.id));
+            if (bIdx >= 0) [detachedNode] = oldParent.node.branches.splice(bIdx, 1);
+          }
+        }
+        if (!detachedNode) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), changed: false, reason: 'not_found' };
+        }
+
+        if (!Array.isArray(dstEntry.node.branches)) dstEntry.node.branches = [];
+        const siblingIds = new Set(dstEntry.node.branches.map((b) => String(b.id)));
+        if (siblingIds.has(String(detachedNode.id))) {
+          detachedNode.id = `${detachedNode.id}-${Date.now()}`;
+        }
+        detachedNode.tier = Math.max(1, dstEntry.depth + 1);
+        if (!detachedNode.status) detachedNode.status = 'unlocked';
+        if (!Array.isArray(detachedNode.drills)) detachedNode.drills = [];
+        detachedNode.lifeArea = dstEntry.lifeArea;
+        ensureTopicTreeSchema(detachedNode, dstEntry.lifeArea, lifeAreas, detachedNode.createdAt);
+        dstEntry.node.branches.push(detachedNode);
+
+        const newSubKey = `${dstKeyStr}>${String(detachedNode.id)}`;
+        return {
+          topics: clonedTopics,
+          links: remapCrossLinks(srcKeyStr, newSubKey),
+          changed: true,
+          action: 'reparented',
+          oldKey: srcKeyStr,
+          newKey: newSubKey,
+          movedTitle: detachedNode.title || 'Untitled',
+          targetTitle: dstEntry.title || 'Untitled',
+        };
+      }
+
+      function repairDuplicateTopicTreeIds(topics, links = []) {
+        const safeTopics = Array.isArray(topics) ? JSON.parse(JSON.stringify(topics)) : [];
+        const safeLinks = Array.isArray(links) ? links : [];
+        const keyReplacements = [];
+        let seq = 1;
+
+        const allocUniqueId = (baseId, usedSet, isBranch = false) => {
+          const clean = String(baseId ?? '').trim();
+          if (clean && !usedSet.has(clean)) {
+            usedSet.add(clean);
+            return baseId;
+          }
+          const prefix = isBranch ? `b-${clean || 'sub'}` : clean || 'topic';
+          let candidate;
+          do {
+            candidate = `${prefix}-u${seq++}`;
+          } while (usedSet.has(candidate));
+          usedSet.add(candidate);
+          return candidate;
+        };
+
+        function repairChildren(list, parentPrefix) {
+          if (!Array.isArray(list)) return;
+          const seen = new Set();
+          for (const node of list) {
+            if (!node || typeof node !== 'object') continue;
+            const oldIdStr = node.id != null ? String(node.id) : '';
+            const nextId = allocUniqueId(node.id, seen, Boolean(parentPrefix));
+            const newIdStr = String(nextId);
+            const oldKey = parentPrefix ? `${parentPrefix}>${oldIdStr}` : oldIdStr;
+            const newKey = parentPrefix ? `${parentPrefix}>${newIdStr}` : newIdStr;
+            if (newIdStr !== oldIdStr) {
+              node.id = nextId;
+              if (oldIdStr) keyReplacements.push([oldKey, newKey]);
+            }
+            if (Array.isArray(node.branches)) repairChildren(node.branches, newKey);
+          }
+        }
+
+        repairChildren(safeTopics, '');
+
+        if (keyReplacements.length === 0) {
+          return { topics: safeTopics, links: sanitizeTopicLinks(safeTopics, safeLinks), repairedCount: 0 };
+        }
+
+        const remapKey = (rawKey) => {
+          let cur = String(rawKey || '');
+          for (const [oldPfx, newPfx] of keyReplacements) {
+            if (cur === oldPfx) {
+              cur = newPfx;
+              break;
+            }
+            if (cur.startsWith(`${oldPfx}>`)) {
+              cur = newPfx + cur.slice(oldPfx.length);
+              break;
+            }
+          }
+          return cur;
+        };
+        const remapped = safeLinks.map((l) => (l && typeof l === 'object' ? { ...l, a: remapKey(l.a), b: remapKey(l.b) } : l));
+        return {
+          topics: safeTopics,
+          links: sanitizeTopicLinks(safeTopics, remapped),
+          repairedCount: keyReplacements.length,
+        };
+      }
+
+      function deleteTopicNode(topics, links = [], targetKey = '', options = {}) {
+        const mode = options.mode === 'cascade' ? 'cascade' : 'node_only';
+        const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
+        const keyStr = Array.isArray(targetKey) ? targetKey.map((p) => String(p)).join('>') : String(targetKey || '').trim();
+        const ids = keyStr.split('>').filter(Boolean);
+        const clonedTopics = JSON.parse(JSON.stringify(Array.isArray(topics) ? topics : []));
+        const safeLinks = Array.isArray(links) ? links : [];
+
+        if (ids.length === 0 || keyStr.startsWith('area:')) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'invalid_target' };
+        }
+
+        let containerArr = clonedTopics;
+        let parentCtx = null;
+        if (ids.length >= 2) {
+          parentCtx = findTopicNodeByPath(clonedTopics, ids.slice(0, -1));
+          if (!parentCtx || !Array.isArray(parentCtx.activeNode?.branches)) {
+            return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'not_found' };
+          }
+          containerArr = parentCtx.activeNode.branches;
+        }
+
+        const targetIdStr = String(ids[ids.length - 1]);
+        const matchIdx = containerArr.findIndex((n) => n && String(n.id) === targetIdStr);
+        if (matchIdx < 0) {
+          return { topics: clonedTopics, links: sanitizeTopicLinks(clonedTopics, safeLinks), deleted: false, reason: 'not_found' };
+        }
+
+        const [deletedNode] = containerArr.splice(matchIdx, 1);
+        const children = Array.isArray(deletedNode.branches) ? deletedNode.branches : [];
+        const promotedMappings = [];
+
+        if (mode === 'node_only' && children.length > 0) {
+          const usedIds = new Set(containerArr.map((n) => (n && n.id != null ? String(n.id) : '')).filter(Boolean));
+          const inheritedArea =
+            ids.length === 1
+              ? normalizeLifeArea(deletedNode.lifeArea || deletedNode.category, lifeAreas)
+              : normalizeLifeArea(parentCtx.rootTopic?.lifeArea || 'Knowledge', lifeAreas);
+          const parentPrefix = ids.length === 1 ? '' : ids.slice(0, -1).join('>');
+
+          children.forEach((child, cIdx) => {
+            if (!child || typeof child !== 'object') return;
+            const oldChildIdStr = String(child.id);
+            const oldChildKey = `${keyStr}>${oldChildIdStr}`;
+
+            if (!child.id || usedIds.has(oldChildIdStr)) {
+              if (ids.length === 1) {
+                const isNum = typeof child.id === 'number' || /^\d+$/.test(oldChildIdStr);
+                if (isNum) {
+                  let maxNum = 1;
+                  usedIds.forEach((idVal) => {
+                    const n = Number(idVal);
+                    if (Number.isFinite(n) && n >= maxNum) maxNum = n + 1;
+                  });
+                  child.id = maxNum;
+                } else {
+                  let suffix = cIdx + 1;
+                  while (usedIds.has(`${oldChildIdStr || 'topic'}-${suffix}`)) suffix += 1;
+                  child.id = `${oldChildIdStr || 'topic'}-${suffix}`;
+                }
+              } else {
+                let suffix = cIdx + 1;
+                while (usedIds.has(`${oldChildIdStr || 'b'}-${suffix}`)) suffix += 1;
+                child.id = `${oldChildIdStr || 'b'}-${suffix}`;
+              }
+            }
+            usedIds.add(String(child.id));
+
+            if (ids.length >= 2) {
+              child.tier = Math.max(1, ids.length - 1);
+            }
+            child.lifeArea = inheritedArea;
+            ensureTopicTreeSchema(child, inheritedArea, lifeAreas, child.createdAt);
+            containerArr.splice(matchIdx + cIdx, 0, child);
+
+            const newChildKey = parentPrefix ? `${parentPrefix}>${String(child.id)}` : String(child.id);
+            promotedMappings.push({ oldKey: oldChildKey, newKey: newChildKey });
+          });
+        }
+
+        const remapKey = (rawKey) => {
+          const ks = String(rawKey || '');
+          for (const m of promotedMappings) {
+            if (ks === m.oldKey) return m.newKey;
+            if (ks.startsWith(`${m.oldKey}>`)) return m.newKey + ks.slice(m.oldKey.length);
+          }
+          return ks;
+        };
+        const nextLinksRaw = [];
+        for (const l of safeLinks) {
+          if (!l || typeof l !== 'object') continue;
+          const mappedA = remapKey(l.a);
+          const mappedB = remapKey(l.b);
+          if (mappedA === keyStr || mappedB === keyStr) continue;
+          if (mode === 'cascade' && (mappedA.startsWith(`${keyStr}>`) || mappedB.startsWith(`${keyStr}>`))) continue;
+          nextLinksRaw.push({ ...l, a: mappedA, b: mappedB });
+        }
+
+        return {
+          topics: clonedTopics,
+          links: sanitizeTopicLinks(clonedTopics, nextLinksRaw),
+          deleted: true,
+          mode,
+          deletedKey: keyStr,
+          deletedTitle: deletedNode.title || 'Untitled',
+          promotedCount: promotedMappings.length,
+          promotedKeys: promotedMappings.map((m) => m.newKey),
+        };
       }
 
       function countDirectNodeMilestones(node) {
@@ -7770,6 +8291,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const hasLinksContext = Boolean(allTopics && topicLinks.length > 0);
         const globalIndex = hasLinksContext ? indexAllTopicNodes(allTopics) : null;
         const cleanedLinks = hasLinksContext ? sanitizeTopicLinks(allTopics, topicLinks) : [];
+        const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+        const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+        const progressDateIndex = buildTopicProgressDateIndex(options.topicProgressLog, todayKey);
 
         const basePath = Array.isArray(rootPath) && rootPath.length > 0 ? rootPath.map((id) => id) : [rootNode.id];
         const nodes = [];
@@ -7812,6 +8336,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
           const isMastered = stats.isMaxLevel || node.status === 'mastered';
           const isUnlocked = depth === 0 || isMastered || node.status === 'unlocked' || stats.doneMilestones > 0;
+          const staleInfo = computeTopicNodeStaleInfo(node, {
+            todayKey,
+            staleDays,
+            stats,
+            pathIds,
+            isRoot: pathIds.length <= 1,
+            progressDateIndex,
+            fallbackCreatedAt: rootNode.createdAt,
+          });
 
           const gNode = {
             key,
@@ -7819,9 +8352,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             title: node.title || 'Untitled',
             depth,
             isRoot: depth === 0,
+            isRootTopic: pathIds.length <= 1,
             isExternal: false,
             externalOrigin: '',
             createdAt: isValidTopicDateKey(node.createdAt) ? node.createdAt : '',
+            lastProgressDateKey: staleInfo.lastProgressDateKey,
+            isStale: staleInfo.isStale,
+            staleReason: staleInfo.staleReason,
+            idleDays: staleInfo.idleDays,
             parentKey,
             pathIds: [...pathIds],
             status: isMastered ? 'mastered' : isUnlocked ? 'unlocked' : 'locked',
@@ -7923,6 +8461,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               _cleanedLinks: cleanedLinks,
             });
             const isMastered = stats.isMaxLevel || entry.node.status === 'mastered';
+            const extStaleInfo = computeTopicNodeStaleInfo(entry.node, {
+              todayKey,
+              staleDays,
+              stats,
+              pathIds: entry.pathIds,
+              isRoot: entry.isRootTopic,
+              progressDateIndex,
+              fallbackCreatedAt: entry.createdAt,
+            });
 
             const extNode = {
               key: extKey,
@@ -7935,6 +8482,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               externalOrigin: entry.isRootTopic ? entry.lifeArea : entry.rootTopicTitle,
               breadcrumb: entry.breadcrumb,
               createdAt: entry.createdAt,
+              lastProgressDateKey: extStaleInfo.lastProgressDateKey,
+              isStale: extStaleInfo.isStale,
+              staleReason: extStaleInfo.staleReason,
+              idleDays: extStaleInfo.idleDays,
               parentKey: null,
               pathIds: [...entry.pathIds],
               status: isMastered ? 'mastered' : 'unlocked',
@@ -8064,21 +8615,30 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const width = Number(options.width) || 560;
         const height = Number(options.height) || 380;
         const areaFilter = options.areaFilter && options.areaFilter !== 'All' ? String(options.areaFilter) : 'All';
+        const includeLifeAreas = Boolean(options.includeLifeAreas);
+        const lifeAreas = Array.isArray(options.lifeAreas) && options.lifeAreas.length > 0 ? options.lifeAreas : DEFAULT_LIFE_AREAS;
         const cx = width / 2;
         const cy = height / 2;
 
         const safeTopics = Array.isArray(topics) ? topics : [];
-        if (safeTopics.length === 0) {
+        if (safeTopics.length === 0 && (!includeLifeAreas || areaFilter !== 'All')) {
           return { width, height, nodes: [], edges: [], crossLinkCount: 0 };
         }
 
         const globalIndex = indexAllTopicNodes(safeTopics);
         const cleanedLinks = sanitizeTopicLinks(safeTopics, topicLinks);
+        const todayKey = isValidTopicDateKey(options.todayKey) ? options.todayKey : getLocalTodayDateKey();
+        const staleDays = Number.isFinite(Number(options.staleDays)) ? Number(options.staleDays) : 7;
+        const progressDateIndex = buildTopicProgressDateIndex(options.topicProgressLog, todayKey);
 
         const primaryTopics =
           areaFilter === 'All'
             ? safeTopics
-            : safeTopics.filter((t) => normalizeLifeArea(t.lifeArea || t.category) === areaFilter);
+            : safeTopics.filter((t) => normalizeLifeArea(t.lifeArea || t.category, lifeAreas) === areaFilter);
+
+        if (areaFilter !== 'All' && primaryTopics.length === 0) {
+          return { width, height, nodes: [], edges: [], crossLinkCount: 0 };
+        }
 
         const includedKeys = new Set();
         const nodes = [];
@@ -8097,6 +8657,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const children = getDirectChildNodes(entry.node);
           const isMastered = stats.isMaxLevel || entry.node.status === 'mastered';
           const isUnlocked = entry.isRootTopic || isMastered || entry.node.status === 'unlocked' || stats.doneMilestones > 0;
+          const staleInfo = computeTopicNodeStaleInfo(entry.node, {
+            todayKey,
+            staleDays,
+            stats,
+            pathIds: entry.pathIds,
+            isRoot: entry.isRootTopic,
+            progressDateIndex,
+            fallbackCreatedAt: entry.createdAt,
+          });
 
           const gNode = {
             key: entry.key,
@@ -8110,6 +8679,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             lifeArea: entry.lifeArea,
             breadcrumb: entry.breadcrumb,
             createdAt: entry.createdAt,
+            lastProgressDateKey: staleInfo.lastProgressDateKey,
+            isStale: staleInfo.isStale,
+            staleReason: staleInfo.staleReason,
+            idleDays: staleInfo.idleDays,
             parentKey: entry.parentKey,
             pathIds: [...entry.pathIds],
             status: isMastered ? 'mastered' : isUnlocked ? 'unlocked' : 'locked',
@@ -8222,6 +8795,100 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
         }
 
+        if (includeLifeAreas) {
+          const areaProgressList = computeAreasOfLifeProgress(safeTopics, lifeAreas, cleanedLinks);
+          const areaProgressMap = new Map(areaProgressList.map((a) => [a.label, a]));
+          const targetAreas = areaFilter === 'All' ? lifeAreas : [normalizeLifeArea(areaFilter, lifeAreas)];
+          const areaRingR = Math.min(width, height) * 0.34;
+
+          targetAreas.forEach((areaLabel, aIdx) => {
+            const areaKey = `area:${areaLabel}`;
+            if (nodeByKey.has(areaKey)) return;
+            const stat = areaProgressMap.get(areaLabel) || {
+              label: areaLabel,
+              linearSum: 0,
+              barPct: 0,
+              topicCount: 0,
+              doneMilestones: 0,
+              totalMilestones: 0,
+            };
+            const attachedTopics = primaryTopics
+              .map((t) => nodeByKey.get(String(t.id)))
+              .filter((gNode) => gNode && normalizeLifeArea(gNode.lifeArea, lifeAreas) === areaLabel);
+
+            let ax = cx;
+            let ay = cy;
+            if (attachedTopics.length > 0) {
+              const avgX = attachedTopics.reduce((s, n) => s + n.x, 0) / attachedTopics.length;
+              const avgY = attachedTopics.reduce((s, n) => s + n.y, 0) / attachedTopics.length;
+              const dx = avgX - cx;
+              const dy = avgY - cy;
+              const mag = Math.hypot(dx, dy);
+              if (mag > 4) {
+                ax = avgX + (dx / mag) * 48;
+                ay = avgY + (dy / mag) * 48;
+              } else {
+                const fallbackA = -Math.PI / 2 + (aIdx / Math.max(1, targetAreas.length)) * Math.PI * 2;
+                ax = cx + Math.cos(fallbackA) * areaRingR;
+                ay = cy + Math.sin(fallbackA) * areaRingR;
+              }
+            } else {
+              const angle = -Math.PI / 2 + (aIdx / Math.max(1, targetAreas.length)) * Math.PI * 2;
+              ax = cx + Math.cos(angle) * areaRingR;
+              ay = cy + Math.sin(angle) * areaRingR;
+            }
+
+            const areaNode = {
+              key: areaKey,
+              id: areaKey,
+              title: areaLabel,
+              depth: -1,
+              isRoot: false,
+              isRootTopic: false,
+              isLifeArea: true,
+              isExternal: false,
+              externalOrigin: '',
+              lifeArea: areaLabel,
+              breadcrumb: [areaLabel],
+              createdAt: '',
+              parentKey: null,
+              pathIds: [areaKey],
+              status: stat.topicCount > 0 && stat.barPct >= 100 ? 'mastered' : stat.topicCount > 0 ? 'unlocked' : 'locked',
+              level: 0,
+              isMaxLevel: false,
+              rawCompletionPct: Math.round(stat.linearSum || 0),
+              barPct: Math.round(stat.barPct || 0),
+              topicCount: stat.topicCount || 0,
+              doneMilestones: stat.doneMilestones || 0,
+              totalMilestones: stat.totalMilestones || 0,
+              childCount: attachedTopics.length,
+              degree: attachedTopics.length,
+              x: ax,
+              y: ay,
+              vx: 0,
+              vy: 0,
+              radius: Math.max(11, Math.min(16, 11 + Math.sqrt(attachedTopics.length) * 1.4)),
+            };
+            nodes.push(areaNode);
+            nodeByKey.set(areaKey, areaNode);
+            includedKeys.add(areaKey);
+
+            attachedTopics.forEach((topicG) => {
+              topicG.degree += 1;
+              edges.push({
+                id: `${areaKey}->${topicG.key}`,
+                source: areaKey,
+                target: topicG.key,
+                edgeType: 'area',
+                sourceDepth: -1,
+                targetDepth: 0,
+                mastered: areaNode.status === 'mastered' && topicG.status === 'mastered',
+                active: true,
+              });
+            });
+          });
+        }
+
         const padX = 44;
         const padY = 34;
         const iterations = nodes.length > 1 ? 90 : 0;
@@ -8260,8 +8927,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const dx = dst.x - src.x;
             const dy = dst.y - src.y;
             const dist = Math.max(1, Math.hypot(dx, dy));
-            const idealLen = edge.edgeType === 'cross' ? 96 : edge.targetDepth === 1 ? 66 : 50;
-            const spring = edge.edgeType === 'cross' ? 0.04 : 0.095;
+            const idealLen = edge.edgeType === 'area' ? 104 : edge.edgeType === 'cross' ? 96 : edge.targetDepth === 1 ? 66 : 50;
+            const spring = edge.edgeType === 'area' ? 0.065 : edge.edgeType === 'cross' ? 0.04 : 0.095;
             const pull = (dist - idealLen) * spring;
             const fx = (dx / dist) * pull;
             const fy = (dy / dist) * pull;
@@ -8304,6 +8971,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         isValidTopicDateKey,
         getLocalTodayDateKey,
         formatTopicCreatedDate,
+        getTopicDateGapDays,
+        buildTopicProgressDateIndex,
+        computeTopicNodeStaleInfo,
         normalizeLifeArea,
         clamp,
         computeLevelFromRatio,
@@ -8314,6 +8984,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         addTopicCrossLink,
         removeTopicCrossLink,
         getLinkedNodesForKey,
+        reparentTopicNode,
+        repairDuplicateTopicTreeIds,
+        deleteTopicNode,
         collectTopicMilestones,
         computeTopicProgress,
         findTopicNodeByPath,
@@ -9784,9 +10457,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       activeTopicAreaFilter: 'All',
       topicsViewMode: 'list',
       topicGraphInteractMode: 'move',
+      topicGraphExpanded: false,
+      obsidianGraphPrefs: {
+        showLifeAreas: true,
+        showSubtopics: true,
+        showOrphans: true,
+        showArrows: false,
+        colorByArea: false,
+        paletteV2: true,
+        textFade: 0.72,
+        centerForce: 0.42,
+        repelForce: 0.55,
+        linkForce: 0.65,
+        linkDistance: 128,
+        searchQuery: '',
+      },
       globalGraphSelectedKey: null,
+      pendingGraphDeleteKey: null,
       linkPickerSourceKey: null,
       linkPickerQuery: '',
+      hierarchyPickerSourceKey: null,
+      hierarchyPickerQuery: '',
       activeTopicId: null,
       topicNavPath: [],
       activeTopicTab: 'branches',
@@ -10274,6 +10965,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           notificationTone: state.notificationTone,
           desktopShortcutsEnabled: state.desktopShortcutsEnabled,
           hunterConfig: state.hunterConfig,
+          obsidianGraphPrefs: state.obsidianGraphPrefs,
+          topicGraphExpanded: Boolean(state.topicGraphExpanded),
         };
         localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
         if (typeof horizonState !== 'undefined' && horizonState.horizonGoals) {
@@ -10391,6 +11084,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             };
             state.topics = parsed.topics;
             state.topics.forEach(stripPlaceholderDrills);
+            const idRepair = ProgLogic.repairDuplicateTopicTreeIds(state.topics, Array.isArray(parsed.topicLinks) ? parsed.topicLinks : []);
+            state.topics = idRepair.topics;
+            if (idRepair.repairedCount > 0 && Array.isArray(parsed.topicLinks)) {
+              parsed.topicLinks = idRepair.links;
+            }
           }
           const liveTodayKey = CalLogic.formatDateKey(new Date());
           const dayOpenResolution = CalLogic.resolveActiveDateOnDayOpen({
@@ -10471,6 +11169,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           if (typeof parsed.notificationTone === 'string') state.notificationTone = parsed.notificationTone;
           if (typeof parsed.desktopShortcutsEnabled === 'boolean') state.desktopShortcutsEnabled = parsed.desktopShortcutsEnabled;
           if (parsed.hunterConfig && typeof parsed.hunterConfig === 'object') state.hunterConfig = parsed.hunterConfig;
+          if (parsed.obsidianGraphPrefs && typeof parsed.obsidianGraphPrefs === 'object') {
+            const nextPrefs = { ...state.obsidianGraphPrefs, ...parsed.obsidianGraphPrefs };
+            if (!parsed.obsidianGraphPrefs.paletteV2) {
+              nextPrefs.colorByArea = false;
+              nextPrefs.paletteV2 = true;
+            }
+            state.obsidianGraphPrefs = nextPrefs;
+          }
+          if (typeof parsed.topicGraphExpanded === 'boolean') state.topicGraphExpanded = parsed.topicGraphExpanded;
           if (Array.isArray(parsed.topicLinks)) {
             state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, parsed.topicLinks);
           }
@@ -10959,6 +11666,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (state.profileSubView === 'topics' && typeof renderProfileTopics === 'function') {
         renderProfileTopics();
       }
+      window.__obsidianGlobalGraphCtrl?.redraw?.();
+      window.__obsidianLocalGraphCtrl?.redraw?.();
       if (!document.getElementById('task-modal')?.classList.contains('hidden')) syncModalControls();
       if (!document.getElementById('habit-modal')?.classList.contains('hidden')) syncHabitModalControls();
       if (!document.getElementById('habit-wheel-modal')?.classList.contains('hidden')) renderHabitWheelModal();
@@ -25848,9 +26557,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function syncTopicsListFabVisibility() {
       const fabEl = document.getElementById('topics-list-fab');
       const modalEl = document.getElementById('new-topic-modal');
-      const showFab = state.activeTab === 'profile' && state.profileSubView === 'topics' && !state.activeTopicId;
+      const canShowSection = state.activeTab === 'profile' && state.profileSubView === 'topics' && !state.activeTopicId;
+      const showFab = canShowSection && state.topicsViewMode !== 'graph';
       if (fabEl) fabEl.classList.toggle('hidden', !showFab);
-      if (modalEl) modalEl.classList.toggle('hidden', !(showFab && state.newTopicModalOpen));
+      if (modalEl) modalEl.classList.toggle('hidden', !(canShowSection && state.newTopicModalOpen));
     }
 
     function syncTopicDetailFabVisibility() {
@@ -25907,14 +26617,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       syncPromptsFabVisibility();
     }
 
-    function openNewTopicModal() {
-      state.newTopicArea =
-        state.activeTopicAreaFilter && state.activeTopicAreaFilter !== 'All'
+    function openNewTopicModal(preferredArea = null) {
+      state.newTopicArea = preferredArea
+        ? normalizeLifeArea(preferredArea)
+        : state.activeTopicAreaFilter && state.activeTopicAreaFilter !== 'All'
           ? state.activeTopicAreaFilter
           : 'Knowledge';
       state.newTopicModalOpen = true;
       syncTopicsListFabVisibility();
-      renderNewTopicAreaPills();
+      selectNewTopicArea(state.newTopicArea);
       setTimeout(() => document.getElementById('new-topic-input')?.focus(), 40);
     }
 
@@ -26438,7 +27149,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const contentItems = rawContents
             ? rawContents.split(',').map((s) => s.trim()).filter(Boolean)
             : [];
-          const branchId = `b-${now}`;
+          const siblingBranchIds = new Set((topic.branches || []).map((b) => String(b?.id)));
+          let branchId = `b-${now}`;
+          let bBump = 1;
+          while (siblingBranchIds.has(branchId)) branchId = `b-${now}-${bBump++}`;
           topic.branches.push({
             id: branchId,
             title,
@@ -26615,23 +27329,76 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
     }
 
-    function removeSkillByPath(pathKey) {
-      const ids = typeof pathKey === 'string' ? pathKey.split('>').filter(Boolean) : Array.isArray(pathKey) ? pathKey : [];
-      if (ids.length < 2) return;
-      const parentPath = ids.slice(0, -1);
-      const targetId = String(ids[ids.length - 1]);
-      const parentCtx = ProgLogic.findTopicNodeByPath(state.topics, parentPath);
-      if (!parentCtx || !Array.isArray(parentCtx.activeNode.branches)) return;
+    function applyDeletedTopicTreeState(res, targetKey) {
+      if (!res || !res.deleted) return false;
+      state.pendingGraphDeleteKey = null;
       recordProgressMutation(() => {
-        parentCtx.activeNode.branches = parentCtx.activeNode.branches.filter((b) => String(b.id) !== targetId);
-        state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, state.topicLinks);
+        state.topics = res.topics;
+        state.topicLinks = res.links;
+        if (
+          state.globalGraphSelectedKey === targetKey ||
+          (res.mode === 'cascade' && state.globalGraphSelectedKey?.startsWith(`${targetKey}>`))
+        ) {
+          state.globalGraphSelectedKey = null;
+        }
+        if (state.activeTopicId && String(state.activeTopicId) === targetKey) {
+          state.activeTopicId = null;
+          state.topicNavPath = [];
+          state.topicAddModalOpen = false;
+        }
+        state.selectedGraphPath = null;
+        state.selectedBranchId = null;
       });
-      state.selectedGraphPath = null;
       window.__topicGraphRuntime = null;
       window.__globalTopicGraphRuntime = null;
       playSfx('delete');
       const ctx = getActiveTopicContext();
-      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+      if (ctx) {
+        renderTopicDetailView(ctx.activeNode, ctx.chain);
+      } else {
+        renderProfileTopics();
+      }
+      return true;
+    }
+
+    function removeSkillByPath(pathKey, mode = 'node_only') {
+      const keyStr = Array.isArray(pathKey) ? pathKey.map((p) => String(p)).join('>') : String(pathKey || '');
+      if (keyStr.split('>').filter(Boolean).length < 2) return false;
+      const res = ProgLogic.deleteTopicNode(state.topics, state.topicLinks, keyStr, { mode, lifeAreas: LIFE_AREAS });
+      return applyDeletedTopicTreeState(res, keyStr);
+    }
+
+    function refreshGlobalGraphSelectionCard() {
+      const slot = document.getElementById('global-obsidian-selection-slot');
+      if (slot) slot.innerHTML = buildGlobalGraphPreviewHtml(window.__obsidianGlobalGraphData, state.globalGraphSelectedKey);
+    }
+
+    function requestGraphNodeDelete(pathKey) {
+      state.pendingGraphDeleteKey = String(pathKey || '');
+      playSfx('tick');
+      refreshGlobalGraphSelectionCard();
+    }
+
+    function cancelGraphNodeDelete() {
+      state.pendingGraphDeleteKey = null;
+      playSfx('tick');
+      refreshGlobalGraphSelectionCard();
+    }
+
+    function confirmDeleteGraphNodeByPath(pathKey, mode = 'node_only') {
+      const keyStr = Array.isArray(pathKey) ? pathKey.map((p) => String(p)).join('>') : String(pathKey || '');
+      if (!keyStr) return false;
+      const res = ProgLogic.deleteTopicNode(state.topics, state.topicLinks, keyStr, { mode, lifeAreas: LIFE_AREAS });
+      if (!applyDeletedTopicTreeState(res, keyStr)) return false;
+      if (res.mode === 'node_only' && res.promotedCount > 0) {
+        showPlannerToast(
+          `Deleted "${res.deletedTitle}" · kept ${res.promotedCount} sub-${res.promotedCount === 1 ? 'topic' : 'topics'}`,
+          'ok'
+        );
+      } else {
+        showPlannerToast(`Deleted "${res.deletedTitle}"`, 'ok');
+      }
+      return true;
     }
 
     function cycleSkillStatusByPath(pathKey) {
@@ -26648,46 +27415,56 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
     }
 
-    function applyObsidianGraphViewportTransform(rt, viewportId) {
-      const viewport = document.getElementById(viewportId);
-      if (!rt || !viewport) return;
-      const cx = rt.graph.width / 2;
-      const cy = rt.graph.height / 2;
-      viewport.setAttribute(
-        'transform',
-        `translate(${(cx + rt.panX).toFixed(1)}, ${(cy + rt.panY).toFixed(1)}) scale(${rt.zoom.toFixed(3)}) translate(${(-cx).toFixed(1)}, ${(-cy).toFixed(1)})`
-      );
-    }
-
-    function applyTopicGraphViewportTransform() {
-      applyObsidianGraphViewportTransform(window.__topicGraphRuntime, 'topic-obsidian-graph-viewport');
-    }
-
-    function applyGlobalGraphViewportTransform() {
-      applyObsidianGraphViewportTransform(window.__globalTopicGraphRuntime, 'global-obsidian-graph-viewport');
-    }
-
     function adjustTopicGraphZoom(delta, scope = 'local') {
       const isGlobal = scope === 'global';
-      const rt = isGlobal ? window.__globalTopicGraphRuntime : window.__topicGraphRuntime;
-      if (!rt) return;
-      rt.zoom = Math.max(0.45, Math.min(2.4, Number((rt.zoom + delta).toFixed(2))));
+      const ctrl = isGlobal ? window.__obsidianGlobalGraphCtrl : window.__obsidianLocalGraphCtrl;
+      if (!ctrl || typeof ctrl.adjustZoom !== 'function') return;
       playSfx('tick');
-      if (isGlobal) applyGlobalGraphViewportTransform();
-      else applyTopicGraphViewportTransform();
+      ctrl.adjustZoom(delta);
     }
 
     function resetTopicGraphView(scope = 'local') {
       const isGlobal = scope === 'global';
-      const rt = isGlobal ? window.__globalTopicGraphRuntime : window.__topicGraphRuntime;
-      if (!rt) return;
-      rt.zoom = 1;
-      rt.panX = 0;
-      rt.panY = 0;
+      const ctrl = isGlobal ? window.__obsidianGlobalGraphCtrl : window.__obsidianLocalGraphCtrl;
+      if (!ctrl || typeof ctrl.fitView !== 'function') return;
       playSfx('tick');
-      if (isGlobal) applyGlobalGraphViewportTransform();
-      else applyTopicGraphViewportTransform();
+      ctrl.fitView();
     }
+
+    function updateObsidianGraphPrefs(nextPrefs) {
+      if (!nextPrefs || typeof nextPrefs !== 'object') return;
+      const merged = window.ObsidianGraphEngine?.normalizeGraphPrefs
+        ? window.ObsidianGraphEngine.normalizeGraphPrefs({ ...state.obsidianGraphPrefs, ...nextPrefs })
+        : { ...state.obsidianGraphPrefs, ...nextPrefs };
+      state.obsidianGraphPrefs = { ...merged, paletteV2: true };
+      saveState();
+    }
+
+    function toggleTopicLocalGraphExpanded() {
+      state.topicGraphExpanded = !state.topicGraphExpanded;
+      saveState();
+      playSfx('tick');
+      const ctx = getActiveTopicContext();
+      if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
+    function destroyObsidianGlobalGraph() {
+      if (window.__obsidianGlobalGraphCtrl?.destroy) window.__obsidianGlobalGraphCtrl.destroy();
+      window.__obsidianGlobalGraphCtrl = null;
+      window.__globalTopicGraphRuntime = null;
+    }
+
+    function destroyObsidianLocalGraph() {
+      if (window.__obsidianLocalGraphCtrl?.destroy) window.__obsidianLocalGraphCtrl.destroy();
+      window.__obsidianLocalGraphCtrl = null;
+      window.__topicGraphRuntime = null;
+    }
+
+    window.__onObsidianGraphEngineReady = () => {
+      if (state.activeTab === 'profile' && state.profileSubView === 'topics') {
+        renderProfileTopics();
+      }
+    };
 
     function openTopicByPathKey(pathKey) {
       const ids = typeof pathKey === 'string' ? pathKey.split('>').filter(Boolean) : Array.isArray(pathKey) ? pathKey : [];
@@ -26708,7 +27485,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.selectedGraphPath = null;
       state.activeResourceCategory = 'All';
       state.topicAddModalOpen = false;
-      window.__topicGraphRuntime = null;
+      destroyObsidianLocalGraph();
       playSfx('graphOpen');
       renderProfileTopics();
     }
@@ -26723,17 +27500,81 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function setTopicGraphInteractMode(mode) {
-      const next = mode === 'link' ? 'link' : 'move';
+      const next = mode === 'link' ? 'link' : mode === 'hierarchy' ? 'hierarchy' : 'move';
       if (state.topicGraphInteractMode !== next) {
         state.topicGraphInteractMode = next;
         playSfx('tick');
       }
-      const ctx = getActiveTopicContext();
-      if (ctx) {
-        renderTopicDetailView(ctx.activeNode, ctx.chain);
-      } else if (state.topicsViewMode === 'graph') {
-        renderGlobalTopicsGraphView();
+      window.__obsidianGlobalGraphCtrl?.setInteractMode?.(next);
+      window.__obsidianLocalGraphCtrl?.setInteractMode?.(next);
+    }
+
+    function moveTopicNodeHierarchy(sourceKey, targetKey) {
+      const srcKeyStr = String(sourceKey || '').trim();
+      const res = ProgLogic.reparentTopicNode(state.topics, state.topicLinks, srcKeyStr, targetKey, { lifeAreas: LIFE_AREAS });
+      if (!res.changed) {
+        const msgMap = {
+          already_in_area: 'Already belongs to that Area of Life',
+          already_parent: 'Already nested directly under that parent',
+          descendant_cycle: 'Cannot move a topic inside its own sub-topic',
+          self: 'Select a different destination parent or Area',
+        };
+        if (msgMap[res.reason]) showPlannerToast(msgMap[res.reason], 'neutral');
+        return false;
       }
+
+      recordProgressMutation(() => {
+        state.topics = res.topics;
+        state.topicLinks = res.links;
+        if (state.globalGraphSelectedKey === srcKeyStr) {
+          state.globalGraphSelectedKey = res.newKey;
+        }
+        state.pendingGraphDeleteKey = null;
+
+        if (state.activeTopicId) {
+          const newIds = res.newKey.split('>');
+          if (String(state.activeTopicId) === String(srcKeyStr) || state.activeTopicId === srcKeyStr) {
+            state.activeTopicId = Number(newIds[0]) || newIds[0];
+            const resolvedNew = ProgLogic.findTopicNodeByPath(state.topics, newIds);
+            if (resolvedNew) {
+              state.activeTopicId = resolvedNew.rootTopic.id;
+              state.topicNavPath = resolvedNew.chain.map((n) => n.id);
+              state.selectedGraphPath = null;
+              state.selectedBranchId = null;
+            }
+          } else {
+            const activeCtx = getActiveTopicContext();
+            if (!activeCtx) {
+              state.activeTopicId = null;
+              state.topicNavPath = [];
+            } else {
+              state.selectedGraphPath = null;
+              state.selectedBranchId = null;
+            }
+          }
+        }
+      });
+
+      window.__topicGraphRuntime = null;
+      window.__globalTopicGraphRuntime = null;
+      playSfx('complete');
+
+      if (res.action === 'assigned_area') {
+        showPlannerToast(`Moved "${res.movedTitle}" → ${res.targetTitle}`, 'success');
+      } else if (res.action === 'promoted_topic') {
+        showPlannerToast(`Promoted "${res.movedTitle}" to top-level (${res.targetTitle})`, 'success');
+      } else {
+        showPlannerToast(`Moved "${res.movedTitle}" under "${res.targetTitle}"`, 'success');
+      }
+
+      closeTopicHierarchyPickerModal();
+      const ctx = getActiveTopicContext();
+      if (ctx && state.activeTopicId) {
+        renderTopicDetailView(ctx.activeNode, ctx.chain);
+      } else {
+        renderProfileTopics();
+      }
+      return true;
     }
 
     function createTopicCrossLinkBetween(sourceKey, targetKey) {
@@ -26939,6 +27780,167 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         .join('');
     }
 
+    function openTopicHierarchyPickerModal(sourceKey) {
+      const idx = ProgLogic.indexAllTopicNodes(state.topics);
+      let resolvedKey = String(sourceKey || '').trim();
+      if (!resolvedKey) {
+        const ctx = getActiveTopicContext();
+        if (ctx) resolvedKey = ctx.chain.map((n) => String(n.id)).join('>');
+        else if (state.globalGraphSelectedKey) resolvedKey = String(state.globalGraphSelectedKey);
+      }
+      const sourceEntry = idx.byKey.get(resolvedKey);
+      if (!sourceEntry) {
+        showPlannerToast('Select a topic or sub-topic to move first', 'neutral');
+        return;
+      }
+      state.hierarchyPickerSourceKey = resolvedKey;
+      state.hierarchyPickerQuery = '';
+      const modal = document.getElementById('topic-hierarchy-picker-modal');
+      const subtitleEl = document.getElementById('topic-hierarchy-picker-subtitle');
+      const searchEl = document.getElementById('topic-hierarchy-picker-search');
+      if (subtitleEl) {
+        subtitleEl.textContent = `Current: ${sourceEntry.breadcrumb.join(' › ')} · ${sourceEntry.lifeArea}`;
+      }
+      if (searchEl) searchEl.value = '';
+      renderTopicHierarchyPickerList();
+      if (modal) modal.classList.remove('hidden');
+      playSfx('drawerOpen');
+      setTimeout(() => {
+        if (searchEl) searchEl.focus();
+      }, 60);
+    }
+
+    function closeTopicHierarchyPickerModal() {
+      const modal = document.getElementById('topic-hierarchy-picker-modal');
+      if (modal) modal.classList.add('hidden');
+      state.hierarchyPickerSourceKey = null;
+      state.hierarchyPickerQuery = '';
+    }
+
+    function handleTopicHierarchyPickerSearch(val) {
+      state.hierarchyPickerQuery = String(val || '');
+      renderTopicHierarchyPickerList();
+    }
+
+    function renderTopicHierarchyPickerList() {
+      const listEl = document.getElementById('topic-hierarchy-picker-list');
+      if (!listEl || !state.hierarchyPickerSourceKey) return;
+      const sourceKey = String(state.hierarchyPickerSourceKey);
+      const idx = ProgLogic.indexAllTopicNodes(state.topics);
+      const sourceEntry = idx.byKey.get(sourceKey);
+      if (!sourceEntry) {
+        closeTopicHierarchyPickerModal();
+        return;
+      }
+      const srcEsc = escapeHtml(sourceKey);
+      const q = state.hierarchyPickerQuery.trim().toLowerCase();
+
+      const matchingAreas = LIFE_AREAS.filter((area) => !q || area.toLowerCase().includes(q) || 'area top-level root'.includes(q));
+      const areasSection =
+        matchingAreas.length > 0
+          ? `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-semibold text-secondarytext">${sourceEntry.isRootTopic ? 'Change Area of Life' : 'Promote to Top-Level Topic'}</span>
+                <span class="text-[11px] text-mutedtext">Top-level</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 bg-cardbg border border-borderline/80 rounded-2xl p-2.5">
+                ${matchingAreas
+                  .map((area) => {
+                    const isCurrentArea = sourceEntry.isRootTopic && sourceEntry.lifeArea === area;
+                    const areaKeyEsc = escapeHtml(`area:${area}`);
+                    return `
+                      <button
+                        type="button"
+                        ${isCurrentArea ? 'disabled' : `onclick="moveTopicNodeHierarchy('${srcEsc}', '${areaKeyEsc}')"`}
+                        class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl border text-xs whitespace-nowrap transition ${
+                          isCurrentArea
+                            ? 'bg-pillbg border-coral text-coral font-semibold opacity-80 cursor-default'
+                            : 'bg-pillbg border-borderline hover:border-coral text-primarytext font-medium'
+                        }"
+                      >${escapeHtml(area)}${isCurrentArea ? ' · Current' : ''}</button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+      const groups = [];
+      for (const rootTopic of state.topics) {
+        const rootKey = String(rootTopic.id);
+        const entries = idx.list.filter((e) => {
+          if (String(e.rootTopicId) !== rootKey) return false;
+          if (e.key === sourceKey || e.key.startsWith(`${sourceKey}>`)) return false;
+          if (!q) return true;
+          return (
+            e.title.toLowerCase().includes(q) ||
+            e.breadcrumb.join(' ').toLowerCase().includes(q) ||
+            e.lifeArea.toLowerCase().includes(q)
+          );
+        });
+        if (entries.length > 0) {
+          groups.push({ rootTopic, entries });
+        }
+      }
+
+      const nodesSection =
+        groups.length > 0
+          ? groups
+              .map(
+                ({ rootTopic, entries }) => `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between px-1">
+                      <span class="text-[11px] font-semibold text-secondarytext truncate">${escapeHtml(rootTopic.title)}</span>
+                      <span class="text-[11px] text-mutedtext flex-shrink-0">${escapeHtml(rootTopic.lifeArea)}</span>
+                    </div>
+                    <div class="bg-cardbg border border-borderline/80 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+                      ${entries
+                        .map((entry) => {
+                          const isCurParent = sourceEntry.parentKey === entry.key;
+                          const indentPx = Math.min(2, entry.depth) * 14;
+                          const stats = computeTopicStats(entry.node, entry.key);
+                          const metaBits = [
+                            entry.isRootTopic ? 'Topic' : 'Sub-topic',
+                            `LVL ${stats.level}/${stats.maxLevel}`,
+                            `${stats.doneMilestones}/${stats.totalMilestones} milestones`,
+                          ];
+                          return `
+                            <button
+                              type="button"
+                              ${isCurParent ? 'disabled' : `onclick="moveTopicNodeHierarchy('${srcEsc}', '${escapeHtml(entry.key)}')"`}
+                              class="tactile-btn w-full min-h-[46px] px-3.5 py-2 flex items-center justify-between gap-3 text-left transition ${
+                                isCurParent ? 'opacity-65 cursor-default' : 'hover:bg-pillbg/40'
+                              }"
+                            >
+                              <div class="min-w-0 flex-1" style="padding-left:${indentPx}px;">
+                                <p class="text-[13px] font-semibold text-primarytext truncate">
+                                  ${entry.depth > 0 ? '<span class="text-mutedtext mr-1">↳</span>' : ''}${escapeHtml(entry.title)}
+                                </p>
+                                <p class="text-[11px] text-secondarytext truncate tabular-nums">${metaBits.map((m) => escapeHtml(m)).join(' · ')}</p>
+                              </div>
+                              <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold whitespace-nowrap flex-shrink-0 border ${
+                                isCurParent
+                                  ? 'bg-pillbg border-coral text-coral'
+                                  : 'bg-pillbg border-borderline text-primarytext'
+                              }">
+                                ${isCurParent ? 'Current parent' : 'Move here'}
+                              </span>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                `
+              )
+              .join('')
+          : `<div class="bg-cardbg border border-borderline rounded-2xl p-4 text-center text-xs text-secondarytext">${q ? 'No matching destination parents found' : 'No other parent topics or sub-topics available'}</div>`;
+
+      listEl.innerHTML = `${areasSection}${nodesSection}`;
+    }
+
     function renderTopicBacklinksSectionHtml(sourceKey) {
       const linked = ProgLogic.getLinkedNodesForKey(state.topics, state.topicLinks, sourceKey);
       const srcEsc = escapeHtml(sourceKey);
@@ -27017,286 +28019,407 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       `;
     }
 
-    function mountObsidianGraphInteractions(config) {
-      const { svgId, viewportId, runtimeKey, isGlobal, onSelectNode, onOpenNode, onClearSelection } = config;
-      const svg = document.getElementById(svgId);
-      const rt = window[runtimeKey];
-      if (!svg || !rt) return;
-
-      const nodeByKey = {};
-      rt.graph.nodes.forEach((n) => {
-        nodeByKey[n.key] = n;
-      });
-
-      const adjacency = {};
-      rt.graph.nodes.forEach((n) => {
-        adjacency[n.key] = [];
-      });
-      rt.graph.edges.forEach((e) => {
-        if (adjacency[e.source]) adjacency[e.source].push(e.target);
-        if (adjacency[e.target]) adjacency[e.target].push(e.source);
-      });
-
-      let dragState = null;
-
-      function clientToGraphCoords(clientX, clientY) {
-        const rect = svg.getBoundingClientRect();
-        if (!rect.width || !rect.height) return { x: rt.graph.width / 2, y: rt.graph.height / 2 };
-        const svgX = ((clientX - rect.left) / rect.width) * rt.graph.width;
-        const svgY = ((clientY - rect.top) / rect.height) * rt.graph.height;
-        const cx = rt.graph.width / 2;
-        const cy = rt.graph.height / 2;
-        const gx = (svgX - (cx + rt.panX)) / rt.zoom + cx;
-        const gy = (svgY - (cy + rt.panY)) / rt.zoom + cy;
-        return { x: gx, y: gy };
+    function buildGlobalGraphPreviewHtml(graph, focusedKey) {
+      if (!graph || !focusedKey) return '';
+      const focusedNode = (graph.nodes || []).find((n) => n.key === focusedKey) || null;
+      if (!focusedNode) return '';
+      if (focusedNode.isLifeArea) {
+        const areaName = focusedNode.lifeArea || focusedNode.title;
+        const areaEsc = escapeHtml(areaName);
+        const areaJs = areaName.replace(/'/g, "\\'");
+        const areaList = ProgLogic.computeAreasOfLifeProgress(state.topics, LIFE_AREAS, state.topicLinks);
+        const areaStat = areaList.find((a) => a.label === areaName) || {};
+        const topicCount = Number(areaStat.topicCount ?? focusedNode.topicCount ?? 0);
+        const doneM = Number(areaStat.doneMilestones ?? focusedNode.doneMilestones ?? 0);
+        const totalM = Number(areaStat.totalMilestones ?? focusedNode.totalMilestones ?? 0);
+        const linearSum = Math.round(Number(areaStat.linearSum ?? focusedNode.rawCompletionPct ?? 0));
+        const barPct = Math.min(100, Math.round(Number(areaStat.barPct ?? focusedNode.barPct ?? 0)));
+        const metaParts = [
+          'Area of Life',
+          `${topicCount} ${topicCount === 1 ? 'topic' : 'topics'}`,
+          totalM > 0 ? `${doneM}/${totalM} milestones` : 'No milestones yet',
+          linearSum > 0 ? `${linearSum}% accumulated` : null,
+        ].filter(Boolean);
+        return `
+          <div class="bg-cardbg/95 border border-borderline rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h4 class="font-display text-sm font-bold text-primarytext truncate">${areaEsc}</h4>
+                <p class="text-xs text-secondarytext tabular-nums mt-0.5">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onclick="openNewTopicModal('${areaJs}')"
+                  class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
+                >+ Topic</button>
+                <button
+                  type="button"
+                  onclick="setTopicAreaFilter('${areaJs}')"
+                  class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap transition"
+                >Filter →</button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
+              <div class="h-full rounded-full bg-coral transition-all duration-300" style="width: ${barPct}%;"></div>
+            </div>
+          </div>
+        `;
       }
-
-      function updateDomNodeAndEdges(key) {
-        const pos = rt.posByKey[key];
-        if (!pos) return;
-        const g = svg.querySelector(`[data-graph-node="${CSS.escape(key)}"]`);
-        if (g) g.setAttribute('transform', `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
-        svg.querySelectorAll(`[data-source="${CSS.escape(key)}"]`).forEach((line) => {
-          line.setAttribute('x1', pos.x.toFixed(1));
-          line.setAttribute('y1', pos.y.toFixed(1));
-        });
-        svg.querySelectorAll(`[data-target="${CSS.escape(key)}"]`).forEach((line) => {
-          line.setAttribute('x2', pos.x.toFixed(1));
-          line.setAttribute('y2', pos.y.toFixed(1));
-        });
-      }
-
-      function getDragLinkLineEl() {
-        return svg.querySelector('[data-drag-link-line="true"]');
-      }
-
-      function setHoverTargetRing(targetKey) {
-        svg.querySelectorAll('[data-link-target-ring="true"]').forEach((el) => {
-          el.setAttribute('opacity', '0');
-        });
-        if (!targetKey) return;
-        const g = svg.querySelector(`[data-graph-node="${CSS.escape(targetKey)}"]`);
-        const ring = g ? g.querySelector('[data-link-target-ring="true"]') : null;
-        if (ring) ring.setAttribute('opacity', '1');
-      }
-
-      function findLinkTargetAt(gx, gy, sourceKey) {
-        let bestKey = null;
-        let bestDist = Infinity;
-        for (const n of rt.graph.nodes) {
-          if (n.key === sourceKey) continue;
-          if (ProgLogic.isDirectParentChildKeys(sourceKey, n.key)) continue;
-          const pos = rt.posByKey[n.key];
-          if (!pos) continue;
-          const d = Math.hypot(pos.x - gx, pos.y - gy);
-          const hitRadius = Math.max(22, n.radius + 14);
-          if (d <= hitRadius && d < bestDist) {
-            bestDist = d;
-            bestKey = n.key;
+      const resolved = ProgLogic.findTopicNodeByPath(state.topics, focusedNode.pathIds);
+      const nodeObj = resolved ? resolved.activeNode : null;
+      if (!nodeObj) return '';
+      const stats = computeTopicStats(nodeObj, focusedNode.key);
+      const createdLabel = stats.createdAtLabel || ProgLogic.formatTopicCreatedDate(focusedNode.createdAt);
+      const breadcrumbStr =
+        focusedNode.breadcrumb && focusedNode.breadcrumb.length > 1
+          ? focusedNode.breadcrumb.slice(0, -1).join(' › ')
+          : focusedNode.lifeArea;
+      const keyEsc = escapeHtml(focusedNode.key);
+      const isConfirmingDelete = Boolean(state.pendingGraphDeleteKey && state.pendingGraphDeleteKey === focusedNode.key);
+      const directChildCount = Array.isArray(nodeObj.branches) ? nodeObj.branches.length : 0;
+      const countDescendants = (n) =>
+        (Array.isArray(n?.branches) ? n.branches : []).reduce((acc, ch) => acc + 1 + countDescendants(ch), 0);
+      const descendantCount = countDescendants(nodeObj);
+      const metaParts = [
+        focusedNode.isRootTopic ? `Topic · ${focusedNode.lifeArea}` : `Sub-topic · ${breadcrumbStr}`,
+        `LVL ${stats.level}/${stats.maxLevel}`,
+        `${stats.doneMilestones}/${stats.totalMilestones} milestones`,
+        stats.backlinkCount > 0 ? `${stats.backlinkCount} ${stats.backlinkCount === 1 ? 'link' : 'links'}` : '0 links',
+        createdLabel ? `Created ${createdLabel}` : null,
+      ].filter(Boolean);
+      const isStaleNode = Boolean(focusedNode.isStale);
+      const staleDaysLabel = Math.max(8, Number(focusedNode.idleDays) || 8);
+      const staleBadgeLabel =
+        focusedNode.staleReason === 'no_milestones'
+          ? 'No milestones'
+          : focusedNode.staleReason === 'no_progress'
+            ? 'No progress'
+            : `Inactive ${staleDaysLabel}d`;
+      const staleBadgeTitle =
+        focusedNode.staleReason === 'no_milestones'
+          ? 'No milestones added yet'
+          : focusedNode.staleReason === 'no_progress'
+            ? 'No progress recorded yet'
+            : 'No progress recorded in over 7 days';
+      return `
+        <div class="bg-cardbg/95 border ${isConfirmingDelete ? 'border-red-500/45' : 'border-borderline'} rounded-2xl p-4 space-y-3 ${isStaleNode ? 'opacity-85' : ''}" data-global-graph-card="${keyEsc}" data-graph-stale="${isStaleNode ? 'true' : 'false'}">
+          <div class="flex items-start justify-between gap-2.5 flex-wrap">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <h4 class="font-display text-sm font-bold ${isStaleNode ? 'text-secondarytext' : 'text-primarytext'} truncate">${escapeHtml(nodeObj.title)}</h4>
+                ${
+                  isStaleNode
+                    ? `<span data-graph-stale-badge="${keyEsc}" class="inline-flex items-center px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-medium text-mutedtext whitespace-nowrap shrink-0" title="${staleBadgeTitle}">${staleBadgeLabel}</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-xs text-secondarytext tabular-nums mt-0.5">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+              ${
+                isConfirmingDelete
+                  ? `<button
+                      type="button"
+                      onclick="cancelGraphNodeDelete()"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap transition"
+                    >Cancel</button>
+                    <button
+                      type="button"
+                      data-graph-confirm-delete="${keyEsc}"
+                      data-graph-confirm-node-only="${keyEsc}"
+                      onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'node_only')"
+                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-semibold whitespace-nowrap transition"
+                    >${directChildCount > 0 ? 'Delete node only' : 'Confirm Delete'}</button>
+                    ${
+                      directChildCount > 0
+                        ? `<button
+                            type="button"
+                            data-graph-confirm-cascade="${keyEsc}"
+                            onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'cascade')"
+                            class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-red-500/50 hover:bg-red-500/15 text-xs font-semibold text-red-400 whitespace-nowrap transition"
+                          >Delete all (${descendantCount + 1})</button>`
+                        : ''
+                    }`
+                  : `<button
+                      type="button"
+                      onclick="openTopicLinkPickerModal('${keyEsc}')"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
+                    >+ Link</button>
+                    <button
+                      type="button"
+                      data-graph-hierarchy-btn="${keyEsc}"
+                      onclick="openTopicHierarchyPickerModal('${keyEsc}')"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
+                    >Hierarchy</button>
+                    <button
+                      type="button"
+                      onclick="openTopicByPathKey('${keyEsc}')"
+                      class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap transition"
+                    >Open →</button>
+                    <button
+                      type="button"
+                      data-graph-request-delete="${keyEsc}"
+                      onclick="requestGraphNodeDelete('${keyEsc}')"
+                      title="Delete ${escapeHtml(nodeObj.title)}"
+                      aria-label="Delete ${escapeHtml(nodeObj.title)}"
+                      class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 inline-flex items-center gap-1 whitespace-nowrap transition"
+                    >
+                      <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                      <span>Delete</span>
+                    </button>`
+              }
+            </div>
+          </div>
+          ${
+            isConfirmingDelete
+              ? directChildCount > 0
+                ? `<p class="text-[11px] text-secondarytext leading-snug">Remove only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong> (${focusedNode.isRootTopic ? `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} as top-level topics` : `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} connected under the parent`}), or delete the whole branch?</p>`
+                : `<p class="text-[11px] text-secondarytext leading-snug">Delete only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong>?</p>`
+              : ''
           }
-        }
-        return bestKey;
-      }
-
-      svg.onpointerdown = (e) => {
-        const nodeEl = e.target.closest ? e.target.closest('[data-graph-node]') : null;
-        if (svg.setPointerCapture && e.pointerId != null) {
-          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-        if (nodeEl) {
-          const key = nodeEl.getAttribute('data-graph-node');
-          const pos = rt.posByKey[key];
-          if (!pos) return;
-          const linkMode = state.topicGraphInteractMode === 'link' || Boolean(e.shiftKey);
-          if (linkMode) {
-            const line = getDragLinkLineEl();
-            if (line) {
-              line.setAttribute('x1', pos.x.toFixed(1));
-              line.setAttribute('y1', pos.y.toFixed(1));
-              line.setAttribute('x2', pos.x.toFixed(1));
-              line.setAttribute('y2', pos.y.toFixed(1));
-              line.setAttribute('opacity', '0.95');
-            }
-            dragState = {
-              mode: 'link',
-              sourceKey: key,
-              targetKey: null,
-              pointerId: e.pointerId,
-              startClientX: e.clientX,
-              startClientY: e.clientY,
-              moved: false,
-            };
-          } else {
-            nodeEl.style.cursor = 'grabbing';
-            dragState = {
-              mode: 'node',
-              key,
-              pointerId: e.pointerId,
-              startClientX: e.clientX,
-              startClientY: e.clientY,
-              lastClientX: e.clientX,
-              lastClientY: e.clientY,
-              moved: false,
-            };
-          }
-        } else {
-          dragState = {
-            mode: 'pan',
-            pointerId: e.pointerId,
-            startClientX: e.clientX,
-            startClientY: e.clientY,
-            startPanX: rt.panX,
-            startPanY: rt.panY,
-            moved: false,
-          };
-        }
-      };
-
-      svg.onpointermove = (e) => {
-        if (!dragState) return;
-        const rect = svg.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const totalDist = Math.hypot(e.clientX - dragState.startClientX, e.clientY - dragState.startClientY);
-        if (totalDist >= 5) dragState.moved = true;
-
-        const scaleX = rt.graph.width / rect.width;
-        const scaleY = rt.graph.height / rect.height;
-
-        if (dragState.mode === 'link') {
-          const pt = clientToGraphCoords(e.clientX, e.clientY);
-          const targetKey = findLinkTargetAt(pt.x, pt.y, dragState.sourceKey);
-          dragState.targetKey = targetKey;
-          setHoverTargetRing(targetKey);
-          const line = getDragLinkLineEl();
-          if (line) {
-            const snapPos = targetKey && rt.posByKey[targetKey] ? rt.posByKey[targetKey] : pt;
-            line.setAttribute('x2', snapPos.x.toFixed(1));
-            line.setAttribute('y2', snapPos.y.toFixed(1));
-          }
-        } else if (dragState.mode === 'node') {
-          const dxSvg = ((e.clientX - dragState.lastClientX) * scaleX) / rt.zoom;
-          const dySvg = ((e.clientY - dragState.lastClientY) * scaleY) / rt.zoom;
-          dragState.lastClientX = e.clientX;
-          dragState.lastClientY = e.clientY;
-
-          const pos = rt.posByKey[dragState.key];
-          if (!pos) return;
-          pos.x = Math.max(16, Math.min(rt.graph.width - 16, pos.x + dxSvg));
-          pos.y = Math.max(16, Math.min(rt.graph.height - 16, pos.y + dySvg));
-          updateDomNodeAndEdges(dragState.key);
-
-          const neighbors = adjacency[dragState.key] || [];
-          neighbors.forEach((nKey) => {
-            const nPos = rt.posByKey[nKey];
-            if (!nPos) return;
-            nPos.x = Math.max(16, Math.min(rt.graph.width - 16, nPos.x + dxSvg * 0.16));
-            nPos.y = Math.max(16, Math.min(rt.graph.height - 16, nPos.y + dySvg * 0.16));
-            updateDomNodeAndEdges(nKey);
-          });
-        } else if (dragState.mode === 'pan') {
-          rt.panX = dragState.startPanX + (e.clientX - dragState.startClientX) * scaleX;
-          rt.panY = dragState.startPanY + (e.clientY - dragState.startClientY) * scaleY;
-          applyObsidianGraphViewportTransform(rt, viewportId);
-        }
-      };
-
-      const finishPointer = () => {
-        if (!dragState) return;
-        const finished = dragState;
-        dragState = null;
-        if (svg.releasePointerCapture && finished.pointerId != null) {
-          try { svg.releasePointerCapture(finished.pointerId); } catch (_) {}
-        }
-
-        if (finished.mode === 'link') {
-          const line = getDragLinkLineEl();
-          if (line) line.setAttribute('opacity', '0');
-          setHoverTargetRing(null);
-          if (finished.moved && finished.targetKey) {
-            createTopicCrossLinkBetween(finished.sourceKey, finished.targetKey);
-            return;
-          }
-          if (!finished.moved) {
-            const node = nodeByKey[finished.sourceKey];
-            if (node) {
-              if (rt.focusedKey === node.key) onOpenNode(node);
-              else onSelectNode(node);
-            }
-          }
-          return;
-        }
-
-        if (finished.mode === 'node') {
-          const nodeEl = svg.querySelector(`[data-graph-node="${CSS.escape(finished.key)}"]`);
-          if (nodeEl) nodeEl.style.cursor = 'grab';
-          if (!finished.moved) {
-            const node = nodeByKey[finished.key];
-            if (!node) return;
-            if (!isGlobal && node.isRoot) {
-              onClearSelection();
-            } else if (rt.focusedKey === node.key) {
-              onOpenNode(node);
-            } else {
-              onSelectNode(node);
-            }
-          }
-        } else if (finished.mode === 'pan' && !finished.moved && rt.focusedKey) {
-          onClearSelection();
-        }
-      };
-
-      svg.onpointerup = finishPointer;
-      svg.onpointercancel = finishPointer;
-      svg.onwheel = (e) => {
-        e.preventDefault();
-        adjustTopicGraphZoom(e.deltaY < 0 ? 0.14 : -0.14, isGlobal ? 'global' : 'local');
-      };
+          <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
+            <div class="h-full rounded-full ${isStaleNode ? 'bg-mutedtext/75' : stats.isMaxLevel ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${stats.isMaxLevel ? 100 : stats.levelProgressPct}%;"></div>
+          </div>
+          ${renderTopicBacklinksSectionHtml(focusedNode.key)}
+        </div>
+      `;
     }
 
-    function initTopicObsidianGraphInteractions() {
-      mountObsidianGraphInteractions({
-        svgId: 'topic-obsidian-graph-svg',
-        viewportId: 'topic-obsidian-graph-viewport',
-        runtimeKey: '__topicGraphRuntime',
-        isGlobal: false,
-        onSelectNode: (node) => {
-          state.selectedGraphPath = node.pathIds.slice();
-          state.selectedBranchId = node.id;
-          playSfx('select');
-          const ctx = getActiveTopicContext();
-          if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
-        },
-        onOpenNode: (node) => {
-          openTopicByPathKey(node.key);
-        },
-        onClearSelection: () => {
-          state.selectedGraphPath = null;
-          state.selectedBranchId = null;
-          const ctx = getActiveTopicContext();
-          if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
-        },
-      });
-    }
+    function buildLocalGraphInspectorHtml(topic, chain, rootKey, graph) {
+      const rootPathIds = chain.map((n) => n.id);
+      const rootKeyEsc = escapeHtml(rootKey);
+      const selectedKeyFromPath = Array.isArray(state.selectedGraphPath) && state.selectedGraphPath.length > 0
+        ? state.selectedGraphPath.map((p) => String(p)).join('>')
+        : null;
+      let focusedGraphNode = selectedKeyFromPath
+        ? (graph.nodes || []).find((n) => n.key === selectedKeyFromPath && !n.isRoot) || null
+        : null;
+      if (!focusedGraphNode && state.selectedBranchId != null) {
+        focusedGraphNode = (graph.nodes || []).find((n) => !n.isRoot && String(n.id) === String(state.selectedBranchId)) || null;
+      }
 
-    function initGlobalTopicsGraphInteractions() {
-      mountObsidianGraphInteractions({
-        svgId: 'global-obsidian-graph-svg',
-        viewportId: 'global-obsidian-graph-viewport',
-        runtimeKey: '__globalTopicGraphRuntime',
-        isGlobal: true,
-        onSelectNode: (node) => {
-          state.globalGraphSelectedKey = node.key;
-          playSfx('select');
-          renderGlobalTopicsGraphView();
-        },
-        onOpenNode: (node) => {
-          openTopicByPathKey(node.key);
-        },
-        onClearSelection: () => {
-          state.globalGraphSelectedKey = null;
-          renderGlobalTopicsGraphView();
-        },
-      });
+      const selectedCtx = focusedGraphNode ? ProgLogic.findTopicNodeByPath(state.topics, focusedGraphNode.pathIds) : null;
+      const selectedBranch = selectedCtx ? selectedCtx.activeNode : null;
+      let html = '';
+
+      if (selectedBranch && focusedGraphNode) {
+        const skillStats = computeTopicStats(selectedBranch, focusedGraphNode.key);
+        const isMastered = selectedBranch.status === 'mastered' || skillStats.isMaxLevel;
+        const isUnlocked = selectedBranch.status === 'unlocked' || skillStats.doneMilestones > 0;
+        const statusLabel = isMastered ? 'Mastered' : isUnlocked ? 'Unlocked' : 'Locked';
+        const statusPillClass = isMastered
+          ? 'bg-pillbg border-borderline text-lime'
+          : isUnlocked
+            ? 'bg-pillbg border-borderline text-coral'
+            : 'bg-pillbg border-borderline text-secondarytext';
+        const skillBarPct = skillStats.totalMilestones > 0 ? skillStats.rawCompletionPct : computeBranchCompletionPct(selectedBranch);
+        const pathKeyEsc = escapeHtml(focusedGraphNode.key);
+        const nestedCount = Array.isArray(selectedBranch.branches) ? selectedBranch.branches.length : 0;
+        const createdLabel = skillStats.createdAtLabel || ProgLogic.formatTopicCreatedDate(focusedGraphNode.createdAt);
+        const isExternalSelected = Boolean(focusedGraphNode.isExternal);
+        const isStaleLocal = Boolean(focusedGraphNode.isStale);
+        const staleDaysLocal = Math.max(8, Number(focusedGraphNode.idleDays) || 8);
+        const staleLocalLabel =
+          focusedGraphNode.staleReason === 'no_milestones'
+            ? 'No milestones'
+            : focusedGraphNode.staleReason === 'no_progress'
+              ? 'No progress'
+              : `Inactive ${staleDaysLocal}d`;
+        const staleLocalTitle =
+          focusedGraphNode.staleReason === 'no_milestones'
+            ? 'No milestones added yet'
+            : focusedGraphNode.staleReason === 'no_progress'
+              ? 'No progress recorded yet'
+              : 'No progress recorded in over 7 days';
+        const metaLine = [
+          isExternalSelected ? `Linked from ${focusedGraphNode.externalOrigin || 'Topic'}` : null,
+          `LVL ${skillStats.level}/${skillStats.maxLevel}`,
+          `${skillStats.doneMilestones}/${skillStats.totalMilestones} milestones`,
+          nestedCount > 0 ? `${nestedCount} ${nestedCount === 1 ? 'skill' : 'skills'}` : null,
+          createdLabel ? `Created ${createdLabel}` : null,
+        ].filter(Boolean);
+
+        html += `
+          <div class="bg-cardbg border border-borderline rounded-[24px] p-4 space-y-3 ${isStaleLocal ? 'opacity-85' : ''}" data-selected-skill-card="${pathKeyEsc}" data-graph-stale="${isStaleLocal ? 'true' : 'false'}">
+            <div class="flex items-start justify-between gap-2">
+              <button
+                type="button"
+                onclick="openTopicByPathKey('${pathKeyEsc}')"
+                class="min-w-0 flex-1 text-left group"
+                title="Open ${escapeHtml(selectedBranch.title)}"
+              >
+                <p class="text-[11px] text-secondarytext tabular-nums truncate">${metaLine.map((m) => escapeHtml(m)).join(' · ')}</p>
+                <div class="flex items-center gap-2 min-w-0 mt-0.5">
+                  <h4 class="text-sm font-bold ${isStaleLocal ? 'text-secondarytext' : 'text-primarytext'} group-hover:text-coral transition truncate">${escapeHtml(selectedBranch.title)}</h4>
+                  ${
+                    isStaleLocal
+                      ? `<span data-graph-stale-badge="${pathKeyEsc}" class="inline-flex items-center px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-medium text-mutedtext whitespace-nowrap shrink-0" title="${staleLocalTitle}">${staleLocalLabel}</span>`
+                      : ''
+                  }
+                </div>
+              </button>
+              <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
+                <button
+                  type="button"
+                  onclick="openTopicLinkPickerModal('${pathKeyEsc}')"
+                  class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-primarytext text-[10.5px] font-semibold whitespace-nowrap"
+                >+ Link</button>
+                ${
+                  !isExternalSelected
+                    ? `<button
+                        type="button"
+                        onclick="openTopicHierarchyPickerModal('${pathKeyEsc}')"
+                        class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-primarytext text-[10.5px] font-semibold whitespace-nowrap"
+                      >Hierarchy</button>`
+                    : ''
+                }
+                <button
+                  type="button"
+                  data-open-skill-btn="${pathKeyEsc}"
+                  onclick="openTopicByPathKey('${pathKeyEsc}')"
+                  class="tactile-btn px-2.5 py-1 rounded-full bg-coral text-onaccent text-[10.5px] font-bold whitespace-nowrap"
+                >
+                  Open →
+                </button>
+                ${
+                  isExternalSelected
+                    ? `<button
+                        type="button"
+                        onclick="unlinkTopicCrossLinkBetween('${rootKeyEsc}', '${pathKeyEsc}')"
+                        title="Unlink from ${escapeHtml(topic.title)}"
+                        class="tactile-btn p-1.5 rounded-full bg-pillbg border border-borderline text-secondarytext hover:text-coral"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                      </button>`
+                    : `<button
+                        type="button"
+                        onclick="cycleSkillStatusByPath('${pathKeyEsc}')"
+                        title="Cycle skill status"
+                        class="tactile-btn px-2 py-1 rounded-full border text-[10px] font-bold ${statusPillClass}"
+                      >
+                        ${statusLabel} ↻
+                      </button>
+                      <button
+                        type="button"
+                        onclick="removeSkillByPath('${pathKeyEsc}')"
+                        title="Remove skill"
+                        class="tactile-btn p-1.5 rounded-full bg-pillbg border border-borderline text-secondarytext hover:text-coral"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                      </button>`
+                }
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
+              <div class="h-full rounded-full ${isStaleLocal ? 'bg-mutedtext/75' : skillBarPct === 100 || isMastered ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${skillBarPct}%;"></div>
+            </div>
+
+            ${
+              !isExternalSelected
+                ? `<div class="space-y-2 pt-0.5">
+                    ${
+                      !Array.isArray(selectedBranch.drills) || selectedBranch.drills.length === 0
+                        ? `<p class="text-xs text-mutedtext text-center py-2">Open this skill to add milestones, nested skills, drills, or resources.</p>`
+                        : selectedBranch.drills
+                            .map(
+                              (d) => `
+                              <div class="bg-pillbg border border-borderline rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onclick="toggleTopicDrillDone('${selectedBranch.id}', '${d.id}')"
+                                  class="tactile-btn flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                                >
+                                  <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${
+                                    d.done ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-cardbg'
+                                  }">
+                                    ${d.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                  </span>
+                                  <div class="min-w-0">
+                                    <p class="text-xs font-semibold truncate ${d.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${escapeHtml(d.title)}</p>
+                                    <p class="text-[10px] text-secondarytext">${escapeHtml(d.reps || 'Daily rep')} • ${d.count || 0} reps logged</p>
+                                  </div>
+                                </button>
+
+                                <div class="flex items-center gap-1 flex-shrink-0">
+                                  <button
+                                    type="button"
+                                    onclick="incrementTopicDrillCount('${selectedBranch.id}', '${d.id}')"
+                                    class="tactile-btn px-2 py-1 rounded-full bg-cardbg border border-borderline hover:border-coral text-[10px] font-bold text-coral"
+                                    title="Log completed rep"
+                                  >
+                                    +1 Rep
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onclick="removeBranchDrill('${selectedBranch.id}', '${d.id}')"
+                                    class="p-1 text-secondarytext hover:text-coral"
+                                    title="Remove drill"
+                                  >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                  </button>
+                                </div>
+                              </div>
+                            `
+                            )
+                            .join('')
+                    }
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+      } else if (topic.branches.length === 0) {
+        html += `
+          <div class="bg-cardbg border border-borderline rounded-2xl px-4 py-5 text-center text-xs text-mutedtext">
+            No sub-topics inside <span class="text-primarytext font-semibold">${escapeHtml(topic.title)}</span> yet. Tap <span class="text-coral font-semibold">+ Skill</span> to create one or <span class="text-primarytext font-semibold">+ Link</span> to connect existing topics.
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-semibold text-primarytext">Sub-Topics &amp; Skills <span class="text-mutedtext tabular-nums ml-1">${topic.branches.length}</span></span>
+              <span class="text-[11px] text-mutedtext">Tap graph node to spotlight</span>
+            </div>
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+              ${topic.branches
+                .map((b) => {
+                  const bKey = [...rootPathIds, b.id].map((p) => String(p)).join('>');
+                  const bStats = computeTopicStats(b, bKey);
+                  const bPathKey = escapeHtml(bKey);
+                  const nested = Array.isArray(b.branches) ? b.branches.length : 0;
+                  const createdLabel = bStats.createdAtLabel || ProgLogic.formatTopicCreatedDate(b.createdAt);
+                  const bMeta = [
+                    `LVL ${bStats.level}/${bStats.maxLevel}`,
+                    `${bStats.doneMilestones}/${bStats.totalMilestones} milestones`,
+                    nested > 0 ? `${nested} ${nested === 1 ? 'sub-skill' : 'sub-skills'}` : null,
+                    bStats.backlinkCount > 0 ? `${bStats.backlinkCount} ${bStats.backlinkCount === 1 ? 'link' : 'links'}` : null,
+                    createdLabel ? `Created ${createdLabel}` : null,
+                  ].filter(Boolean);
+                  return `
+                    <button
+                      type="button"
+                      onclick="openTopicByPathKey('${bPathKey}')"
+                      class="tactile-btn w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left hover:bg-pillbg/30 transition"
+                    >
+                      <div class="min-w-0 flex-1">
+                        <p class="text-[13px] font-semibold text-primarytext truncate">${escapeHtml(b.title)}</p>
+                        <p class="text-[11px] text-secondarytext tabular-nums truncate mt-0.5">${bMeta.map((m) => escapeHtml(m)).join(' · ')}</p>
+                      </div>
+                      <span class="text-xs font-semibold text-coral flex-shrink-0">Open →</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      html += renderTopicBacklinksSectionHtml(rootKey);
+      return html;
     }
 
     function normalizeLifeArea(area) {
@@ -27401,9 +28524,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       syncTopicDetailFabVisibility();
 
       if (activeNode) {
+        destroyObsidianGlobalGraph();
         renderTopicDetailView(activeNode, ctx.chain);
         return;
       }
+      destroyObsidianLocalGraph();
 
       const isGraphMode = state.topicsViewMode === 'graph';
       if (modeListBtn && modeGraphBtn) {
@@ -27454,6 +28579,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         renderGlobalTopicsGraphView();
         return;
       }
+      destroyObsidianGlobalGraph();
 
       if (!listEl) return;
       const filteredTopics =
@@ -27541,295 +28667,132 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const container = document.getElementById('profile-topics-global-graph');
       if (!container) return;
 
-      const accentPal = getActiveAccentPalette(state.themeId, state.accentKey);
-      const accentHex = accentPal.hex;
-      const accentRgb = accentPal.rgb.split(' ').join(', ');
       const graphW = isDesktopViewport() ? 640 : 360;
       const graphH = isDesktopViewport() ? 420 : 320;
       const graph = ProgLogic.buildGlobalTopicsGraph(state.topics, state.topicLinks, {
         width: graphW,
         height: graphH,
         areaFilter: state.activeTopicAreaFilter,
+        includeLifeAreas: true,
+        lifeAreas: LIFE_AREAS,
+        topicProgressLog: state.topicProgressLog,
+        todayKey: getTodayDateKey(),
       });
 
       if (graph.nodes.length === 0) {
+        destroyObsidianGlobalGraph();
         container.innerHTML = `
           <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
             <p class="font-display text-sm font-bold text-primarytext">No topics to map in ${escapeHtml(state.activeTopicAreaFilter)}</p>
             <p class="text-xs text-secondarytext">Add topics or switch the Area filter to All to see your knowledge web.</p>
           </div>
         `;
-        window.__globalTopicGraphRuntime = null;
         return;
       }
 
-      const prevRt = window.__globalTopicGraphRuntime;
-      const filterSig = `${state.activeTopicAreaFilter}|${graphW}x${graphH}|${graph.nodes.length}|${graph.edges.length}`;
-      const reusePositions =
-        prevRt &&
-        prevRt.filterSig === filterSig &&
-        graph.nodes.every((n) => prevRt.posByKey && prevRt.posByKey[n.key]);
-      const posByKey = {};
-      graph.nodes.forEach((n) => {
-        if (reusePositions) {
-          n.x = prevRt.posByKey[n.key].x;
-          n.y = prevRt.posByKey[n.key].y;
-        }
-        posByKey[n.key] = { x: n.x, y: n.y };
-      });
-
-      const zoom = reusePositions ? prevRt.zoom : 1;
-      const panX = reusePositions ? prevRt.panX : 0;
-      const panY = reusePositions ? prevRt.panY : 0;
-      const isLinkMode = state.topicGraphInteractMode === 'link';
+      const engine = window.ObsidianGraphEngine;
+      if (!engine || typeof engine.mountObsidianCanvasGraph !== 'function') {
+        container.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center text-xs text-secondarytext">
+            Initializing Obsidian Knowledge Graph…
+          </div>
+        `;
+        return;
+      }
 
       const focusedNode = state.globalGraphSelectedKey
         ? graph.nodes.find((n) => n.key === state.globalGraphSelectedKey) || null
         : null;
       const focusedKey = focusedNode ? focusedNode.key : null;
+      window.__obsidianGlobalGraphData = graph;
 
-      const neighborKeys = new Set();
-      if (focusedKey) {
-        neighborKeys.add(focusedKey);
-        graph.edges.forEach((e) => {
-          if (e.source === focusedKey) neighborKeys.add(e.target);
-          if (e.target === focusedKey) neighborKeys.add(e.source);
-        });
+      let canvasHost = document.getElementById('global-obsidian-canvas-slot');
+      let previewHost = document.getElementById('global-obsidian-selection-slot');
+      if (!canvasHost || !previewHost || !container.contains(canvasHost)) {
+        destroyObsidianGlobalGraph();
+        container.innerHTML = `
+          <div id="global-obsidian-canvas-slot"></div>
+          <div id="global-obsidian-selection-slot" class="mt-3"></div>
+        `;
+        canvasHost = document.getElementById('global-obsidian-canvas-slot');
+        previewHost = document.getElementById('global-obsidian-selection-slot');
       }
 
-      const edgesSvg = graph.edges
-        .map((edge) => {
-          const src = posByKey[edge.source];
-          const dst = posByKey[edge.target];
-          if (!src || !dst) return '';
-          const isCross = edge.edgeType === 'cross';
-          const isConnected = !focusedKey || edge.source === focusedKey || edge.target === focusedKey;
-          const strokeColor = isCross
-            ? accentHex
-            : focusedKey && isConnected
-              ? accentHex
-              : edge.mastered
-                ? 'rgb(var(--color-success))'
-                : 'rgb(var(--color-secondarytext))';
-          const strokeWidth = isCross ? (focusedKey && isConnected ? '2.0' : '1.45') : focusedKey && isConnected ? '1.7' : '1.05';
-          const strokeOpacity = focusedKey ? (isConnected ? '0.95' : '0.14') : isCross ? '0.88' : '0.48';
-          const dashAttr = isCross ? 'stroke-dasharray="4 3"' : '';
-          return `<line
-            data-graph-edge="${escapeHtml(edge.id)}"
-            data-source="${escapeHtml(edge.source)}"
-            data-target="${escapeHtml(edge.target)}"
-            x1="${src.x}" y1="${src.y}" x2="${dst.x}" y2="${dst.y}"
-            stroke="${strokeColor}"
-            stroke-width="${strokeWidth}"
-            stroke-opacity="${strokeOpacity}"
-            stroke-linecap="round"
-            ${dashAttr}
-          />`;
-        })
-        .join('');
-
-      const nodesSvg = graph.nodes
-        .map((node) => {
-          const isFocused = focusedKey === node.key;
-          const isLit = !focusedKey || neighborKeys.has(node.key);
-          const isMastered = node.status === 'mastered';
-          const nodeOpacity = isLit ? '1' : '0.22';
-          const fillHex = node.isRootTopic
-            ? accentHex
-            : isMastered
-              ? 'rgb(var(--color-success))'
-              : node.status === 'unlocked'
-                ? 'rgb(var(--color-primarytext))'
-                : 'rgb(var(--color-mutedtext))';
-          const ringStroke = isFocused
-            ? 'rgb(var(--color-primarytext))'
-            : node.isRootTopic
-              ? `rgba(${accentRgb}, 0.52)`
-              : node.isExternal
-                ? `rgba(${accentRgb}, 0.65)`
-                : 'rgb(var(--color-borderline))';
-          const shortLabel = node.title.length > 18 ? `${node.title.slice(0, 17)}…` : node.title;
-          const labelY = node.radius + (node.isRootTopic ? 13 : 11);
-
-          return `
-            <g
-              data-graph-node="${escapeHtml(node.key)}"
-              data-graph-id="${escapeHtml(String(node.id))}"
-              transform="translate(${node.x}, ${node.y})"
-              style="opacity:${nodeOpacity}; cursor:${isLinkMode ? 'crosshair' : 'grab'};"
-            >
-              <circle
-                data-link-target-ring="true"
-                r="${(node.radius + 6.5).toFixed(1)}"
-                fill="none"
-                stroke="${accentHex}"
-                stroke-width="2"
-                stroke-dasharray="3 2"
-                opacity="0"
-              />
-              <circle
-                r="${(node.radius + 2.4).toFixed(1)}"
-                fill="none"
-                stroke="${ringStroke}"
-                stroke-width="${isFocused ? '1.9' : node.isRootTopic ? '1.3' : '0.95'}"
-                ${node.isExternal ? 'stroke-dasharray="2.5 2"' : ''}
-              />
-              <circle
-                r="${node.radius.toFixed(1)}"
-                fill="${fillHex}"
-                stroke="rgb(var(--color-appbg))"
-                stroke-width="1.4"
-              />
-              <text
-                y="${labelY.toFixed(1)}"
-                text-anchor="middle"
-                fill="${isFocused || node.isRootTopic ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
-                font-size="${node.isRootTopic ? '10' : isFocused ? '9.2' : '8.2'}"
-                font-weight="${node.isRootTopic || isFocused ? '700' : '500'}"
-                style="paint-order:stroke; stroke:rgb(var(--color-appbg)); stroke-width:3px; stroke-linejoin:round; user-select:none; pointer-events:none;"
-              >${escapeHtml(shortLabel)}</text>
-            </g>
-          `;
-        })
-        .join('');
-
-      let previewHtml = '';
-      if (focusedNode) {
-        const resolved = ProgLogic.findTopicNodeByPath(state.topics, focusedNode.pathIds);
-        const nodeObj = resolved ? resolved.activeNode : null;
-        if (nodeObj) {
-          const stats = computeTopicStats(nodeObj, focusedNode.key);
-          const createdLabel = stats.createdAtLabel || ProgLogic.formatTopicCreatedDate(focusedNode.createdAt);
-          const breadcrumbStr =
-            focusedNode.breadcrumb && focusedNode.breadcrumb.length > 1
-              ? focusedNode.breadcrumb.slice(0, -1).join(' › ')
-              : focusedNode.lifeArea;
-          const keyEsc = escapeHtml(focusedNode.key);
-          const metaParts = [
-            focusedNode.isRootTopic ? `Topic · ${focusedNode.lifeArea}` : `Sub-topic · ${breadcrumbStr}`,
-            `LVL ${stats.level}/${stats.maxLevel}`,
-            `${stats.doneMilestones}/${stats.totalMilestones} milestones`,
-            stats.backlinkCount > 0 ? `${stats.backlinkCount} ${stats.backlinkCount === 1 ? 'link' : 'links'}` : '0 links',
-            createdLabel ? `Created ${createdLabel}` : null,
-          ].filter(Boolean);
-          previewHtml = `
-            <div class="bg-cardbg/95 border border-borderline rounded-2xl p-4 space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <h4 class="font-display text-sm font-bold text-primarytext truncate">${escapeHtml(nodeObj.title)}</h4>
-                  <p class="text-xs text-secondarytext tabular-nums mt-0.5">${metaParts.map((m) => escapeHtml(m)).join(' · ')}</p>
-                </div>
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    type="button"
-                    onclick="openTopicLinkPickerModal('${keyEsc}')"
-                    class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext whitespace-nowrap transition"
-                  >+ Link</button>
-                  <button
-                    type="button"
-                    onclick="openTopicByPathKey('${keyEsc}')"
-                    class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap transition"
-                  >Open →</button>
-                </div>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-                <div class="h-full rounded-full ${stats.isMaxLevel ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${stats.isMaxLevel ? 100 : stats.levelProgressPct}%;"></div>
-              </div>
-              ${renderTopicBacklinksSectionHtml(focusedNode.key)}
-            </div>
-          `;
-        }
-      }
-
-      container.innerHTML = `
-        <div class="bg-appbg border border-borderline rounded-[24px] overflow-hidden relative">
-          <div class="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 border-b border-borderline/60 flex-wrap">
-            <div class="min-w-0">
-              <p class="text-xs font-semibold text-primarytext truncate">Global Knowledge Graph</p>
-              <p class="text-[11px] text-secondarytext tabular-nums truncate">${graph.nodes.length} nodes · ${graph.crossLinkCount} cross-links · ${isLinkMode ? 'Drag node to node to connect' : 'Drag nodes, Shift+Drag to link, tap twice to open'}</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <div class="inline-flex items-center p-0.5 rounded-xl bg-cardbg border border-borderline/80">
-                <button
-                  type="button"
-                  onclick="setTopicGraphInteractMode('move')"
-                  class="tactile-btn min-h-[30px] px-2.5 py-1 rounded-[9px] text-[11px] whitespace-nowrap transition ${
-                    !isLinkMode ? 'bg-pillbg text-primarytext font-semibold' : 'text-secondarytext hover:text-primarytext font-medium'
-                  }"
-                >Move</button>
-                <button
-                  type="button"
-                  onclick="setTopicGraphInteractMode('link')"
-                  class="tactile-btn min-h-[30px] px-2.5 py-1 rounded-[9px] text-[11px] whitespace-nowrap transition ${
-                    isLinkMode ? 'bg-coral text-onaccent font-semibold' : 'text-secondarytext hover:text-primarytext font-medium'
-                  }"
-                >Link</button>
-              </div>
-              ${
-                focusedKey
-                  ? `<button type="button" onclick="openTopicLinkPickerModal('${escapeHtml(focusedKey)}')" class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-[11px] font-semibold text-coral whitespace-nowrap transition">+ Link</button>`
-                  : ''
-              }
-            </div>
-          </div>
-
-          <div class="relative w-full h-[340px] lg:h-[440px] touch-none select-none overflow-hidden">
-            <svg
-              id="global-obsidian-graph-svg"
-              class="w-full h-full block"
-              viewBox="0 0 ${graph.width} ${graph.height}"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <defs>
-                <pattern id="global-obsidian-dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="2" cy="2" r="0.85" fill="rgb(var(--color-borderline))" fill-opacity="0.55" />
-                </pattern>
-              </defs>
-              <rect width="${graph.width}" height="${graph.height}" fill="url(#global-obsidian-dot-grid)" />
-              <g
-                id="global-obsidian-graph-viewport"
-                transform="translate(${(graph.width / 2 + panX).toFixed(1)}, ${(graph.height / 2 + panY).toFixed(1)}) scale(${zoom.toFixed(3)}) translate(${(-graph.width / 2).toFixed(1)}, ${(-graph.height / 2).toFixed(1)})"
-              >
-                <g id="global-obsidian-graph-edges">${edgesSvg}</g>
-                <line
-                  data-drag-link-line="true"
-                  x1="0" y1="0" x2="0" y2="0"
-                  stroke="${accentHex}"
-                  stroke-width="2"
-                  stroke-dasharray="5 3"
-                  stroke-linecap="round"
-                  opacity="0"
-                  style="pointer-events:none;"
-                />
-                <g id="global-obsidian-graph-nodes">${nodesSvg}</g>
-              </g>
-            </svg>
-
-            <div class="absolute left-3 bottom-3 flex items-center gap-1 bg-cardbg/95 backdrop-blur-sm p-1 rounded-full border border-borderline">
-              <button type="button" onclick="adjustTopicGraphZoom(-0.2, 'global')" aria-label="Zoom out global graph" class="tactile-btn w-7 h-7 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">−</button>
-              <button type="button" onclick="resetTopicGraphView('global')" aria-label="Reset global graph view" class="tactile-btn px-2 h-7 rounded-full text-[10px] font-semibold text-secondarytext hover:text-coral flex items-center justify-center">Fit</button>
-              <button type="button" onclick="adjustTopicGraphZoom(0.2, 'global')" aria-label="Zoom in global graph" class="tactile-btn w-7 h-7 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">+</button>
-            </div>
-
-            <div class="absolute right-3 bottom-3 hidden sm:flex items-center gap-3 bg-cardbg/95 backdrop-blur-sm px-3 py-1.5 rounded-full border border-borderline text-[10.5px] text-secondarytext pointer-events-none">
-              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-[1.5px] bg-secondarytext inline-block"></span>Hierarchy</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-[1.5px] border-dashed border-coral inline-block"></span>Cross-link</span>
-            </div>
-          </div>
-        </div>
-        ${previewHtml}
-      `;
-
-      window.__globalTopicGraphRuntime = {
-        filterSig,
-        graph,
-        posByKey,
-        zoom,
-        panX,
-        panY,
-        focusedKey,
+      const refreshPreviewSlot = (nextKey) => {
+        const slot = document.getElementById('global-obsidian-selection-slot');
+        if (slot) slot.innerHTML = buildGlobalGraphPreviewHtml(window.__obsidianGlobalGraphData, nextKey);
       };
-      initGlobalTopicsGraphInteractions();
+
+      const areaTitle =
+        state.activeTopicAreaFilter && state.activeTopicAreaFilter !== 'All'
+          ? `Knowledge Graph · ${state.activeTopicAreaFilter}`
+          : 'Global Knowledge Graph';
+
+      const globalCallbacks = {
+        onSelectNode: (node) => {
+          state.globalGraphSelectedKey = node.key;
+          if (state.pendingGraphDeleteKey !== node.key) {
+            state.pendingGraphDeleteKey = null;
+          }
+          playSfx('select');
+          refreshPreviewSlot(node.key);
+        },
+        onOpenNode: (node) => {
+          state.pendingGraphDeleteKey = null;
+          if (node?.isLifeArea) {
+            setTopicAreaFilter(node.lifeArea || node.title);
+            return;
+          }
+          openTopicByPathKey(node.key);
+        },
+        onClearSelection: () => {
+          state.globalGraphSelectedKey = null;
+          state.pendingGraphDeleteKey = null;
+          refreshPreviewSlot(null);
+        },
+        onCreateLink: (sourceKey, targetKey) => {
+          createTopicCrossLinkBetween(sourceKey, targetKey);
+        },
+        onChangeHierarchy: (sourceKey, targetKey) => {
+          moveTopicNodeHierarchy(sourceKey, targetKey);
+        },
+        onPrefsChange: (nextPrefs) => {
+          updateObsidianGraphPrefs(nextPrefs);
+        },
+        onInteractModeChange: (nextMode) => {
+          state.topicGraphInteractMode = nextMode === 'link' ? 'link' : nextMode === 'hierarchy' ? 'hierarchy' : 'move';
+        },
+        onAddTopicModal: () => {
+          openNewTopicModal();
+        },
+      };
+
+      const prevCtrl = window.__obsidianGlobalGraphCtrl;
+      const filterChanged = !prevCtrl || prevCtrl._lastAreaFilter !== state.activeTopicAreaFilter;
+      if (prevCtrl && prevCtrl.getContainer() === canvasHost) {
+        prevCtrl.updateData(graph, {
+          title: areaTitle,
+          focusedKey,
+          interactMode: state.topicGraphInteractMode,
+          prefs: state.obsidianGraphPrefs,
+          resetPositions: filterChanged,
+          fit: filterChanged,
+          callbacks: globalCallbacks,
+        });
+        prevCtrl._lastAreaFilter = state.activeTopicAreaFilter;
+      } else {
+        window.__obsidianGlobalGraphCtrl = engine.mountObsidianCanvasGraph(canvasHost, {
+          isGlobal: true,
+          title: areaTitle,
+          graph,
+          focusedKey,
+          interactMode: state.topicGraphInteractMode,
+          prefs: state.obsidianGraphPrefs,
+          ...globalCallbacks,
+        });
+        window.__obsidianGlobalGraphCtrl._lastAreaFilter = state.activeTopicAreaFilter;
+      }
+      refreshPreviewSlot(focusedKey);
     }
 
     function setTopicsFabBinState(isDragging, isHoveringBin) {
@@ -28097,40 +29060,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!bodyEl) return;
       const tab = state.activeTopicTab === 'subtopics' ? 'branches' : state.activeTopicTab;
 
+      if (tab !== 'branches') destroyObsidianLocalGraph();
+
       if (tab === 'branches') {
-        const accentPal = getActiveAccentPalette(state.themeId, state.accentKey);
-        const accentHex = accentPal.hex;
-        const accentRgb = accentPal.rgb.split(' ').join(', ');
         const rootPathIds = chain.map((n) => n.id);
         const rootKey = rootPathIds.map((p) => String(p)).join('>');
+        const rootKeyEsc = escapeHtml(rootKey);
         const graph = ProgLogic.buildTopicSkillGraph(topic, rootPathIds, {
           width: 320,
           height: 268,
           allTopics: state.topics,
           topicLinks: state.topicLinks,
+          topicProgressLog: state.topicProgressLog,
+          todayKey: getTodayDateKey(),
         });
-
-        const prevRt = window.__topicGraphRuntime;
-        const reusePositions =
-          prevRt &&
-          prevRt.rootKey === rootKey &&
-          prevRt.graph &&
-          prevRt.graph.nodes.length === graph.nodes.length &&
-          prevRt.graph.edges.length === graph.edges.length &&
-          graph.nodes.every((n) => prevRt.posByKey && prevRt.posByKey[n.key]);
-        const posByKey = {};
-        graph.nodes.forEach((n) => {
-          if (reusePositions) {
-            n.x = prevRt.posByKey[n.key].x;
-            n.y = prevRt.posByKey[n.key].y;
-          }
-          posByKey[n.key] = { x: n.x, y: n.y };
-        });
-
-        const zoom = reusePositions ? prevRt.zoom : 1;
-        const panX = reusePositions ? prevRt.panX : 0;
-        const panY = reusePositions ? prevRt.panY : 0;
-        const isLinkMode = state.topicGraphInteractMode === 'link';
 
         const selectedKeyFromPath = Array.isArray(state.selectedGraphPath) && state.selectedGraphPath.length > 0
           ? state.selectedGraphPath.map((p) => String(p)).join('>')
@@ -28143,423 +29086,110 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         }
         const focusedKey = focusedGraphNode ? focusedGraphNode.key : null;
 
-        const neighborKeys = new Set();
-        if (focusedKey) {
-          neighborKeys.add(focusedKey);
-          graph.edges.forEach((e) => {
-            if (e.source === focusedKey) neighborKeys.add(e.target);
-            if (e.target === focusedKey) neighborKeys.add(e.source);
+        const engine = window.ObsidianGraphEngine;
+        if (!engine || typeof engine.mountObsidianCanvasGraph !== 'function') {
+          destroyObsidianLocalGraph();
+          bodyEl.innerHTML = `
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center text-xs text-secondarytext mb-3">
+              Initializing Obsidian Graph…
+            </div>
+            ${buildLocalGraphInspectorHtml(topic, chain, rootKey, graph)}
+          `;
+          return;
+        }
+
+        window.__obsidianLocalGraphState = { topic, chain, rootPathIds, rootKey, graph };
+
+        let canvasSlot = document.getElementById('topic-obsidian-canvas-slot');
+        let inspectorSlot = document.getElementById('topic-obsidian-inspector-slot');
+        const sameRootDom =
+          canvasSlot &&
+          inspectorSlot &&
+          bodyEl.contains(canvasSlot) &&
+          canvasSlot.getAttribute('data-root-key') === rootKey;
+
+        if (!sameRootDom) {
+          destroyObsidianLocalGraph();
+          bodyEl.innerHTML = `
+            <div id="topic-obsidian-canvas-slot" data-root-key="${rootKeyEsc}"></div>
+            <div id="topic-obsidian-inspector-slot" class="mt-3 space-y-3"></div>
+          `;
+          canvasSlot = document.getElementById('topic-obsidian-canvas-slot');
+          inspectorSlot = document.getElementById('topic-obsidian-inspector-slot');
+        }
+
+        const refreshLocalInspector = () => {
+          const st = window.__obsidianLocalGraphState;
+          const slot = document.getElementById('topic-obsidian-inspector-slot');
+          if (st && slot) {
+            slot.innerHTML = buildLocalGraphInspectorHtml(st.topic, st.chain, st.rootKey, st.graph);
+          }
+        };
+
+        const scopeLabel = isSubtopic ? `Scoped · ${topic.title}` : 'Local Graph';
+        const localCallbacks = {
+          onSelectNode: (node) => {
+            state.selectedGraphPath = node.pathIds.slice();
+            state.selectedBranchId = node.id;
+            playSfx('select');
+            refreshLocalInspector();
+          },
+          onOpenNode: (node) => {
+            openTopicByPathKey(node.key);
+          },
+          onClearSelection: () => {
+            state.selectedGraphPath = null;
+            state.selectedBranchId = null;
+            refreshLocalInspector();
+          },
+          onCreateLink: (sourceKey, targetKey) => {
+            createTopicCrossLinkBetween(sourceKey, targetKey);
+          },
+          onChangeHierarchy: (sourceKey, targetKey) => {
+            moveTopicNodeHierarchy(sourceKey, targetKey);
+          },
+          onPrefsChange: (nextPrefs) => {
+            updateObsidianGraphPrefs(nextPrefs);
+          },
+          onInteractModeChange: (nextMode) => {
+            state.topicGraphInteractMode = nextMode === 'link' ? 'link' : nextMode === 'hierarchy' ? 'hierarchy' : 'move';
+          },
+          onToggleExpand: () => {
+            toggleTopicLocalGraphExpanded();
+          },
+          onOpenLinkModal: () => {
+            openTopicLinkPickerModal(rootKey);
+          },
+          onAddSkillModal: () => {
+            openTopicAddModal('branches');
+          },
+        };
+
+        const prevCtrl = window.__obsidianLocalGraphCtrl;
+        if (sameRootDom && prevCtrl && prevCtrl.getContainer() === canvasSlot) {
+          prevCtrl.updateData(graph, {
+            title: scopeLabel,
+            focusedKey,
+            interactMode: state.topicGraphInteractMode,
+            prefs: state.obsidianGraphPrefs,
+            expanded: Boolean(state.topicGraphExpanded),
+            resetPositions: false,
+            fit: false,
+            callbacks: localCallbacks,
+          });
+        } else {
+          window.__obsidianLocalGraphCtrl = engine.mountObsidianCanvasGraph(canvasSlot, {
+            isGlobal: false,
+            title: scopeLabel,
+            graph,
+            focusedKey,
+            interactMode: state.topicGraphInteractMode,
+            prefs: state.obsidianGraphPrefs,
+            expanded: Boolean(state.topicGraphExpanded),
+            ...localCallbacks,
           });
         }
-
-        const edgesSvg = graph.edges
-          .map((edge) => {
-            const src = posByKey[edge.source];
-            const dst = posByKey[edge.target];
-            if (!src || !dst) return '';
-            const isCross = edge.edgeType === 'cross';
-            const isConnected = !focusedKey || edge.source === focusedKey || edge.target === focusedKey;
-            const strokeColor = isCross
-              ? accentHex
-              : focusedKey && isConnected
-                ? accentHex
-                : edge.mastered
-                  ? 'rgb(var(--color-success))'
-                  : edge.active
-                    ? 'rgb(var(--color-secondarytext))'
-                    : 'rgb(var(--color-borderline))';
-            const strokeWidth = isCross ? (focusedKey && isConnected ? '2.0' : '1.45') : focusedKey && isConnected ? '1.85' : '1.15';
-            const strokeOpacity = focusedKey ? (isConnected ? '0.94' : '0.16') : isCross ? '0.88' : '0.64';
-            const dashAttr = isCross ? 'stroke-dasharray="4 3"' : '';
-            return `<line
-              data-graph-edge="${escapeHtml(edge.id)}"
-              data-source="${escapeHtml(edge.source)}"
-              data-target="${escapeHtml(edge.target)}"
-              x1="${src.x}" y1="${src.y}" x2="${dst.x}" y2="${dst.y}"
-              stroke="${strokeColor}"
-              stroke-width="${strokeWidth}"
-              stroke-opacity="${strokeOpacity}"
-              stroke-linecap="round"
-              ${dashAttr}
-            />`;
-          })
-          .join('');
-
-        const nodesSvg = graph.nodes
-          .map((node) => {
-            const isFocused = focusedKey === node.key;
-            const isLit = !focusedKey || neighborKeys.has(node.key);
-            const isMastered = node.status === 'mastered';
-            const isUnlocked = node.status === 'unlocked';
-            const nodeOpacity = isLit ? '1' : '0.24';
-            const fillHex = node.isRoot
-              ? accentHex
-              : node.isExternal
-                ? 'rgb(var(--color-cardbg))'
-                : isMastered
-                  ? 'rgb(var(--color-success))'
-                  : isUnlocked
-                    ? accentHex
-                    : 'rgb(var(--color-mutedtext))';
-            const innerStroke = node.isExternal ? accentHex : 'rgb(var(--color-appbg))';
-            const ringStroke = isFocused
-              ? 'rgb(var(--color-primarytext))'
-              : node.isExternal
-                ? `rgba(${accentRgb}, 0.65)`
-                : node.isRoot
-                  ? `rgba(${accentRgb}, 0.45)`
-                  : isMastered
-                    ? 'rgb(var(--color-success) / 0.35)'
-                    : `rgba(${accentRgb}, 0.28)`;
-            const shortLabel = node.title.length > 18 ? `${node.title.slice(0, 17)}…` : node.title;
-            const labelY = node.radius + (node.isRoot ? 13 : 11);
-            const extOriginShort = node.isExternal && node.externalOrigin
-              ? (node.externalOrigin.length > 16 ? `${node.externalOrigin.slice(0, 15)}…` : node.externalOrigin)
-              : '';
-
-            return `
-              <g
-                data-graph-node="${escapeHtml(node.key)}"
-                data-graph-id="${escapeHtml(String(node.id))}"
-                data-graph-root="${node.isRoot ? 'true' : 'false'}"
-                transform="translate(${node.x}, ${node.y})"
-                style="opacity:${nodeOpacity}; cursor:${isLinkMode ? 'crosshair' : 'grab'};"
-              >
-                <circle
-                  data-link-target-ring="true"
-                  r="${(node.radius + 6).toFixed(1)}"
-                  fill="none"
-                  stroke="${accentHex}"
-                  stroke-width="1.9"
-                  stroke-dasharray="3 2"
-                  opacity="0"
-                />
-                <circle
-                  r="${(node.radius + 2.4).toFixed(1)}"
-                  fill="none"
-                  stroke="${ringStroke}"
-                  stroke-width="${isFocused ? '1.8' : '1.15'}"
-                  ${node.isExternal ? 'stroke-dasharray="2.5 2"' : ''}
-                />
-                <circle
-                  r="${node.radius.toFixed(1)}"
-                  fill="${fillHex}"
-                  stroke="${innerStroke}"
-                  stroke-width="${node.isExternal ? '1.8' : '1.4'}"
-                />
-                <text
-                  y="${labelY.toFixed(1)}"
-                  text-anchor="middle"
-                  fill="${isFocused || node.isRoot ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
-                  font-size="${node.isRoot ? '9.8' : isFocused ? '9.4' : '8.5'}"
-                  font-weight="${node.isRoot || isFocused ? '700' : '500'}"
-                  style="paint-order:stroke; stroke:rgb(var(--color-appbg)); stroke-width:3px; stroke-linejoin:round; user-select:none; pointer-events:none;"
-                >${escapeHtml(shortLabel)}</text>
-                ${
-                  extOriginShort
-                    ? `<text
-                        y="${(labelY + 9.5).toFixed(1)}"
-                        text-anchor="middle"
-                        fill="rgb(var(--color-mutedtext))"
-                        font-size="7.2"
-                        font-weight="500"
-                        style="paint-order:stroke; stroke:rgb(var(--color-appbg)); stroke-width:2.5px; stroke-linejoin:round; user-select:none; pointer-events:none;"
-                      >↗ ${escapeHtml(extOriginShort)}</text>`
-                    : ''
-                }
-              </g>
-            `;
-          })
-          .join('');
-
-        const crossEdgeCount = graph.edges.filter((e) => e.edgeType === 'cross').length;
-        const scopeLabel = isSubtopic ? `Scoped · ${escapeHtml(topic.title)}` : 'Local Graph';
-        const rootKeyEsc = escapeHtml(rootKey);
-
-        let treeHtml = `
-          <div class="bg-appbg border border-borderline rounded-[24px] overflow-hidden relative">
-            <div class="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 border-b border-borderline/50 relative z-10 flex-wrap">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-xs font-semibold text-primarytext whitespace-nowrap flex-shrink-0">${scopeLabel}</span>
-                  <span class="text-xs text-mutedtext flex-shrink-0">·</span>
-                  <span class="text-[11px] text-secondarytext tabular-nums truncate">${graph.nodes.length} nodes · ${crossEdgeCount} cross-links</span>
-                </div>
-                <p class="text-[10.5px] text-mutedtext mt-0.5 truncate">${isLinkMode ? 'Drag node onto another to connect' : 'Drag nodes, Shift+Drag to link, tap twice to open'}</p>
-              </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                <div class="inline-flex items-center p-0.5 rounded-xl bg-cardbg border border-borderline/80">
-                  <button
-                    type="button"
-                    onclick="setTopicGraphInteractMode('move')"
-                    class="tactile-btn min-h-[28px] px-2 py-0.5 rounded-[8px] text-[10.5px] whitespace-nowrap transition ${
-                      !isLinkMode ? 'bg-pillbg text-primarytext font-semibold' : 'text-secondarytext hover:text-primarytext font-medium'
-                    }"
-                  >Move</button>
-                  <button
-                    type="button"
-                    onclick="setTopicGraphInteractMode('link')"
-                    class="tactile-btn min-h-[28px] px-2 py-0.5 rounded-[8px] text-[10.5px] whitespace-nowrap transition ${
-                      isLinkMode ? 'bg-coral text-onaccent font-semibold' : 'text-secondarytext hover:text-primarytext font-medium'
-                    }"
-                  >Link</button>
-                </div>
-                <button
-                  type="button"
-                  onclick="openTopicLinkPickerModal('${rootKeyEsc}')"
-                  class="tactile-btn min-h-[30px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-primarytext text-[10.5px] font-semibold whitespace-nowrap flex-shrink-0 transition"
-                >+ Link</button>
-                <button
-                  type="button"
-                  onclick="openTopicAddModal('branches')"
-                  class="tactile-btn min-h-[30px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-coral text-coral text-[10.5px] font-semibold whitespace-nowrap flex-shrink-0 transition"
-                >+ Skill</button>
-              </div>
-            </div>
-
-            <div class="relative w-full h-[276px] touch-none select-none overflow-hidden">
-              <svg
-                id="topic-obsidian-graph-svg"
-                class="w-full h-full block"
-                viewBox="0 0 ${graph.width} ${graph.height}"
-                preserveAspectRatio="xMidYMid meet"
-              >
-                <defs>
-                  <pattern id="obsidian-dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
-                    <circle cx="2" cy="2" r="0.85" fill="rgb(var(--color-borderline))" fill-opacity="0.55" />
-                  </pattern>
-                </defs>
-                <rect width="${graph.width}" height="${graph.height}" fill="url(#obsidian-dot-grid)" />
-                <g
-                  id="topic-obsidian-graph-viewport"
-                  transform="translate(${(graph.width / 2 + panX).toFixed(1)}, ${(graph.height / 2 + panY).toFixed(1)}) scale(${zoom.toFixed(3)}) translate(${(-graph.width / 2).toFixed(1)}, ${(-graph.height / 2).toFixed(1)})"
-                >
-                  <g id="topic-obsidian-graph-edges">${edgesSvg}</g>
-                  <line
-                    data-drag-link-line="true"
-                    x1="0" y1="0" x2="0" y2="0"
-                    stroke="${accentHex}"
-                    stroke-width="2"
-                    stroke-dasharray="5 3"
-                    stroke-linecap="round"
-                    opacity="0"
-                    style="pointer-events:none;"
-                  />
-                  <g id="topic-obsidian-graph-nodes">${nodesSvg}</g>
-                </g>
-              </svg>
-
-              <div class="absolute left-2.5 bottom-2.5 flex items-center gap-1 bg-cardbg/95 backdrop-blur-sm p-1 rounded-full border border-borderline">
-                <button type="button" onclick="adjustTopicGraphZoom(-0.2, 'local')" aria-label="Zoom out graph" class="tactile-btn w-6 h-6 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">−</button>
-                <button type="button" onclick="resetTopicGraphView('local')" aria-label="Reset graph view" class="tactile-btn px-1.5 h-6 rounded-full text-[9.5px] font-bold text-secondarytext hover:text-coral flex items-center justify-center">Fit</button>
-                <button type="button" onclick="adjustTopicGraphZoom(0.2, 'local')" aria-label="Zoom in graph" class="tactile-btn w-6 h-6 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">+</button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        const selectedCtx = focusedGraphNode ? ProgLogic.findTopicNodeByPath(state.topics, focusedGraphNode.pathIds) : null;
-        const selectedBranch = selectedCtx ? selectedCtx.activeNode : null;
-
-        if (selectedBranch && focusedGraphNode) {
-          const skillStats = computeTopicStats(selectedBranch, focusedGraphNode.key);
-          const isMastered = selectedBranch.status === 'mastered' || skillStats.isMaxLevel;
-          const isUnlocked = selectedBranch.status === 'unlocked' || skillStats.doneMilestones > 0;
-          const statusLabel = isMastered ? 'Mastered' : isUnlocked ? 'Unlocked' : 'Locked';
-          const statusPillClass = isMastered
-            ? 'bg-pillbg border-borderline text-lime'
-            : isUnlocked
-              ? 'bg-pillbg border-borderline text-coral'
-              : 'bg-pillbg border-borderline text-secondarytext';
-          const skillBarPct = skillStats.totalMilestones > 0 ? skillStats.rawCompletionPct : computeBranchCompletionPct(selectedBranch);
-          const pathKeyEsc = escapeHtml(focusedGraphNode.key);
-          const nestedCount = Array.isArray(selectedBranch.branches) ? selectedBranch.branches.length : 0;
-          const createdLabel = skillStats.createdAtLabel || ProgLogic.formatTopicCreatedDate(focusedGraphNode.createdAt);
-          const isExternalSelected = Boolean(focusedGraphNode.isExternal);
-          const metaLine = [
-            isExternalSelected ? `Linked from ${focusedGraphNode.externalOrigin || 'Topic'}` : null,
-            `LVL ${skillStats.level}/${skillStats.maxLevel}`,
-            `${skillStats.doneMilestones}/${skillStats.totalMilestones} milestones`,
-            nestedCount > 0 ? `${nestedCount} ${nestedCount === 1 ? 'skill' : 'skills'}` : null,
-            createdLabel ? `Created ${createdLabel}` : null,
-          ].filter(Boolean);
-
-          treeHtml += `
-            <div class="bg-cardbg border border-borderline rounded-[24px] p-4 space-y-3" data-selected-skill-card="${pathKeyEsc}">
-              <div class="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onclick="openTopicByPathKey('${pathKeyEsc}')"
-                  class="min-w-0 flex-1 text-left group"
-                  title="Open ${escapeHtml(selectedBranch.title)}"
-                >
-                  <p class="text-[11px] text-secondarytext tabular-nums truncate">${metaLine.map((m) => escapeHtml(m)).join(' · ')}</p>
-                  <h4 class="text-sm font-bold text-primarytext group-hover:text-coral transition truncate mt-0.5">${escapeHtml(selectedBranch.title)}</h4>
-                </button>
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    type="button"
-                    onclick="openTopicLinkPickerModal('${pathKeyEsc}')"
-                    class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-primarytext text-[10.5px] font-semibold whitespace-nowrap"
-                  >+ Link</button>
-                  <button
-                    type="button"
-                    data-open-skill-btn="${pathKeyEsc}"
-                    onclick="openTopicByPathKey('${pathKeyEsc}')"
-                    class="tactile-btn px-2.5 py-1 rounded-full bg-coral text-onaccent text-[10.5px] font-bold whitespace-nowrap"
-                  >
-                    Open →
-                  </button>
-                  ${
-                    isExternalSelected
-                      ? `<button
-                          type="button"
-                          onclick="unlinkTopicCrossLinkBetween('${rootKeyEsc}', '${pathKeyEsc}')"
-                          title="Unlink from ${escapeHtml(topic.title)}"
-                          class="tactile-btn p-1.5 rounded-full bg-pillbg border border-borderline text-secondarytext hover:text-coral"
-                        >
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>`
-                      : `<button
-                          type="button"
-                          onclick="cycleSkillStatusByPath('${pathKeyEsc}')"
-                          title="Cycle skill status"
-                          class="tactile-btn px-2 py-1 rounded-full border text-[10px] font-bold ${statusPillClass}"
-                        >
-                          ${statusLabel} ↻
-                        </button>
-                        <button
-                          type="button"
-                          onclick="removeSkillByPath('${pathKeyEsc}')"
-                          title="Remove skill"
-                          class="tactile-btn p-1.5 rounded-full bg-pillbg border border-borderline text-secondarytext hover:text-coral"
-                        >
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>`
-                  }
-                </div>
-              </div>
-
-              <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-                <div class="h-full rounded-full ${skillBarPct === 100 || isMastered ? 'bg-lime' : 'bg-coral'} transition-all duration-300" style="width: ${skillBarPct}%;"></div>
-              </div>
-
-              ${
-                !isExternalSelected
-                  ? `<div class="space-y-2 pt-0.5">
-                      ${
-                        !Array.isArray(selectedBranch.drills) || selectedBranch.drills.length === 0
-                          ? `<p class="text-xs text-mutedtext text-center py-2">Open this skill to add milestones, nested skills, drills, or resources.</p>`
-                          : selectedBranch.drills
-                              .map(
-                                (d) => `
-                                <div class="bg-pillbg border border-borderline rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2">
-                                  <button
-                                    type="button"
-                                    onclick="toggleTopicDrillDone('${selectedBranch.id}', '${d.id}')"
-                                    class="tactile-btn flex items-center gap-2.5 min-w-0 flex-1 text-left"
-                                  >
-                                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${
-                                      d.done ? 'bg-coral border-coral text-onaccent' : 'border-borderline bg-cardbg'
-                                    }">
-                                      ${d.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-                                    </span>
-                                    <div class="min-w-0">
-                                      <p class="text-xs font-semibold truncate ${d.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${escapeHtml(d.title)}</p>
-                                      <p class="text-[10px] text-secondarytext">${escapeHtml(d.reps || 'Daily rep')} • ${d.count || 0} reps logged</p>
-                                    </div>
-                                  </button>
-
-                                  <div class="flex items-center gap-1 flex-shrink-0">
-                                    <button
-                                      type="button"
-                                      onclick="incrementTopicDrillCount('${selectedBranch.id}', '${d.id}')"
-                                      class="tactile-btn px-2 py-1 rounded-full bg-cardbg border border-borderline hover:border-coral text-[10px] font-bold text-coral"
-                                      title="Log completed rep"
-                                    >
-                                      +1 Rep
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onclick="removeBranchDrill('${selectedBranch.id}', '${d.id}')"
-                                      class="p-1 text-secondarytext hover:text-coral"
-                                      title="Remove drill"
-                                    >
-                                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </button>
-                                  </div>
-                                </div>
-                              `
-                              )
-                              .join('')
-                      }
-                    </div>`
-                  : ''
-              }
-            </div>
-          `;
-        } else if (topic.branches.length === 0) {
-          treeHtml += `
-            <div class="bg-cardbg border border-borderline rounded-2xl px-4 py-5 text-center text-xs text-mutedtext">
-              No sub-topics inside <span class="text-primarytext font-semibold">${escapeHtml(topic.title)}</span> yet. Tap <span class="text-coral font-semibold">+ Skill</span> to create one or <span class="text-primarytext font-semibold">+ Link</span> to connect existing topics.
-            </div>
-          `;
-        } else {
-          treeHtml += `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between px-1">
-                <span class="text-xs font-semibold text-primarytext">Sub-Topics &amp; Skills <span class="text-mutedtext tabular-nums ml-1">${topic.branches.length}</span></span>
-                <span class="text-[11px] text-mutedtext">Tap graph node to spotlight</span>
-              </div>
-              <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
-                ${topic.branches
-                  .map((b) => {
-                    const bKey = [...rootPathIds, b.id].map((p) => String(p)).join('>');
-                    const bStats = computeTopicStats(b, bKey);
-                    const bPathKey = escapeHtml(bKey);
-                    const nested = Array.isArray(b.branches) ? b.branches.length : 0;
-                    const createdLabel = bStats.createdAtLabel || ProgLogic.formatTopicCreatedDate(b.createdAt);
-                    const bMeta = [
-                      `LVL ${bStats.level}/${bStats.maxLevel}`,
-                      `${bStats.doneMilestones}/${bStats.totalMilestones} milestones`,
-                      nested > 0 ? `${nested} ${nested === 1 ? 'sub-skill' : 'sub-skills'}` : null,
-                      bStats.backlinkCount > 0 ? `${bStats.backlinkCount} ${bStats.backlinkCount === 1 ? 'link' : 'links'}` : null,
-                      createdLabel ? `Created ${createdLabel}` : null,
-                    ].filter(Boolean);
-                    return `
-                      <button
-                        type="button"
-                        onclick="openTopicByPathKey('${bPathKey}')"
-                        class="tactile-btn w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left hover:bg-pillbg/30 transition"
-                      >
-                        <div class="min-w-0 flex-1">
-                          <p class="text-[13px] font-semibold text-primarytext truncate">${escapeHtml(b.title)}</p>
-                          <p class="text-[11px] text-secondarytext tabular-nums truncate mt-0.5">${bMeta.map((m) => escapeHtml(m)).join(' · ')}</p>
-                        </div>
-                        <span class="text-xs font-semibold text-coral flex-shrink-0">Open →</span>
-                      </button>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </div>
-          `;
-        }
-
-        // Dedicated Obsidian Backlinks & Cross-Linked Topics Section
-        treeHtml += renderTopicBacklinksSectionHtml(rootKey);
-
-        bodyEl.innerHTML = treeHtml;
-        window.__topicGraphRuntime = {
-          rootKey,
-          graph,
-          posByKey,
-          zoom,
-          panX,
-          panY,
-          focusedKey,
-        };
-        initTopicObsidianGraphInteractions();
+        refreshLocalInspector();
       } else if (tab === 'drills') {
         bodyEl.innerHTML = `
           <div class="space-y-3">
@@ -29093,6 +29723,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const skillTitle = activeNode && String(activeNode.id) !== String(rootTopic.id) ? activeNode.title : null;
 
       if (completed) {
+        if (activeNode && typeof activeNode === 'object') {
+          activeNode.lastProgressDateKey = todayKey;
+        }
+        if (!activeNode || String(activeNode.id) !== String(rootTopic.id)) {
+          rootTopic.lastProgressDateKey = todayKey;
+        }
         const existsToday = state.topicProgressLog.some(
           (entry) =>
             entry.dateKey === todayKey &&
@@ -29122,6 +29758,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               entry.kind === kind
             )
         );
+        const logIdx = ProgLogic.buildTopicProgressDateIndex(state.topicProgressLog, todayKey);
+        if (activeNode && activeNode.lastProgressDateKey === todayKey) {
+          const skKey = `${String(rootTopic.id)}::${String(activeNode.title || '').trim().toLowerCase()}`;
+          activeNode.lastProgressDateKey = (skillTitle ? logIdx.latestBySkillKey.get(skKey) : logIdx.latestByTopicId.get(String(rootTopic.id))) || null;
+        }
+        if (rootTopic.lastProgressDateKey === todayKey) {
+          rootTopic.lastProgressDateKey = logIdx.latestByTopicId.get(String(rootTopic.id)) || null;
+        }
       }
     }
 
@@ -30211,7 +30855,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!title) return;
 
       const lifeArea = normalizeLifeArea(areaSelect?.value || state.newTopicArea || 'Knowledge');
-      const now = Date.now();
+      const existingRootIds = new Set((state.topics || []).map((t) => String(t?.id)));
+      let now = Date.now();
+      while (existingRootIds.has(String(now))) now += 1;
 
       const newTopic = {
         id: now,
@@ -30245,19 +30891,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function removeTopic(id) {
-      recordProgressMutation(() => {
-        state.topics = state.topics.filter((t) => t.id !== id);
-        state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, state.topicLinks);
-        if (String(state.activeTopicId) === String(id)) {
-          state.activeTopicId = null;
-          state.topicNavPath = [];
-          state.topicAddModalOpen = false;
-        }
-      });
-      window.__topicGraphRuntime = null;
-      window.__globalTopicGraphRuntime = null;
-      playSfx('delete');
-      renderProfileTopics();
+      const idStr = String(id);
+      const res = ProgLogic.deleteTopicNode(state.topics, state.topicLinks, idStr, { mode: 'cascade', lifeAreas: LIFE_AREAS });
+      applyDeletedTopicTreeState(res, idStr);
     }
 
     function ensureClosetStateReady() {
@@ -32388,6 +33024,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             closeDesktopShortcutsModal();
             return;
           }
+          if (!document.getElementById('topic-hierarchy-picker-modal')?.classList.contains('hidden')) {
+            closeTopicHierarchyPickerModal();
+            return;
+          }
           if (!document.getElementById('topic-link-picker-modal')?.classList.contains('hidden')) {
             closeTopicLinkPickerModal();
             return;
@@ -32449,6 +33089,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           qcDraft.open ||
           qsDraft.open ||
           quickCheckinState.open ||
+          !document.getElementById('topic-hierarchy-picker-modal')?.classList.contains('hidden') ||
           !document.getElementById('topic-link-picker-modal')?.classList.contains('hidden') ||
           !document.getElementById('desktop-shortcuts-modal')?.classList.contains('hidden') ||
           !document.getElementById('new-topic-modal')?.classList.contains('hidden');
@@ -34060,5 +34701,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
   <script type="module" src="/ai-closet-logic.js"></script>
   <script type="module" src="/inventory-hub-logic.js"></script>
   <script type="module" src="/topic-resources-logic.js"></script>
+  <script type="module" src="/obsidian-graph-engine.js"></script>
 </body>
 </html>
