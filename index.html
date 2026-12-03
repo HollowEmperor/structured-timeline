@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#202734" />
   <title>Structured • Visual Day Timeline</title>
   <meta name="description" content="A sleek, dark-themed visual day planner and timeline application with conflict detection, energy tagging, daily progress rings, and backlog scheduling." />
   <meta property="og:title" content="Structured • Visual Day Timeline" />
@@ -50,43 +51,45 @@
   <style>
     :root {
       color-scheme: dark;
-      --color-outerbg: 13 13 14;
-      --color-appbg: 20 20 20;
-      --color-sheetbg: 35 35 37;
-      --color-cardbg: 43 43 46;
-      --color-pillbg: 51 51 55;
-      --color-borderline: 58 58 63;
-      --color-primarytext: 245 245 247;
-      --color-secondarytext: 154 154 160;
-      --color-mutedtext: 110 110 117;
-      --color-accent: 242 139 130;
-      --color-on-accent: 20 20 20;
-      --color-accent-hex: #F28B82;
-      --color-success: 110 176 128;
-      --color-success-hex: #6EB080;
+      --color-outerbg: 24 30 41;
+      --color-appbg: 32 39 52;
+      --color-sheetbg: 41 50 68;
+      --color-cardbg: 54 65 90;
+      --color-pillbg: 66 79 108;
+      --color-borderline: 82 98 132;
+      --color-primarytext: 224 248 199;
+      --color-secondarytext: 184 202 192;
+      --color-mutedtext: 144 160 184;
+      --color-cal-hill-far: 43 52 72;
+      --color-cal-hill-near: 54 65 90;
+      --color-accent: 183 216 148;
+      --color-on-accent: 32 39 52;
+      --color-accent-hex: #B7D894;
+      --color-success: 150 206 132;
+      --color-success-hex: #96CE84;
       --color-warning: 208 166 94;
       --color-warning-hex: #D0A65E;
       --color-danger: 224 108 108;
       --color-danger-hex: #E06C6C;
-      --color-secondary-1: 196 112 105;
-      --color-secondary-1-hex: #C47069;
-      --color-secondary-1-fg: 245 245 247;
-      --color-secondary-2: 214 164 159;
-      --color-secondary-2-hex: #D6A49F;
-      --color-secondary-2-fg: 20 20 20;
-      --color-secondary-3: 134 134 142;
-      --color-secondary-3-hex: #86868E;
-      --color-secondary-3-fg: 245 245 247;
-      --color-ring-physical: #8A8A94;
-      --color-ring-physical-soft: #64646E;
-      --color-ring-mental: #F28B82;
-      --color-ring-mental-soft: #C47069;
-      --color-ring-gained: #6EB080;
-      --color-ring-gained-soft: #528A62;
-      --color-pocket-schedule: #F28B82;
-      --color-pocket-notes: #D4D4D8;
-      --color-pocket-journal: #B4B4BC;
-      --color-pocket-archive: #8A8A94;
+      --color-secondary-1: 143 180 106;
+      --color-secondary-1-hex: #8FB46A;
+      --color-secondary-1-fg: 32 39 52;
+      --color-secondary-2: 224 248 199;
+      --color-secondary-2-hex: #E0F8C7;
+      --color-secondary-2-fg: 32 39 52;
+      --color-secondary-3: 109 125 158;
+      --color-secondary-3-hex: #6D7D9E;
+      --color-secondary-3-fg: 224 248 199;
+      --color-ring-physical: #6D7D9E;
+      --color-ring-physical-soft: #505F82;
+      --color-ring-mental: #B7D894;
+      --color-ring-mental-soft: #8FB46A;
+      --color-ring-gained: #E0F8C7;
+      --color-ring-gained-soft: #B7D894;
+      --color-pocket-schedule: #B7D894;
+      --color-pocket-notes: #E0F8C7;
+      --color-pocket-journal: #B7D894;
+      --color-pocket-archive: #90A0B8;
     }
 
     body {
@@ -2700,7 +2703,7 @@
                     <svg class="w-[18px] h-[18px] text-secondarytext flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z"/></svg>
                     <div class="min-w-0">
                       <p class="text-[13px] font-semibold text-primarytext">Theme &amp; Palette</p>
-                      <p id="settings-theme-summary" class="text-[11.5px] text-secondarytext truncate">Matte Charcoal · Coral</p>
+                      <p id="settings-theme-summary" class="text-[11.5px] text-secondarytext truncate">Midnight Sage · Matcha</p>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 flex-shrink-0">
@@ -2712,16 +2715,16 @@
                   <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
                       <p class="text-xs font-medium text-secondarytext">Appearance</p>
-                      <span id="settings-theme-name" class="text-xs font-medium text-primarytext">Matte Charcoal</span>
+                      <span id="settings-theme-name" class="text-xs font-medium text-primarytext">Midnight Sage</span>
                     </div>
                     <div id="settings-theme-grid" class="space-y-3"></div>
                   </div>
                   <div class="border-t border-borderline/60 pt-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                       <p class="text-xs font-medium text-secondarytext">Accent color</p>
-                      <span id="settings-accent-name" class="text-xs font-medium text-primarytext capitalize">Coral</span>
+                      <span id="settings-accent-name" class="text-xs font-medium text-primarytext capitalize">Matcha</span>
                     </div>
-                    <div id="settings-accent-grid" class="bg-pillbg/70 rounded-2xl px-3 py-3 grid grid-cols-5 gap-2.5 place-items-center"></div>
+                    <div id="settings-accent-grid" class="bg-pillbg/70 rounded-2xl px-3 py-3 flex flex-wrap items-center justify-center gap-2.5"></div>
                     <div id="settings-harmony-preview" class="flex items-center justify-between gap-2 pt-1 px-0.5"></div>
                   </div>
                 </div>
@@ -5606,13 +5609,7 @@
 
   <!-- Horizon Goals Timeline Screen (Connected via Top-Right Calendar Icon) -->
     <div id="horizon-goals-screen" class="hidden absolute inset-0 z-40 bg-appbg flex flex-col justify-between overflow-hidden">
-      <!-- Theme-Matched Celestial Horizon Header Backdrop -->
       <header class="relative z-0 overflow-hidden px-5 lg:px-8 pt-2 lg:pt-4 pb-8 -mb-7 lg:pb-4 lg:mb-0 flex-shrink-0">
-        <div
-          id="horizon-header-backdrop"
-          aria-hidden="true"
-          class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
-        ></div>
         <div class="relative z-10 min-h-[38px] flex items-center justify-between gap-2">
           <div class="flex items-baseline gap-2.5 min-w-0">
             <h1 class="font-display text-[26px] font-bold tracking-tight text-primarytext leading-none">
@@ -10012,19 +10009,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     ];
 
     const CAPSULE_COLORS = {
-      secondary1: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7', isHarmony: true },
-      secondary2: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414', isHarmony: true },
-      secondary3: { label: 'Slate Ink', hex: '#86868E', text: '#F5F5F7', isHarmony: true },
-      coral: { label: 'Primary Accent', hex: '#F28B82', text: '#141414' },
-      terracotta: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7' },
-      amber: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414' },
-      lime: { label: 'Slate Ink', hex: '#86868E', text: '#F5F5F7' },
-      emerald: { label: 'Graphite', hex: '#63636B', text: '#F5F5F7' },
-      teal: { label: 'Stone', hex: '#A1A1AA', text: '#141414' },
-      sky: { label: 'Stone', hex: '#A1A1AA', text: '#141414' },
-      indigo: { label: 'Deep Accent', hex: '#C47069', text: '#F5F5F7' },
-      plum: { label: 'Graphite', hex: '#63636B', text: '#F5F5F7' },
-      rose: { label: 'Soft Accent', hex: '#D6A49F', text: '#141414' },
+      secondary1: { label: 'Deep Accent', hex: '#8FB46A', text: '#202734', isHarmony: true },
+      secondary2: { label: 'Soft Accent', hex: '#E0F8C7', text: '#202734', isHarmony: true },
+      secondary3: { label: 'Slate Ink', hex: '#6D7D9E', text: '#E0F8C7', isHarmony: true },
+      coral: { label: 'Primary Accent', hex: '#B7D894', text: '#202734' },
+      terracotta: { label: 'Deep Accent', hex: '#8FB46A', text: '#202734' },
+      amber: { label: 'Soft Accent', hex: '#E0F8C7', text: '#202734' },
+      lime: { label: 'Slate Ink', hex: '#6D7D9E', text: '#E0F8C7' },
+      emerald: { label: 'Graphite', hex: '#505F82', text: '#E0F8C7' },
+      teal: { label: 'Stone', hex: '#90A0B8', text: '#202734' },
+      sky: { label: 'Stone', hex: '#90A0B8', text: '#202734' },
+      indigo: { label: 'Deep Accent', hex: '#8FB46A', text: '#202734' },
+      plum: { label: 'Graphite', hex: '#505F82', text: '#E0F8C7' },
+      rose: { label: 'Soft Accent', hex: '#E0F8C7', text: '#202734' },
     };
 
     function pickRandomSecondaryColorKey() {
@@ -10968,15 +10965,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             type: 'manual',
           },
           actions: [
-            { type: 'switch_theme', themeId: 'charcoal' },
+            { type: 'switch_theme', themeId: 'midnightSage' },
             { type: 'open_note', noteId: 2 },
             { type: 'notify', message: 'Deep Focus Mode active.' },
           ],
           lastRunAt: null,
         },
       ],
-      themeId: 'charcoal',
-      accentKey: 'coral',
+      themeId: 'midnightSage',
+      accentKey: 'matcha',
+      themePaletteVersion: 2,
       karmaAxes: [
         { label: 'Karma', value: 0 },
         { label: 'Social', value: 0 },
@@ -11026,6 +11024,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           dayEnergyOverrides: state.dayEnergyOverrides,
           themeId: state.themeId,
           accentKey: state.accentKey,
+          themePaletteVersion: state.themePaletteVersion,
           karmaAxes: state.karmaAxes,
           dailyProgressLog: state.dailyProgressLog,
           lastAppOpenedDateKey: state.lastAppOpenedDateKey,
@@ -11201,8 +11200,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           if (parsed.dayEnergyOverrides && typeof parsed.dayEnergyOverrides === 'object') {
             state.dayEnergyOverrides = parsed.dayEnergyOverrides;
           }
-          if (parsed.themeId && typeof parsed.themeId === 'string') state.themeId = parsed.themeId;
-          if (parsed.accentKey && typeof parsed.accentKey === 'string') state.accentKey = parsed.accentKey;
+          if (parsed.themePaletteVersion === 2) {
+            state.themePaletteVersion = 2;
+            if (parsed.themeId && typeof parsed.themeId === 'string') state.themeId = parsed.themeId;
+            if (parsed.accentKey && typeof parsed.accentKey === 'string') state.accentKey = parsed.accentKey;
+          } else {
+            // One-time migration to the Midnight Sage (#202734 / #36415A / #B7D894 / #E0F8C7) palette
+            state.themeId = 'midnightSage';
+            state.accentKey = 'matcha';
+            state.themePaletteVersion = 2;
+          }
           if (Array.isArray(parsed.karmaAxes)) state.karmaAxes = parsed.karmaAxes;
           if (parsed.dailyProgressLog && typeof parsed.dailyProgressLog === 'object' && !Array.isArray(parsed.dailyProgressLog)) {
             state.dailyProgressLog = parsed.dailyProgressLog;
@@ -11300,6 +11307,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     // THEME & RING PALETTE DEFINITIONS
     // =========================================================================
     const THEMES = {
+      midnightSage: {
+        name: 'Midnight Sage',
+        mode: 'dark',
+        defaultAccent: 'matcha',
+        preview: ['#202734', '#36415A', '#B7D894', '#E0F8C7'],
+        vars: {
+          '--color-outerbg': '24 30 41',
+          '--color-appbg': '32 39 52',
+          '--color-sheetbg': '41 50 68',
+          '--color-cardbg': '54 65 90',
+          '--color-pillbg': '66 79 108',
+          '--color-borderline': '82 98 132',
+          '--color-primarytext': '224 248 199',
+          '--color-secondarytext': '184 202 192',
+          '--color-mutedtext': '144 160 184',
+          '--color-cal-hill-far': '43 52 72',
+          '--color-cal-hill-near': '54 65 90',
+          '--color-ring-physical': '#6D7D9E',
+          '--color-ring-mental': '#B7D894',
+          '--color-ring-gained': '#E0F8C7',
+          '--color-pocket-notes': '#E0F8C7',
+          '--color-pocket-journal': '#B7D894',
+          '--color-pocket-archive': '#90A0B8',
+        },
+      },
       charcoal: {
         name: 'Matte Charcoal',
         mode: 'dark',
@@ -11528,6 +11560,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     };
 
     const ACCENT_RGB = {
+      matcha: { label: 'Matcha', rgb: '183 216 148', hex: '#B7D894', fg: '32 39 52', lightRgb: '82 128 54', lightHex: '#528036', lightFg: '255 255 255' },
       coral: { label: 'Coral', rgb: '242 139 130', hex: '#F28B82', fg: '20 20 20', lightRgb: '217 95 86', lightHex: '#D95F56', lightFg: '255 255 255' },
       terracotta: { label: 'Terracotta', rgb: '224 122 95', hex: '#E07A5F', fg: '255 255 255', lightRgb: '200 90 63', lightHex: '#C85A3F', lightFg: '255 255 255' },
       amber: { label: 'Amber', rgb: '246 194 68', hex: '#F6C244', fg: '20 20 20', lightRgb: '196 132 10', lightHex: '#C4840A', lightFg: '255 255 255' },
@@ -11541,20 +11574,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     };
 
     function getActiveAccentPalette(themeId = state.themeId, accentKey = state.accentKey) {
-      const theme = THEMES[themeId] || THEMES.charcoal;
-      const accent = ACCENT_RGB[accentKey] || ACCENT_RGB.coral;
+      const theme = THEMES[themeId] || THEMES.midnightSage;
+      const accent = ACCENT_RGB[accentKey] || ACCENT_RGB.matcha;
       const isLight = theme.mode === 'light';
       return {
         label: accent.label || accentKey,
         rgb: isLight && accent.lightRgb ? accent.lightRgb : accent.rgb,
         hex: isLight && accent.lightHex ? accent.lightHex : accent.hex,
-        fg: isLight && accent.lightFg ? accent.lightFg : accent.fg || '20 20 20',
+        fg: isLight && accent.lightFg ? accent.lightFg : accent.fg || '32 39 52',
       };
     }
 
     function selectThemeWithPairedAccent(themeId) {
-      const theme = THEMES[themeId] || THEMES.charcoal;
-      const pairedAccent = theme.defaultAccent && ACCENT_RGB[theme.defaultAccent] ? theme.defaultAccent : state.accentKey || 'coral';
+      const theme = THEMES[themeId] || THEMES.midnightSage;
+      const pairedAccent = theme.defaultAccent && ACCENT_RGB[theme.defaultAccent] ? theme.defaultAccent : state.accentKey || 'matcha';
       applyThemeAndAccent(themeId, pairedAccent);
     }
 
@@ -11658,28 +11691,42 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function applyThemeAndAccent(themeId = state.themeId, accentKey = state.accentKey) {
-      state.themeId = THEMES[themeId] ? themeId : 'charcoal';
-      state.accentKey = ACCENT_RGB[accentKey] ? accentKey : 'coral';
+      state.themeId = THEMES[themeId] ? themeId : 'midnightSage';
+      state.accentKey = ACCENT_RGB[accentKey] ? accentKey : 'matcha';
 
       const theme = THEMES[state.themeId];
       const accent = getActiveAccentPalette(state.themeId, state.accentKey);
       const isLightTheme = theme.mode === 'light';
+      const isMidnightSageMatcha = state.themeId === 'midnightSage' && state.accentKey === 'matcha';
       const harmony = deriveAccentHarmony(accent.hex, isLightTheme);
+      if (isMidnightSageMatcha) {
+        harmony.secondary2 = { rgb: '224 248 199', hex: '#E0F8C7', fg: '32 39 52' };
+        harmony.secondary3 = { rgb: '109 125 158', hex: '#6D7D9E', fg: '224 248 199' };
+      }
       const root = document.documentElement;
       root.dataset.theme = state.themeId;
       root.dataset.themeMode = isLightTheme ? 'light' : 'dark';
       root.classList.toggle('dark', !isLightTheme);
       root.style.colorScheme = isLightTheme ? 'light' : 'dark';
 
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta && Array.isArray(theme.preview) && theme.preview[0]) {
+        themeColorMeta.setAttribute('content', theme.preview[0]);
+      }
+
       Object.entries(theme.vars).forEach(([k, v]) => {
         root.style.setProperty(k, v);
       });
       root.style.setProperty('--color-accent', accent.rgb);
-      root.style.setProperty('--color-on-accent', accent.fg || '20 20 20');
+      root.style.setProperty('--color-on-accent', accent.fg || '32 39 52');
       root.style.setProperty('--color-accent-hex', accent.hex);
 
       // Calibrated semantic state tokens (strictly muted & legible for Dark vs Light mode)
-      const semSuccess = isLightTheme ? { rgb: '46 125 74', hex: '#2E7D4A' } : { rgb: '110 176 128', hex: '#6EB080' };
+      const semSuccess = isLightTheme
+        ? { rgb: '46 125 74', hex: '#2E7D4A' }
+        : isMidnightSageMatcha
+          ? { rgb: '150 206 132', hex: '#96CE84' }
+          : { rgb: '110 176 128', hex: '#6EB080' };
       const semWarning = isLightTheme ? { rgb: '154 103 20', hex: '#9A6714' } : { rgb: '208 166 94', hex: '#D0A65E' };
       const semDanger = isLightTheme ? { rgb: '185 54 54', hex: '#B93636' } : { rgb: '224 108 108', hex: '#E06C6C' };
       root.style.setProperty('--color-success', semSuccess.rgb);
@@ -11737,12 +11784,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       root.style.setProperty('--color-ring-physical-soft', physSoft);
       root.style.setProperty('--color-ring-mental', accent.hex);
       root.style.setProperty('--color-ring-mental-soft', mentSoft);
-      root.style.setProperty('--color-ring-gained', semSuccess.hex);
-      root.style.setProperty('--color-ring-gained-soft', gainSoft);
+      root.style.setProperty('--color-ring-gained', isMidnightSageMatcha ? '#E0F8C7' : semSuccess.hex);
+      root.style.setProperty('--color-ring-gained-soft', isMidnightSageMatcha ? '#B7D894' : gainSoft);
       root.style.setProperty('--color-pocket-schedule', accent.hex);
-      root.style.setProperty('--color-pocket-notes', isLightTheme ? '#3F3A36' : '#D4D4D8');
-      root.style.setProperty('--color-pocket-journal', isLightTheme ? '#5A534D' : '#B4B4BC');
-      root.style.setProperty('--color-pocket-archive', isLightTheme ? '#827A72' : '#7E7E87');
+      root.style.setProperty('--color-pocket-notes', isMidnightSageMatcha ? '#E0F8C7' : isLightTheme ? '#3F3A36' : '#D4D4D8');
+      root.style.setProperty('--color-pocket-journal', isMidnightSageMatcha ? '#B7D894' : isLightTheme ? '#5A534D' : '#B4B4BC');
+      root.style.setProperty('--color-pocket-archive', isMidnightSageMatcha ? '#90A0B8' : isLightTheme ? '#827A72' : '#7E7E87');
 
       renderSettingsThemeControls();
       renderUnifiedCalendar();
@@ -11847,8 +11894,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const accentNameEl = document.getElementById('settings-accent-name');
       const summaryEl = document.getElementById('settings-theme-summary');
 
-      const activeTheme = THEMES[state.themeId] || THEMES.charcoal;
-      const activeAccentObj = ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral;
+      const activeTheme = THEMES[state.themeId] || THEMES.midnightSage;
+      const activeAccentObj = ACCENT_RGB[state.accentKey] || ACCENT_RGB.matcha;
       const capAccent = activeAccentObj.label || (state.accentKey.charAt(0).toUpperCase() + state.accentKey.slice(1));
       if (themeNameEl) themeNameEl.textContent = activeTheme.name;
       if (accentNameEl) accentNameEl.textContent = capAccent;
@@ -12530,8 +12577,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       syncCalendarHeader();
 
-      const r = 14;
-      const circ = 2 * Math.PI * r;
       const todayKey = getTodayDateKey();
       const focusedProjects = getFocusedProjectsForCalendar();
       const showProjectTimeframes = focusedProjects.length > 0;
@@ -12578,10 +12623,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           if (!cell) continue;
           const isSelected = cell.dateKey === state.selectedDate;
           const isToday = cell.dateKey === todayKey;
-          const [v1, v2, v3] = cell.r || [0, 0, 0];
-          const seg1 = (Math.min(100, Math.max(0, v1)) / 100) * (circ * 0.30);
-          const seg2 = (Math.min(100, Math.max(0, v2)) / 100) * (circ * 0.30);
-          const seg3 = (Math.min(100, Math.max(0, v3)) / 100) * (circ * 0.30);
 
           const dec = CalLogic.getCalendarProjectDecorations(state.projects || [], cell.dateKey, todayKey, allProjectsLaneInfo);
           const focusedDec = showProjectTimeframes
@@ -12602,10 +12643,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             dueDotsHtml = `<div class="absolute top-[4px] right-[5px] z-20 flex items-center gap-[2px] pointer-events-none">${dots}</div>`;
           }
 
-          const selectedInBoxHighlightHtml = hasTimeframeBox && isSelected
-            ? `<span class="pointer-events-none absolute w-[38px] h-[38px] rounded-full z-0 bg-cardbg" style="border: 1.5px solid ${primaryBoxColor};"></span>`
-            : '';
-
           const cellBoxClasses = hasTimeframeBox
             ? isSelected
               ? 'z-10'
@@ -12613,19 +12650,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 ? 'opacity-50 hover:opacity-80'
                 : ''
             : isSelected
-              ? 'bg-cardbg ring-2 ring-coral z-10'
-              : isToday
-                ? 'bg-cardbg/70 ring-1 ring-coral/60 hover:bg-cardbg'
-                : cell.out
-                  ? 'opacity-40 hover:opacity-75 hover:bg-cardbg/40'
-                  : 'hover:bg-cardbg/50';
+              ? 'z-10'
+              : cell.out
+                ? 'opacity-40 hover:opacity-75 hover:bg-cardbg/40'
+                : 'hover:bg-cardbg/50';
 
-          const dayNumColorStyle = hasTimeframeBox && (isSelected || isToday) ? `style="color:${primaryBoxColor};"` : '';
-          const dayNumColorCls = hasTimeframeBox && (isSelected || isToday)
-            ? ''
-            : isSelected || isToday
-              ? 'text-coral'
-              : 'text-primarytext';
+          let badgeClasses = 'w-[34px] h-[34px] rounded-full flex items-center justify-center text-[13.5px] leading-none tabular-nums transition';
+          let badgeStyle = '';
+          if (isSelected) {
+            if (hasTimeframeBox && primaryBoxColor) {
+              const contrastInk = typeof getContrastTextForHex === 'function' ? getContrastTextForHex(primaryBoxColor) : '#202734';
+              badgeClasses += ' font-bold shadow-sm';
+              badgeStyle = `style="background-color:${primaryBoxColor}; color:${contrastInk};"`;
+            } else {
+              badgeClasses += ' bg-coral text-onaccent font-bold shadow-sm';
+            }
+          } else if (isToday) {
+            if (hasTimeframeBox && primaryBoxColor) {
+              badgeClasses += ' font-bold';
+              badgeStyle = `style="color:${primaryBoxColor};"`;
+            } else {
+              badgeClasses += ' text-coral font-bold';
+            }
+          } else {
+            badgeClasses += ' font-semibold text-primarytext';
+          }
 
           cellsHtml += `
             <button
@@ -12634,20 +12683,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               onclick="selectCalendarDate('${cell.dateKey}')"
               class="h-[52px] rounded-xl flex items-center justify-center relative transition overflow-visible ${cellBoxClasses}"
             >
-              ${selectedInBoxHighlightHtml}
-              <div class="relative z-10 w-[34px] h-[34px] flex items-center justify-center">
-                ${cell.out ? '' : `
-                <svg class="w-[34px] h-[34px] -rotate-90" viewBox="0 0 34 34">
-                  <circle cx="17" cy="17" r="${r}" fill="none" stroke="rgb(var(--color-pillbg))" stroke-width="2.9" />
-                  <circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--color-ring-physical)" stroke-width="2.9" stroke-linecap="round"
-                    stroke-dasharray="${seg1.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="0" />
-                  <circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--color-ring-mental)" stroke-width="2.9" stroke-linecap="round"
-                    stroke-dasharray="${seg2.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(circ * 0.333)).toFixed(1)}" />
-                  <circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--color-ring-gained)" stroke-width="2.9" stroke-linecap="round"
-                    stroke-dasharray="${seg3.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(circ * 0.666)).toFixed(1)}" />
-                </svg>`}
-                <span class="absolute text-[10px] font-bold ${dayNumColorCls}" ${dayNumColorStyle}>${cell.d}</span>
-              </div>
+              <span class="relative z-10 ${badgeClasses}" ${badgeStyle}>${cell.d}</span>
               ${dueDotsHtml}
             </button>
           `;
@@ -15543,18 +15579,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (viewKey === 'horizon') {
-        // Horizon Goals: Sweeping distant multi-ridge horizon & rising constellation beacon
+        // Horizon Goals: Sweeping distant multi-ridge horizon along the bottom edge
         return `
-          <div class="absolute inset-x-0 top-0 h-[120px] overflow-hidden">
-            <svg viewBox="0 0 560 120" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <circle cx="280" cy="18" r="70" fill="rgb(var(--color-accent))" opacity="0.045"/>
-              <circle cx="280" cy="18" r="36" fill="rgb(var(--color-accent))" opacity="0.075"/>
-              <path d="M132 34 L133.6 38.2 L137.8 39.8 L133.6 41.4 L132 45.6 L130.4 41.4 L126.2 39.8 L130.4 38.2 Z" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
-              <path d="M430 28 L431.6 32.2 L435.8 33.8 L431.6 35.4 L430 39.6 L428.4 35.4 L424.2 33.8 L428.4 32.2 Z" fill="rgb(var(--color-accent))" opacity="0.28"/>
-              <circle cx="204" cy="48" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
-              <circle cx="358" cy="44" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
-            </svg>
-          </div>
           <div class="absolute inset-x-0 bottom-0 h-[240px] sm:h-[280px] overflow-hidden">
             <svg viewBox="0 0 560 270" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
               <!-- Far horizon glow crest -->
@@ -15583,26 +15609,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         `;
       }
 
-      // Profile & Sub-views: Serene observatory alpine vista with soft celestial crest & calm grounded foothills
+      // Profile & Sub-views: Calm grounded foothills along the bottom edge
       return `
-        <div class="absolute inset-x-0 top-0 h-[145px] overflow-hidden">
-          <svg viewBox="0 0 560 145" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-            <defs>
-              <linearGradient id="profile-sky-tint-${sceneKey}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.055"/>
-                <stop offset="100%" stop-color="rgb(var(--color-sheetbg))" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <rect x="0" y="0" width="560" height="145" fill="url(#profile-sky-tint-${sceneKey})"/>
-            <!-- Soft celestial orb & orbital arc in upper right -->
-            <circle cx="468" cy="36" r="62" fill="rgb(var(--color-accent))" opacity="0.05"/>
-            <circle cx="468" cy="36" r="32" fill="rgb(var(--color-accent))" opacity="0.09"/>
-            <circle cx="468" cy="36" r="14" fill="rgb(var(--color-accent))" opacity="0.16"/>
-            <path d="M352 28 L353.6 32.2 L357.8 33.8 L353.6 35.4 L352 39.6 L350.4 35.4 L346.2 33.8 L350.4 32.2 Z" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
-            <circle cx="312" cy="46" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.16"/>
-            <rect x="44" y="96" width="96" height="7" rx="3.5" fill="rgb(var(--color-cardbg))" opacity="0.40"/>
-          </svg>
-        </div>
         <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] overflow-hidden">
           <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
             <!-- Far observatory ridge -->
@@ -15678,12 +15686,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           tlBackdrop.dataset.sceneKey = backdropKey;
           tlBackdrop.innerHTML = backdropHtml;
         }
-      }
-
-      const horizonHeaderBackdrop = document.getElementById('horizon-header-backdrop');
-      if (horizonHeaderBackdrop && (force || horizonHeaderBackdrop.dataset.sceneKey !== sceneKey)) {
-        horizonHeaderBackdrop.dataset.sceneKey = sceneKey;
-        horizonHeaderBackdrop.innerHTML = getCalendarSilhouetteSceneSvg(sceneKey);
       }
 
       const horizonAmbientBackdrop = document.getElementById('horizon-ambient-backdrop');
@@ -15943,7 +15945,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const projectById = new Map((state.projects || []).map((p) => [p.id, p]));
       const habitById = new Map((state.habits || []).map((h) => [String(h.id), h]));
-      const accentHex = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).hex;
+      const accentHex = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.matcha).hex;
       const mutedDashBg = `repeating-linear-gradient(to bottom, rgb(var(--color-mutedtext) / 0.42) 0px, rgb(var(--color-mutedtext) / 0.42) 5px, transparent 5px, transparent 10px)`;
 
       // Live "Now" lead-in if viewing today before the first scheduled block
@@ -19751,7 +19753,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.compartmentAutoTracking = true;
       state.compartmentFilter = getCurrentTimeCompartmentId();
       computeSelectedDayRings();
-      applyThemeAndAccent(state.themeId || 'charcoal', state.accentKey || 'coral');
+      applyThemeAndAccent(state.themeId || 'midnightSage', state.accentKey || 'matcha');
       renderCompartmentEditors();
       renderCompartmentBar();
       renderUnifiedCalendar();
@@ -32269,7 +32271,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
         } else if (act.type === 'switch_theme') {
           if (THEMES[act.themeId]) {
-            applyThemeAndAccent(act.themeId, state.accentKey || 'coral');
+            applyThemeAndAccent(act.themeId, state.accentKey || 'matcha');
           }
         } else if (act.type === 'switch_compartment') {
           if (act.compartmentId) {
@@ -32619,7 +32621,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         if (!val) return;
         newAction = { type, noteId: Number(val) };
       } else if (type === 'switch_theme') {
-        newAction = { type, themeId: val || 'charcoal' };
+        newAction = { type, themeId: val || 'midnightSage' };
       } else if (type === 'switch_compartment') {
         newAction = { type, compartmentId: val || 'morning' };
       } else if (type === 'toggle_sfx') {
@@ -33289,7 +33291,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.compartmentAutoTracking = true;
       state.compartmentFilter = getCurrentTimeCompartmentId();
       computeSelectedDayRings();
-      applyThemeAndAccent(state.themeId || 'charcoal', state.accentKey || 'coral');
+      applyThemeAndAccent(state.themeId || 'midnightSage', state.accentKey || 'matcha');
       renderCompartmentEditors();
       renderCompartmentBar();
       renderUnifiedCalendar();
@@ -34271,7 +34273,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <div class="space-y-3 pt-4 border-t border-borderline/60">
             <div class="flex items-center justify-between">
               <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Theme &amp; Accent</p>
-              <span class="text-xs font-medium text-coral">${escapeHtml((THEMES[state.themeId] || THEMES.charcoal).name)}</span>
+              <span class="text-xs font-medium text-coral">${escapeHtml((THEMES[state.themeId] || THEMES.midnightSage).name)}</span>
             </div>
             <div class="space-y-2">
               <p class="text-[11px] font-medium text-mutedtext">Dark</p>
@@ -34289,11 +34291,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   .join('')}
               </div>
             </div>
-            <div class="grid grid-cols-5 gap-2 place-items-center pt-1.5">
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1.5">
               ${Object.entries(ACCENT_RGB)
                 .map(([key, val]) => {
                   const active = key === state.accentKey;
-                  const isLight = (THEMES[state.themeId] || THEMES.charcoal).mode === 'light';
+                  const isLight = (THEMES[state.themeId] || THEMES.midnightSage).mode === 'light';
                   const swatchHex = isLight && val.lightHex ? val.lightHex : val.hex;
                   return `<button type="button" onclick="applyThemeAndAccent(state.themeId, '${key}')" style="background-color:${swatchHex};" title="${escapeHtml(val.label || key)}" class="tactile-btn w-6 h-6 rounded-full transition ${active ? 'ring-2 ring-primarytext ring-offset-2 ring-offset-appbg scale-105' : 'opacity-85 hover:opacity-100'}"></button>`;
                 })
@@ -34788,7 +34790,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const ctx = wisprCanvas.getContext('2d');
         ctx.clearRect(0, 0, 64, 26);
         const t = now * 0.005;
-        ctx.fillStyle = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.coral).hex;
+        ctx.fillStyle = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.matcha).hex;
         for (let i = 0; i < 13; i++) {
           const env = Math.exp(-Math.pow((i / 12 - 0.5) * 2, 2) * 2.4);
           const target = 0.16 + env * (0.35 + 0.45 * Math.abs(Math.sin(t * 2 - i * 0.55)));

@@ -81,7 +81,7 @@ async function createMainWindow() {
     minWidth: 960,
     minHeight: 680,
     title: 'Structured • Visual Day Timeline',
-    backgroundColor: '#141414',
+    backgroundColor: '#202734',
     icon: path.join(__dirname, 'app-icon.ico'),
     autoHideMenuBar: true,
     show: false,
