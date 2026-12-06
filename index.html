@@ -3203,6 +3203,28 @@
                 </button>
               </div>
 
+              <div id="settings-now-brief-row" class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-[18px] h-[18px] text-secondarytext flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                    <rect x="6" y="2.75" width="12" height="18.5" rx="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 6.5h5M9 10.5h6M9 14h4"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-semibold text-primarytext">Lock Screen Now Brief</p>
+                    <p id="settings-now-brief-summary" class="text-[11.5px] text-secondarytext truncate">On · Now Bar live card &amp; Lock Screen Widget</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  id="settings-now-brief-toggle"
+                  onclick="toggleNowBriefEnabled()"
+                  aria-label="Toggle Lock Screen Now Brief"
+                  class="tactile-btn w-11 h-6 rounded-full bg-coral border border-coral p-0.5 flex items-center transition-colors flex-shrink-0"
+                >
+                  <span id="settings-now-brief-knob" style="transform: translateX(20px);" class="w-4 h-4 rounded-full bg-onaccent transition-transform"></span>
+                </button>
+              </div>
+
               <div class="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <svg class="w-[18px] h-[18px] text-secondarytext flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
@@ -10967,6 +10989,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       spatialPanelEnabled: true,
       sfxEnabled: true,
       notificationsEnabled: true,
+      nowBriefEnabled: true,
       notificationTone: 'sweet',
       desktopShortcutsEnabled: true,
       expandedResourcePlaylists: {},
@@ -11437,6 +11460,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           spatialPanelEnabled: state.spatialPanelEnabled,
           sfxEnabled: state.sfxEnabled,
           notificationsEnabled: state.notificationsEnabled,
+          nowBriefEnabled: state.nowBriefEnabled !== false,
           notificationTone: state.notificationTone,
           desktopShortcutsEnabled: state.desktopShortcutsEnabled,
           hunterConfig: state.hunterConfig,
@@ -11454,6 +11478,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         }
         if (typeof scheduleTopicCatalogSync === 'function') {
           scheduleTopicCatalogSync();
+        }
+        if (typeof scheduleNowBriefNativeSync === 'function') {
+          scheduleNowBriefNativeSync();
         }
       } catch (err) {
         console.warn('Failed to save state to localStorage:', err);
@@ -11667,6 +11694,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           if (typeof parsed.spatialPanelEnabled === 'boolean') state.spatialPanelEnabled = parsed.spatialPanelEnabled;
           if (typeof parsed.sfxEnabled === 'boolean') state.sfxEnabled = parsed.sfxEnabled;
           if (typeof parsed.notificationsEnabled === 'boolean') state.notificationsEnabled = parsed.notificationsEnabled;
+          if (typeof parsed.nowBriefEnabled === 'boolean') state.nowBriefEnabled = parsed.nowBriefEnabled;
           if (typeof parsed.notificationTone === 'string') state.notificationTone = parsed.notificationTone;
           if (typeof parsed.desktopShortcutsEnabled === 'boolean') state.desktopShortcutsEnabled = parsed.desktopShortcutsEnabled;
           if (parsed.hunterConfig && typeof parsed.hunterConfig === 'object') state.hunterConfig = parsed.hunterConfig;
@@ -12509,6 +12537,86 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.notificationTone = toneKey;
       renderNotificationSettingsControls();
       saveState();
+    }
+
+    async function renderNowBriefSettingsControls() {
+      const enabled = state.nowBriefEnabled !== false;
+      const toggleBtn = document.getElementById('settings-now-brief-toggle');
+      const knob = document.getElementById('settings-now-brief-knob');
+      const summary = document.getElementById('settings-now-brief-summary');
+
+      if (toggleBtn && knob) {
+        toggleBtn.classList.toggle('bg-coral', enabled);
+        toggleBtn.classList.toggle('border-coral', enabled);
+        toggleBtn.classList.toggle('bg-pillbg', !enabled);
+        toggleBtn.classList.toggle('border-borderline', !enabled);
+        knob.style.transform = enabled ? 'translateX(20px)' : 'translateX(0px)';
+        knob.classList.toggle('bg-onaccent', enabled);
+        knob.classList.toggle('bg-secondarytext', !enabled);
+      }
+
+      if (!summary) return;
+      const nbPlugin = typeof getNativeNowBriefPlugin === 'function' ? getNativeNowBriefPlugin() : null;
+      if (!enabled) {
+        summary.textContent = 'Off · Lock screen Now Brief card paused';
+        return;
+      }
+      if (!nbPlugin || typeof nbPlugin.checkStatus !== 'function') {
+        summary.textContent = 'On · Active on Android 16 Now Bar & Lock Screen Widget';
+        return;
+      }
+      try {
+        const status = await nbPlugin.checkStatus();
+        if (!status?.notificationsAllowed) {
+          summary.textContent = 'Tap to allow Notifications for Lock Screen Brief';
+        } else if (status?.canPostPromotedNotifications === false) {
+          summary.textContent = 'Widget & Lock Card active · Enable Live updates in system settings';
+        } else {
+          summary.textContent = 'On · Now Bar live card & Lock Screen Widget';
+        }
+      } catch (_) {
+        summary.textContent = 'On · Now Bar live card & Lock Screen Widget';
+      }
+    }
+
+    async function toggleNowBriefEnabled(force) {
+      state.nowBriefEnabled = typeof force === 'boolean' ? force : !(state.nowBriefEnabled !== false);
+      const nbPlugin = typeof getNativeNowBriefPlugin === 'function' ? getNativeNowBriefPlugin() : null;
+      let statusRes = null;
+      if (state.nowBriefEnabled && nbPlugin && typeof nbPlugin.requestPermissions === 'function') {
+        try {
+          statusRes = await nbPlugin.requestPermissions();
+        } catch (_) {}
+      }
+      if (!state.nowBriefEnabled && nbPlugin && typeof nbPlugin.clearBrief === 'function') {
+        try {
+          await nbPlugin.clearBrief();
+        } catch (_) {}
+      }
+      renderNowBriefSettingsControls();
+      playSfx(state.nowBriefEnabled ? 'create' : 'tick');
+      saveState();
+      if (typeof syncNowBriefNative === 'function') {
+        syncNowBriefNative({ force: true });
+      }
+      if (typeof showPlannerToast === 'function') {
+        const needsPromo =
+          state.nowBriefEnabled &&
+          statusRes &&
+          statusRes.notificationsAllowed &&
+          statusRes.canPostPromotedNotifications === false &&
+          typeof nbPlugin?.openLiveUpdateSettings === 'function';
+        showPlannerToast(
+          state.nowBriefEnabled ? 'Lock Screen Now Brief synced' : 'Lock Screen Now Brief paused',
+          'info',
+          needsPromo
+            ? {
+                label: 'Enable Now Bar',
+                onClick: () => nbPlugin.openLiveUpdateSettings().catch(() => {}),
+              }
+            : null
+        );
+      }
     }
 
     function triggerTestNotificationAlert() {
@@ -27236,6 +27344,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         applySpatialPanelPreference();
         applySfxPreference();
         renderNotificationSettingsControls();
+        renderNowBriefSettingsControls();
       }
       if (viewName === 'main') {
         renderProfileRadar();
@@ -33855,11 +33964,97 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     // =========================================================================
     // NAVIGATION & INITIALIZATION
     // =========================================================================
-    function syncWithNowBrief() {
-      computeSelectedDayRings();
-      renderUnifiedCalendar();
-      renderTimeline();
+    let nowBriefSyncTimer = null;
+    let lastNowBriefFingerprint = '';
+
+    function getNativeNowBriefPlugin() {
+      return window.Capacitor?.Plugins?.NowBrief || null;
     }
+
+    function buildNowBriefSnapshotSafe(nowDate = new Date()) {
+      if (window.NowBriefLogic && typeof window.NowBriefLogic.buildNowBriefSnapshot === 'function') {
+        return window.NowBriefLogic.buildNowBriefSnapshot(state, nowDate);
+      }
+      const todayKey = getTodayDateKey();
+      const todayTasks = (state.tasks || []).filter((t) => isTaskOnDay(t, todayKey));
+      const doneTasks = todayTasks.filter((t) => isTaskDoneOnDay(t, todayKey)).length;
+      return {
+        enabled: state.nowBriefEnabled !== false,
+        updatedAtMs: nowDate.getTime(),
+        todayKey,
+        period: 'morning',
+        briefTitle: 'Now Brief',
+        dateLabel: todayKey,
+        shortCriticalText: `${doneTasks}/${todayTasks.length} tasks`,
+        headline: todayTasks.length > 0 ? `${doneTasks}/${todayTasks.length} tasks today` : 'Open schedule today',
+        subHeadline: 'Structured Timeline',
+        tasksSummary: `${doneTasks}/${todayTasks.length} tasks`,
+        tasksDone: doneTasks,
+        tasksTotal: todayTasks.length,
+        habitsSummary: `${(state.habits || []).filter((h) => h.done).length}/${(state.habits || []).length} habits`,
+        habitsDone: (state.habits || []).filter((h) => h.done).length,
+        habitsTotal: (state.habits || []).length,
+        timerActive: false,
+        timerMode: 'none',
+        timerLabel: 'Focus',
+        timerEndAtMs: 0,
+        stopwatchBaseAtMs: 0,
+        timerSummary: 'Ready',
+        fundsSummary: '',
+        todaySpendFormatted: '$0',
+        monthSpendFormatted: '$0',
+        progressPct: todayTasks.length > 0 ? Math.round((doneTasks / todayTasks.length) * 100) : 0,
+        notificationText: 'Open Structured Timeline',
+        bigText: `${doneTasks}/${todayTasks.length} tasks today`,
+        nextTransitionAtMs: nowDate.getTime() + 15 * 60 * 1000,
+      };
+    }
+
+    function syncNowBriefNative(opts = {}) {
+      const snapshot = buildNowBriefSnapshotSafe(new Date());
+      window.__latestNowBriefSnapshot = snapshot;
+      const fingerprint = JSON.stringify([
+        snapshot.enabled,
+        snapshot.todayKey,
+        snapshot.period,
+        snapshot.shortCriticalText,
+        snapshot.headline,
+        snapshot.subHeadline,
+        snapshot.habitsSummary,
+        snapshot.timerMode,
+        snapshot.timerEndAtMs,
+        snapshot.stopwatchBaseAtMs,
+        snapshot.timerSummary,
+        snapshot.fundsSummary,
+        snapshot.progressPct,
+      ]);
+      if (!opts.force && fingerprint === lastNowBriefFingerprint) {
+        return snapshot;
+      }
+      lastNowBriefFingerprint = fingerprint;
+      const plugin = getNativeNowBriefPlugin();
+      if (plugin && typeof plugin.syncBrief === 'function') {
+        plugin.syncBrief(snapshot).catch(() => {});
+      }
+      return snapshot;
+    }
+
+    function scheduleNowBriefNativeSync(delayMs = 260) {
+      clearTimeout(nowBriefSyncTimer);
+      nowBriefSyncTimer = setTimeout(() => {
+        syncNowBriefNative();
+      }, delayMs);
+    }
+
+    function syncWithNowBrief(options = {}) {
+      if (!options?.nativeOnly) {
+        computeSelectedDayRings();
+        renderUnifiedCalendar();
+        renderTimeline();
+      }
+      return syncNowBriefNative({ force: true });
+    }
+    window.syncWithNowBrief = syncWithNowBrief;
 
     function escapeHtml(str) {
       return String(str)
@@ -34362,16 +34557,21 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       applySpatialPanelPreference();
       applySfxPreference();
       renderNotificationSettingsControls();
+      renderNowBriefSettingsControls();
       renderDesktopShortcutsSettingsControls();
       if (typeof initExternalResourcesBridge === 'function') initExternalResourcesBridge();
       appBootReady = true;
       checkAndRunDailyAppOpenTear();
+      setTimeout(() => {
+        syncNowBriefNative({ force: true });
+      }, 320);
 
       // Real-time timeline progression & Automations ticker
       let lastLiveTickTodayKey = getTodayDateKey();
       let lastObservedClockCompId = getCurrentTimeCompartmentId();
       let lastObservedLiveSceneKey = typeof resolveLiveCurrentTimeSceneKey === 'function' ? resolveLiveCurrentTimeSceneKey() : '';
       const runLiveTimelineTick = () => {
+        syncNowBriefNative();
         // Always evaluate scheduled Time & Compartment Automations regardless of active tab
         if (typeof evaluateTimeAutomations === 'function') {
           evaluateTimeAutomations(new Date());
@@ -36187,6 +36387,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
   <script type="module" src="/inventory-hub-logic.js"></script>
   <script type="module" src="/funds-moneypig-logic.js"></script>
   <script type="module" src="/timer-baymax-logic.js"></script>
+  <script type="module" src="/now-brief-logic.js"></script>
   <script type="module" src="/topic-resources-logic.js"></script>
   <script type="module" src="/obsidian-graph-engine.js"></script>
 </body>
