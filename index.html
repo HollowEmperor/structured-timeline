@@ -44,6 +44,12 @@
             amber: 'rgb(var(--color-warning) / <alpha-value>)',
             plum: 'rgb(var(--color-secondarytext) / <alpha-value>)',
           },
+          borderRadius: {
+            lg: '13px',
+            xl: '17px',
+            '2xl': '23px',
+            '3xl': '29px',
+          },
         },
       },
     };
@@ -109,10 +115,15 @@
     }
 
     .tactile-btn {
-      transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.16s ease, background-color 0.16s ease;
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.16s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease;
     }
     .tactile-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.955) translateY(1px);
     }
 
     /* Smooth Capsule Overlap & Depth Zoom Transitions */
@@ -341,41 +352,139 @@
       will-change: clip-path, opacity;
     }
 
-    /* Matte Cardstock Habit Punch Cards & Mechanical Hole-Puncher Overlay */
+    /* Soft-Matte Claymorphic Surface Tokens, Habit Punch Cards & Mechanical Hole-Puncher Overlay */
     :root {
-      --punch-hole-shadow-top: rgba(0, 0, 0, 0.56);
-      --punch-hole-shadow-mid: rgba(0, 0, 0, 0.34);
-      --punch-hole-rim-light: rgba(255, 255, 255, 0.06);
-      --punch-overlay-scrim: rgba(8, 8, 10, 0.62);
-      --modal-scrim: rgba(8, 8, 10, 0.6);
-      --fab-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-      --popover-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-      --surface-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.16);
-      --surface-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.18);
+      --punch-hole-shadow-top: rgba(0, 0, 0, 0.62);
+      --punch-hole-shadow-mid: rgba(0, 0, 0, 0.38);
+      --punch-hole-rim-light: rgba(255, 255, 255, 0.11);
+      --punch-overlay-scrim: rgba(8, 10, 16, 0.64);
+      --modal-scrim: rgba(8, 10, 16, 0.62);
+      --clay-card-shadow:
+        0 10px 22px -6px rgba(6, 9, 15, 0.44),
+        0 3px 8px -2px rgba(6, 9, 15, 0.28),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.12),
+        inset 0 -2.5px 4px rgba(6, 9, 15, 0.46);
+      --clay-card-hover-shadow:
+        0 13px 26px -6px rgba(6, 9, 15, 0.5),
+        0 4px 10px -2px rgba(6, 9, 15, 0.32),
+        inset 0 1.75px 2.5px rgba(255, 255, 255, 0.16),
+        inset 0 -2.5px 4.5px rgba(6, 9, 15, 0.5);
+      --clay-pill-shadow:
+        0 5px 12px -3px rgba(6, 9, 15, 0.34),
+        inset 0 1.25px 1.75px rgba(255, 255, 255, 0.13),
+        inset 0 -2px 3px rgba(6, 9, 15, 0.4);
+      --clay-pill-active-shadow:
+        0 2px 5px -1px rgba(6, 9, 15, 0.28),
+        inset 0 2px 3.5px rgba(6, 9, 15, 0.45),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.08);
+      --clay-accent-shadow:
+        0 8px 18px -4px rgb(var(--color-accent) / 0.34),
+        0 3px 7px -2px rgba(6, 9, 15, 0.34),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.34),
+        inset 0 -2.5px 4px rgba(10, 14, 22, 0.3);
+      --clay-accent-active-shadow:
+        0 3px 8px -2px rgb(var(--color-accent) / 0.24),
+        inset 0 2.5px 4px rgba(10, 14, 22, 0.34),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.22);
+      --clay-sheet-shadow:
+        0 -8px 26px -6px rgba(4, 7, 12, 0.42),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
+      --clay-well-shadow:
+        inset 0 2.5px 5px rgba(5, 8, 14, 0.52),
+        inset 0 1px 2px rgba(5, 8, 14, 0.36),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.07);
+      --clay-capsule-shadow:
+        0 8px 16px -4px rgba(6, 9, 15, 0.42),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.3),
+        inset 0 -2.5px 4px rgba(0, 0, 0, 0.28);
+      --fab-shadow: var(--clay-accent-shadow);
+      --popover-shadow:
+        0 18px 38px -8px rgba(5, 8, 14, 0.56),
+        0 6px 14px -3px rgba(5, 8, 14, 0.34),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.13),
+        inset 0 -2.5px 4.5px rgba(5, 8, 14, 0.48);
+      --surface-shadow-sm: var(--clay-pill-shadow);
+      --surface-shadow-md: var(--clay-card-shadow);
       --speed-dial-scrim: rgb(var(--color-outerbg) / 0.72);
       --speed-dial-circle-bg: rgb(var(--color-cardbg));
       --speed-dial-circle-hover-bg: rgb(var(--color-pillbg));
       --speed-dial-circle-color: rgb(var(--color-accent));
       --speed-dial-circle-border: rgb(var(--color-borderline));
-      --speed-dial-circle-shadow: var(--popover-shadow);
+      --speed-dial-circle-shadow: var(--clay-pill-shadow);
+      --clay-backdrop-rim-stroke: rgba(255, 255, 255, 0.14);
+      --clay-backdrop-rim-soft: rgba(255, 255, 255, 0.09);
+      --clay-backdrop-shadow-color: rgba(5, 8, 14, 0.34);
+      --clay-canvas-vignette:
+        radial-gradient(120% 80% at 50% 0%, rgb(var(--color-cardbg) / 0.38) 0%, rgb(var(--color-appbg) / 0.18) 48%, transparent 82%),
+        radial-gradient(90% 70% at 85% 100%, rgb(var(--color-accent) / 0.07) 0%, transparent 72%),
+        radial-gradient(90% 70% at 15% 95%, rgb(var(--color-secondary-1) / 0.08) 0%, transparent 72%);
     }
     html[data-theme="paper"],
     html[data-theme-mode="light"] {
-      --punch-hole-shadow-top: rgba(28, 25, 23, 0.24);
-      --punch-hole-shadow-mid: rgba(28, 25, 23, 0.14);
-      --punch-hole-rim-light: rgba(255, 255, 255, 0.72);
+      --punch-hole-shadow-top: rgba(28, 25, 23, 0.26);
+      --punch-hole-shadow-mid: rgba(28, 25, 23, 0.15);
+      --punch-hole-rim-light: rgba(255, 255, 255, 0.85);
       --punch-overlay-scrim: rgba(24, 22, 20, 0.42);
       --modal-scrim: rgba(28, 25, 23, 0.32);
-      --fab-shadow: 0 3px 10px rgba(28, 25, 23, 0.12);
-      --popover-shadow: 0 6px 16px rgba(28, 25, 23, 0.09);
-      --surface-shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.08);
-      --surface-shadow-md: 0 4px 12px rgba(28, 25, 23, 0.1);
+      --clay-card-shadow:
+        0 10px 22px -6px rgba(28, 25, 23, 0.12),
+        0 3px 8px -2px rgba(28, 25, 23, 0.07),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.88),
+        inset 0 -2.5px 4px rgba(28, 25, 23, 0.09);
+      --clay-card-hover-shadow:
+        0 13px 26px -6px rgba(28, 25, 23, 0.16),
+        0 4px 10px -2px rgba(28, 25, 23, 0.09),
+        inset 0 2px 3px rgba(255, 255, 255, 0.94),
+        inset 0 -2.5px 4.5px rgba(28, 25, 23, 0.11);
+      --clay-pill-shadow:
+        0 5px 11px -3px rgba(28, 25, 23, 0.11),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.86),
+        inset 0 -2px 3px rgba(28, 25, 23, 0.09);
+      --clay-pill-active-shadow:
+        0 2px 4px -1px rgba(28, 25, 23, 0.08),
+        inset 0 2px 3.5px rgba(28, 25, 23, 0.14),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.7);
+      --clay-accent-shadow:
+        0 8px 18px -4px rgb(var(--color-accent) / 0.32),
+        0 3px 7px -2px rgba(28, 25, 23, 0.14),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.42),
+        inset 0 -2.5px 4px rgba(28, 25, 23, 0.22);
+      --clay-accent-active-shadow:
+        0 3px 8px -2px rgb(var(--color-accent) / 0.22),
+        inset 0 2.5px 4px rgba(28, 25, 23, 0.26),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.3);
+      --clay-sheet-shadow:
+        0 -8px 24px -6px rgba(28, 25, 23, 0.11),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.82);
+      --clay-well-shadow:
+        inset 0 2.5px 5px rgba(28, 25, 23, 0.13),
+        inset 0 1px 2px rgba(28, 25, 23, 0.09),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.78);
+      --clay-capsule-shadow:
+        0 8px 16px -4px rgba(28, 25, 23, 0.16),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.38),
+        inset 0 -2.5px 4px rgba(0, 0, 0, 0.2);
+      --fab-shadow: var(--clay-accent-shadow);
+      --popover-shadow:
+        0 18px 36px -8px rgba(28, 25, 23, 0.18),
+        0 6px 14px -3px rgba(28, 25, 23, 0.1),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.9),
+        inset 0 -2.5px 4px rgba(28, 25, 23, 0.09);
+      --surface-shadow-sm: var(--clay-pill-shadow);
+      --surface-shadow-md: var(--clay-card-shadow);
       --speed-dial-scrim: rgba(28, 25, 23, 0.54);
       --speed-dial-circle-bg: rgb(var(--color-sheetbg));
       --speed-dial-circle-hover-bg: rgb(var(--color-cardbg));
       --speed-dial-circle-color: rgb(var(--color-accent));
       --speed-dial-circle-border: rgb(var(--color-borderline));
-      --speed-dial-circle-shadow: 0 6px 18px rgba(28, 25, 23, 0.18);
+      --speed-dial-circle-shadow: var(--clay-pill-shadow);
+      --clay-backdrop-rim-stroke: rgba(255, 255, 255, 0.72);
+      --clay-backdrop-rim-soft: rgba(255, 255, 255, 0.52);
+      --clay-backdrop-shadow-color: rgba(28, 25, 23, 0.12);
+      --clay-canvas-vignette:
+        radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.65) 0%, rgb(var(--color-cardbg) / 0.25) 52%, transparent 85%),
+        radial-gradient(90% 70% at 85% 100%, rgb(var(--color-accent) / 0.08) 0%, transparent 72%),
+        radial-gradient(90% 70% at 15% 95%, rgb(var(--color-secondary-1) / 0.09) 0%, transparent 72%);
     }
     .theme-modal-scrim {
       background-color: var(--modal-scrim);
@@ -1374,23 +1483,30 @@
       position: relative;
       width: 40px;
       height: 40px;
-      border-radius: 12px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: rgb(var(--color-secondarytext));
-      transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        box-shadow 180ms ease,
+        transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .desktop-rail-btn:hover {
       background-color: rgb(var(--color-cardbg));
       color: rgb(var(--color-primarytext));
+      box-shadow: var(--clay-pill-shadow);
     }
     .desktop-rail-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94) translateY(1px);
+      box-shadow: var(--clay-pill-active-shadow);
     }
     .desktop-rail-btn.is-active {
-      background-color: rgb(var(--color-accent) / 0.16);
+      background-color: rgb(var(--color-accent) / 0.18);
       color: rgb(var(--color-accent));
+      box-shadow: var(--clay-pill-shadow);
     }
     .desktop-rail-tip {
       position: absolute;
@@ -1571,6 +1687,215 @@
       #horizon-goals-screen {
         right: 390px;
       }
+    }
+
+    /* =====================================================================
+       FULL-APP SOFT-MATTE CLAYMORPHIC DESIGN SYSTEM
+       ===================================================================== */
+
+    /* 1. Outer Canvas Clay Vignette, Main Sheets, Bottom Sheets & App Shell Clay Rim */
+    body {
+      background-image: var(--clay-canvas-vignette);
+      background-attachment: fixed;
+    }
+    #app-shell {
+      box-shadow:
+        0 24px 60px -12px rgba(4, 7, 12, 0.55),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
+    }
+    #calendar-header-zone {
+      background-image: radial-gradient(110% 90% at 50% 0%, rgb(var(--color-cardbg) / 0.22) 0%, transparent 78%);
+    }
+    .clay-backdrop-svg .clay-hill {
+      stroke: var(--clay-backdrop-rim-stroke);
+      stroke-width: 1px;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 -2px 4px var(--clay-backdrop-shadow-color));
+    }
+    .clay-backdrop-svg .clay-foliage {
+      stroke: none;
+    }
+    .clay-backdrop-svg .clay-cloud {
+      stroke: none;
+      filter: drop-shadow(0 2px 3px var(--clay-backdrop-shadow-color));
+    }
+    .clay-backdrop-svg .clay-orb {
+      stroke: var(--clay-backdrop-rim-stroke);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 2px 6px rgb(var(--color-accent) / 0.2));
+    }
+
+    /* Main Sheet Containers Only (never apply upward sheet shadow to inner cards) */
+    #workspace-center-col > div.bg-sheetbg,
+    #horizon-goals-screen > div.bg-sheetbg {
+      box-shadow: var(--clay-sheet-shadow);
+    }
+
+    /* 2. Raised Primary Clay Cards, Bento Tiles, Habit Cards, Journal Cards & Modals */
+    :is(div, section, article, aside, form):is(
+      .bg-cardbg,
+      .bg-cardbg\/95,
+      .bg-cardbg\/90,
+      .bg-cardbg\/85,
+      .bg-cardbg\/80
+    ):not([role="tablist"]) {
+      box-shadow: var(--clay-card-shadow);
+      border-color: rgb(var(--color-borderline) / 0.55);
+    }
+    button:is(
+      .bg-cardbg,
+      .bg-cardbg\/95,
+      .bg-cardbg\/90,
+      .bg-cardbg\/85,
+      .bg-cardbg\/80
+    ):not([data-cal-date]) {
+      box-shadow: var(--clay-pill-shadow);
+      border-color: rgb(var(--color-borderline) / 0.55);
+    }
+    button.tactile-btn:is(
+      .bg-cardbg,
+      .bg-cardbg\/95,
+      .bg-cardbg\/90,
+      .bg-cardbg\/85,
+      .bg-cardbg\/80
+    ):not([data-cal-date]):hover {
+      box-shadow: var(--clay-card-hover-shadow);
+    }
+    button.tactile-btn:is(
+      .bg-cardbg,
+      .bg-cardbg\/95,
+      .bg-cardbg\/90,
+      .bg-cardbg\/85,
+      .bg-cardbg\/80
+    ):not([data-cal-date]):active {
+      box-shadow: var(--clay-pill-active-shadow);
+    }
+
+    /* Unified Calendar Clean Dates with Hover & Selected Clay Squircles */
+    button[data-cal-date] {
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+    .cal-date-tile {
+      border-radius: 12px;
+      transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.16s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease;
+    }
+    .cal-date-tile.is-unselected {
+      background-color: transparent;
+      border: 1px solid transparent;
+      box-shadow: none;
+    }
+    button[data-cal-date]:hover .cal-date-tile.is-unselected,
+    button.cal-mini-date-btn:hover .cal-date-tile.is-unselected {
+      background-color: rgb(var(--color-cardbg) / 0.72);
+      border-color: rgb(var(--color-borderline) / 0.55);
+      box-shadow: var(--clay-pill-shadow);
+    }
+    button[data-cal-date]:active .cal-date-tile,
+    button.cal-mini-date-btn:active .cal-date-tile {
+      transform: translateY(1px) scale(0.95);
+    }
+    .cal-date-tile.is-today:not(.is-selected) {
+      border: 1.5px solid rgb(var(--color-accent) / 0.7);
+    }
+    .cal-date-tile.is-selected {
+      box-shadow: var(--clay-accent-shadow);
+    }
+
+    /* Habit Punch Card Outer Clay Cushion & Inner Surface */
+    article[data-habit-card-id],
+    article[data-habit-clone-id] {
+      box-shadow: var(--clay-card-shadow);
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.22s ease,
+        opacity 0.2s ease;
+    }
+    article[data-habit-card-id] > div,
+    article[data-habit-clone-id] > div {
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.1),
+        inset 0 -2.5px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Brain Dump Tinder Swipe Deck Cards */
+    .tinder-card {
+      box-shadow: var(--clay-card-shadow);
+    }
+
+    /* Timeline Task Capsules (3D Clay Pills) */
+    [data-capsule-pill] {
+      box-shadow: var(--clay-capsule-shadow);
+    }
+
+    /* 3. Raised Secondary Clay Buttons (strictly buttons, never tiny spans or hover rows) */
+    button:is(
+      .bg-pillbg,
+      .bg-pillbg\/90,
+      .bg-pillbg\/85,
+      .bg-pillbg\/80
+    ):not([data-cal-date]) {
+      box-shadow: var(--clay-pill-shadow);
+    }
+    button.tactile-btn:is(
+      .bg-pillbg,
+      .bg-pillbg\/90,
+      .bg-pillbg\/85,
+      .bg-pillbg\/80
+    ):not([data-cal-date]):active {
+      box-shadow: var(--clay-pill-active-shadow);
+    }
+
+    /* 4. Plump Raised Accent Clay Buttons & FABs (never 2px nav bars or 6px status dots) */
+    :is(button, a).bg-coral {
+      box-shadow: var(--clay-accent-shadow);
+    }
+    button.tactile-btn.bg-coral:active {
+      box-shadow: var(--clay-accent-active-shadow);
+    }
+    button:is(.bg-coral\/20, .bg-coral\/15, .bg-coral\/10) {
+      box-shadow:
+        0 4px 10px -2px rgb(var(--color-accent) / 0.16),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.14),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.16);
+    }
+
+    /* 5. Recessed Pressed Clay Wells: Inputs, Search Bars, Textareas, Selects & Troughs */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.bg-transparent),
+    textarea:not(.bg-transparent),
+    select:not(.bg-transparent) {
+      box-shadow: var(--clay-well-shadow) !important;
+      border-color: rgb(var(--color-borderline) / 0.48);
+      transition:
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.bg-transparent):focus,
+    textarea:not(.bg-transparent):focus,
+    select:not(.bg-transparent):focus {
+      box-shadow:
+        var(--clay-well-shadow),
+        0 0 0 2.5px rgb(var(--color-accent) / 0.26) !important;
+    }
+
+    /* Recessed Segmented Tab Tracks & Progress Bar Wells */
+    [role="tablist"],
+    div.bg-pillbg.overflow-hidden.rounded-full {
+      box-shadow: var(--clay-well-shadow);
+    }
+    /* Raised Clay Progress Fill Bars */
+    div.bg-pillbg.overflow-hidden.rounded-full > div {
+      box-shadow:
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.32),
+        inset 0 -1px 1.5px rgba(0, 0, 0, 0.22);
     }
   </style>
 </head>
@@ -2381,7 +2706,31 @@
               </div>
             </div>
 
+            <div class="relative">
+              <svg class="w-4 h-4 text-mutedtext absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input
+                id="topics-search-input"
+                type="search"
+                oninput="handleTopicsSearchInput(this.value)"
+                placeholder="Search topics &amp; sub-topics..."
+                class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-9 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+              />
+              <button
+                type="button"
+                id="topics-search-clear-btn"
+                onclick="clearTopicsSearch()"
+                title="Clear search"
+                aria-label="Clear search"
+                class="hidden tactile-btn w-6 h-6 rounded-full hover:bg-pillbg text-mutedtext hover:text-primarytext absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+
             <div id="topics-area-filter-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="topics-search-graph-results" class="hidden"></div>
             <div id="profile-topics-list"></div>
             <div id="profile-topics-global-graph" class="hidden space-y-3"></div>
           </div>
@@ -2601,6 +2950,37 @@
                 <p id="prompts-header-summary" class="text-xs text-secondarytext tabular-nums truncate">Journal reflection questions</p>
               </div>
             </div>
+            <button
+              type="button"
+              onclick="toggleNewPromptGroupForm()"
+              title="New Prompt Group"
+              aria-label="New Prompt Group"
+              class="tactile-btn min-h-[34px] px-3 py-1.5 rounded-xl bg-cardbg border border-borderline/80 hover:border-coral text-xs font-semibold text-primarytext hover:text-coral inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>Group</span>
+            </button>
+          </div>
+
+          <div id="new-prompt-group-form-wrap" class="hidden bg-cardbg/90 border border-borderline/75 rounded-2xl p-3">
+            <form onsubmit="handleCreatePromptGroup(event)" class="flex items-center gap-2">
+              <input
+                id="new-prompt-group-input"
+                type="text"
+                maxlength="48"
+                placeholder="Group name (e.g. Morning Clarity, Evening Unwind)..."
+                class="flex-1 min-h-[36px] bg-pillbg/80 border border-borderline/75 focus:border-coral rounded-xl px-3 py-1.5 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="tactile-btn min-h-[36px] px-3.5 py-1.5 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap"
+              >Create</button>
+              <button
+                type="button"
+                onclick="toggleNewPromptGroupForm(false)"
+                class="tactile-btn min-h-[36px] px-2.5 py-1.5 rounded-xl hover:bg-pillbg text-xs font-medium text-secondarytext hover:text-primarytext whitespace-nowrap"
+              >Cancel</button>
+            </form>
           </div>
 
           <div class="relative">
@@ -2611,12 +2991,12 @@
               id="prompts-search-input"
               type="search"
               oninput="renderProfilePrompts()"
-              placeholder="Search prompts..."
+              placeholder="Search prompts or groups..."
               class="w-full min-h-[40px] bg-cardbg/90 border border-borderline/75 focus:border-coral rounded-xl pl-9 pr-3 py-2 text-xs text-primarytext placeholder-mutedtext focus:outline-none"
             />
           </div>
 
-          <div id="profile-prompts-list"></div>
+          <div id="profile-prompts-list" class="space-y-3"></div>
         </div>
 
         <!-- Funds Sub-View Inside Profile (MoneyPig Bookkeeping · Records · Statistics · Assets · Categories) -->
@@ -3370,6 +3750,12 @@
             <div class="space-y-1.5">
               <label for="new-prompt-input" class="text-xs font-medium text-secondarytext">Prompt question</label>
               <input id="new-prompt-input" type="text" required placeholder="e.g. What gave me the most clarity today?" class="w-full bg-cardbg text-sm text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="new-prompt-group-select" class="text-xs font-medium text-secondarytext">Group</label>
+              <select id="new-prompt-group-select" class="w-full bg-cardbg text-sm text-primarytext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none">
+                <option value="">Ungrouped</option>
+              </select>
             </div>
             <button id="prompt-modal-submit-btn" type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Save Prompt</button>
           </form>
@@ -10465,6 +10851,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         'What am I genuinely grateful for right now?',
         'Where did I stay calm under pressure?',
       ],
+      promptGroups: [],
+      promptGroupIds: [],
+      promptModalGroupId: null,
+      renamingPromptGroupId: null,
+      newPromptGroupFormOpen: false,
+      topicsSearchQuery: '',
       journalMoodTracker: {
         stateKey: 'happy',
         focusedCore: 'happy',
@@ -11040,6 +11432,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           timerBaymax: state.timerBaymax,
           compartments: state.compartments,
           journalPrompts: state.journalPrompts,
+          promptGroups: state.promptGroups,
+          promptGroupIds: state.promptGroupIds,
           spatialPanelEnabled: state.spatialPanelEnabled,
           sfxEnabled: state.sfxEnabled,
           notificationsEnabled: state.notificationsEnabled,
@@ -11258,6 +11652,18 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
           if (Array.isArray(parsed.compartments) && parsed.compartments.length > 0) state.compartments = parsed.compartments;
           if (Array.isArray(parsed.journalPrompts)) state.journalPrompts = parsed.journalPrompts;
+          if (Array.isArray(parsed.promptGroups)) {
+            state.promptGroups = parsed.promptGroups
+              .filter((g) => g && typeof g.id === 'string' && typeof g.name === 'string' && g.name.trim())
+              .map((g) => ({
+                id: String(g.id),
+                name: String(g.name).trim(),
+                collapsed: Boolean(g.collapsed),
+              }));
+          }
+          if (Array.isArray(parsed.promptGroupIds)) {
+            state.promptGroupIds = parsed.promptGroupIds.map((gid) => (typeof gid === 'string' && gid ? gid : null));
+          }
           if (typeof parsed.spatialPanelEnabled === 'boolean') state.spatialPanelEnabled = parsed.spatialPanelEnabled;
           if (typeof parsed.sfxEnabled === 'boolean') state.sfxEnabled = parsed.sfxEnabled;
           if (typeof parsed.notificationsEnabled === 'boolean') state.notificationsEnabled = parsed.notificationsEnabled;
@@ -12643,37 +13049,34 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             dueDotsHtml = `<div class="absolute top-[4px] right-[5px] z-20 flex items-center gap-[2px] pointer-events-none">${dots}</div>`;
           }
 
-          const cellBoxClasses = hasTimeframeBox
-            ? isSelected
-              ? 'z-10'
-              : cell.out
-                ? 'opacity-50 hover:opacity-80'
-                : ''
-            : isSelected
-              ? 'z-10'
-              : cell.out
-                ? 'opacity-40 hover:opacity-75 hover:bg-cardbg/40'
-                : 'hover:bg-cardbg/50';
+          const cellBoxClasses = isSelected
+            ? 'z-10'
+            : cell.out
+              ? 'opacity-42 hover:opacity-80'
+              : '';
 
-          let badgeClasses = 'w-[34px] h-[34px] rounded-full flex items-center justify-center text-[13.5px] leading-none tabular-nums transition';
+          let badgeClasses = 'cal-date-tile w-[36px] h-[36px] rounded-[12px] flex items-center justify-center text-[13.5px] leading-none tabular-nums';
+          if (isToday) badgeClasses += ' is-today';
           let badgeStyle = '';
           if (isSelected) {
+            badgeClasses += ' is-selected';
             if (hasTimeframeBox && primaryBoxColor) {
               const contrastInk = typeof getContrastTextForHex === 'function' ? getContrastTextForHex(primaryBoxColor) : '#202734';
-              badgeClasses += ' font-bold shadow-sm';
+              badgeClasses += ' font-bold';
               badgeStyle = `style="background-color:${primaryBoxColor}; color:${contrastInk};"`;
             } else {
-              badgeClasses += ' bg-coral text-onaccent font-bold shadow-sm';
+              badgeClasses += ' bg-coral text-onaccent font-bold';
             }
           } else if (isToday) {
+            badgeClasses += ' is-unselected';
             if (hasTimeframeBox && primaryBoxColor) {
               badgeClasses += ' font-bold';
-              badgeStyle = `style="color:${primaryBoxColor};"`;
+              badgeStyle = `style="color:${primaryBoxColor}; border-color:${primaryBoxColor};"`;
             } else {
               badgeClasses += ' text-coral font-bold';
             }
           } else {
-            badgeClasses += ' font-semibold text-primarytext';
+            badgeClasses += ' is-unselected font-semibold text-primarytext';
           }
 
           cellsHtml += `
@@ -14732,99 +15135,174 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       return resolveLiveCurrentTimeSceneKey();
     }
 
+    function getClayBackdropDefsSvg(uid = 'scene') {
+      return `
+        <defs>
+          <linearGradient id="clay-hill-far-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-primarytext)) 10%, rgb(var(--color-cardbg)))"/>
+            <stop offset="38%" stop-color="rgb(var(--color-cardbg))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-appbg)) 42%, rgb(var(--color-cardbg)))"/>
+          </linearGradient>
+          <linearGradient id="clay-hill-mid-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-secondary-1)) 18%, rgb(var(--color-pillbg)))"/>
+            <stop offset="36%" stop-color="color-mix(in srgb, rgb(var(--color-secondary-1)) 9%, rgb(var(--color-cardbg)))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-sheetbg)) 48%, rgb(var(--color-cardbg)))"/>
+          </linearGradient>
+          <linearGradient id="clay-hill-near-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-secondary-2)) 16%, rgb(var(--color-pillbg)))"/>
+            <stop offset="42%" stop-color="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-appbg)) 38%, rgb(var(--color-pillbg)))"/>
+          </linearGradient>
+          <linearGradient id="clay-foliage-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-secondary-2)) 18%, rgb(var(--color-pillbg)))"/>
+            <stop offset="55%" stop-color="rgb(var(--color-pillbg))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-appbg)) 35%, rgb(var(--color-cardbg)))"/>
+          </linearGradient>
+          <linearGradient id="clay-foliage-far-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-primarytext)) 10%, rgb(var(--color-cardbg)))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-appbg)) 35%, rgb(var(--color-cardbg)))"/>
+          </linearGradient>
+          <linearGradient id="clay-cloud-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, rgb(var(--color-primarytext)) 22%, rgb(var(--color-pillbg)))"/>
+            <stop offset="100%" stop-color="rgb(var(--color-cardbg))"/>
+          </linearGradient>
+          <linearGradient id="clay-orb-${uid}" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="color-mix(in srgb, #ffffff 32%, rgb(var(--color-accent)))"/>
+            <stop offset="65%" stop-color="rgb(var(--color-accent))"/>
+            <stop offset="100%" stop-color="color-mix(in srgb, rgb(var(--color-appbg)) 28%, rgb(var(--color-accent)))"/>
+          </linearGradient>
+        </defs>
+      `;
+    }
+
     function getCalendarSilhouetteSceneSvg(sceneKey) {
+      const uid = `cal-${sceneKey}`;
       let celestialHtml = '';
       // Mobile-balanced 420x175 viewBox prevents side-clipping on phones; bottom ~28px tucks smoothly behind the rounded sheet
-      let ridgeBackPath = 'M-10 175 L-10 116 C56 96 118 104 182 122 C246 138 308 104 370 100 C394 98 412 104 430 112 L430 175 Z';
-      let ridgeFrontPath = 'M-10 175 L-10 138 C64 122 132 130 198 144 C266 156 332 124 430 130 L430 175 Z';
+      let ridgeBackPath = 'M-10 175 L-10 116 C56 94 118 102 182 122 C246 138 308 102 370 98 C394 96 412 102 430 112 L430 175 Z';
+      let ridgeFrontPath = 'M-10 175 L-10 138 C64 120 132 128 198 144 C266 156 332 122 430 130 L430 175 Z';
 
       if (sceneKey === 'dawn') {
-        // Dawn: Rising sun tucked behind the left (East) hills + soft neutral stars
-        ridgeBackPath = 'M-10 175 L-10 116 C48 96 106 102 172 122 C238 140 304 106 368 102 C394 100 412 106 430 114 L430 175 Z';
+        // Dawn: Rising sculpted 3D clay sun medallion tucked behind the left (East) hills + puffy clay cloud + stars
+        ridgeBackPath = 'M-10 175 L-10 116 C48 94 106 100 172 122 C238 140 304 104 368 100 C394 98 412 104 430 114 L430 175 Z';
         celestialHtml = `
-          <circle cx="88" cy="108" r="64" fill="rgb(var(--color-accent))" opacity="0.06"/>
-          <circle cx="88" cy="108" r="38" fill="rgb(var(--color-accent))" opacity="0.11"/>
-          <circle cx="88" cy="108" r="21" fill="rgb(var(--color-accent))" opacity="0.22"/>
-          <path d="M248 24 L250 29.5 L255.5 31.5 L250 33.5 L248 39 L246 33.5 L240.5 31.5 L246 29.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
-          <path d="M330 34 L331.8 38.5 L336.3 40.3 L331.8 42.1 L330 46.6 L328.2 42.1 L323.7 40.3 L328.2 38.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
-          <circle cx="192" cy="36" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
-          <circle cx="294" cy="54" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
-          <rect x="276" y="78" width="66" height="8" rx="4" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
+          <circle cx="88" cy="108" r="64" fill="rgb(var(--color-accent))" opacity="0.07"/>
+          <circle cx="88" cy="108" r="38" fill="rgb(var(--color-accent))" opacity="0.12"/>
+          <circle class="clay-orb" cx="88" cy="108" r="22" fill="url(#clay-orb-${uid})" opacity="0.34"/>
+          <path d="M248 24 L250 29.5 L255.5 31.5 L250 33.5 L248 39 L246 33.5 L240.5 31.5 L246 29.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.26"/>
+          <path d="M330 34 L331.8 38.5 L336.3 40.3 L331.8 42.1 L330 46.6 L328.2 42.1 L323.7 40.3 L328.2 38.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
+          <circle cx="192" cy="36" r="2" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
+          <circle cx="294" cy="54" r="1.8" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
+          <g class="clay-cloud" fill="url(#clay-cloud-${uid})" opacity="0.38">
+            <rect x="272" y="74" width="68" height="11" rx="5.5"/>
+            <circle cx="294" cy="73" r="7.5"/>
+            <circle cx="312" cy="74" r="6.5"/>
+          </g>
         `;
       } else if (sceneKey === 'morning') {
-        // Morning: Sun climbing higher in the East (left), tucked cleanly behind the hill
-        ridgeBackPath = 'M-10 175 L-10 118 C58 94 120 102 184 122 C248 140 310 104 372 100 C396 98 414 104 430 112 L430 175 Z';
+        // Morning: Clay sun climbing higher in the East + puffy sculpted clay clouds
+        ridgeBackPath = 'M-10 175 L-10 118 C58 92 120 100 184 122 C248 140 310 102 372 98 C396 96 414 102 430 112 L430 175 Z';
         celestialHtml = `
-          <circle cx="106" cy="92" r="64" fill="rgb(var(--color-accent))" opacity="0.06"/>
-          <circle cx="106" cy="92" r="40" fill="rgb(var(--color-accent))" opacity="0.11"/>
-          <circle cx="106" cy="92" r="22" fill="rgb(var(--color-accent))" opacity="0.22"/>
-          <rect x="258" y="30" width="68" height="10" rx="5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
-          <rect x="334" y="46" width="52" height="8" rx="4" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
+          <circle cx="106" cy="92" r="64" fill="rgb(var(--color-accent))" opacity="0.07"/>
+          <circle cx="106" cy="92" r="40" fill="rgb(var(--color-accent))" opacity="0.12"/>
+          <circle class="clay-orb" cx="106" cy="92" r="23" fill="url(#clay-orb-${uid})" opacity="0.34"/>
+          <g class="clay-cloud" fill="url(#clay-cloud-${uid})" opacity="0.40">
+            <rect x="254" y="28" width="70" height="12" rx="6"/>
+            <circle cx="276" cy="27" r="8"/>
+            <circle cx="296" cy="26" r="9.5"/>
+            <circle cx="312" cy="28" r="7"/>
+            <rect x="332" y="45" width="54" height="10" rx="5"/>
+            <circle cx="352" cy="44" r="6.8"/>
+            <circle cx="368" cy="45" r="5.8"/>
+          </g>
         `;
       } else if (sceneKey === 'afternoon') {
-        // Afternoon / Noon: Clean concentric accent sun glow high at top center
-        ridgeBackPath = 'M-10 175 L-10 120 C68 104 136 114 206 128 C274 140 340 104 430 112 L430 175 Z';
+        // Afternoon / Noon: Sculpted clay sun high at top center + puffy clouds
+        ridgeBackPath = 'M-10 175 L-10 120 C68 102 136 112 206 128 C274 140 340 102 430 112 L430 175 Z';
         celestialHtml = `
-          <circle cx="210" cy="22" r="78" fill="rgb(var(--color-accent))" opacity="0.05"/>
-          <circle cx="210" cy="22" r="46" fill="rgb(var(--color-accent))" opacity="0.10"/>
-          <circle cx="210" cy="22" r="22" fill="rgb(var(--color-accent))" opacity="0.22"/>
-          <rect x="44" y="38" width="68" height="10" rx="5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
-          <rect x="314" y="34" width="64" height="9" rx="4.5" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
+          <circle cx="210" cy="22" r="78" fill="rgb(var(--color-accent))" opacity="0.06"/>
+          <circle cx="210" cy="22" r="46" fill="rgb(var(--color-accent))" opacity="0.11"/>
+          <circle class="clay-orb" cx="210" cy="22" r="23" fill="url(#clay-orb-${uid})" opacity="0.34"/>
+          <g class="clay-cloud" fill="url(#clay-cloud-${uid})" opacity="0.40">
+            <rect x="42" y="36" width="70" height="12" rx="6"/>
+            <circle cx="64" cy="35" r="8"/>
+            <circle cx="84" cy="34" r="9"/>
+            <rect x="312" y="32" width="66" height="11" rx="5.5"/>
+            <circle cx="336" cy="31" r="7.5"/>
+            <circle cx="354" cy="32" r="6.8"/>
+          </g>
         `;
       } else if (sceneKey === 'evening') {
-        // Evening: Setting sun descending behind the right (West) hills
-        ridgeBackPath = 'M-10 175 L-10 122 C60 108 124 116 190 132 C254 144 306 98 360 98 C388 98 410 104 430 114 L430 175 Z';
+        // Evening: Setting clay sun descending behind the right (West) hills + soft clay clouds
+        ridgeBackPath = 'M-10 175 L-10 122 C60 106 124 114 190 132 C254 144 306 96 360 96 C388 96 410 102 430 114 L430 175 Z';
         celestialHtml = `
-          <circle cx="332" cy="108" r="66" fill="rgb(var(--color-accent))" opacity="0.06"/>
-          <circle cx="332" cy="108" r="40" fill="rgb(var(--color-accent))" opacity="0.12"/>
-          <circle cx="332" cy="108" r="22" fill="rgb(var(--color-accent))" opacity="0.24"/>
-          <rect x="52" y="40" width="68" height="9" rx="4.5" fill="rgb(var(--color-primarytext))" opacity="0.06"/>
-          <rect x="134" y="58" width="50" height="7.5" rx="3.75" fill="rgb(var(--color-primarytext))" opacity="0.05"/>
+          <circle cx="332" cy="108" r="66" fill="rgb(var(--color-accent))" opacity="0.07"/>
+          <circle cx="332" cy="108" r="40" fill="rgb(var(--color-accent))" opacity="0.13"/>
+          <circle class="clay-orb" cx="332" cy="108" r="23" fill="url(#clay-orb-${uid})" opacity="0.36"/>
+          <g class="clay-cloud" fill="url(#clay-cloud-${uid})" opacity="0.38">
+            <rect x="50" y="38" width="70" height="11" rx="5.5"/>
+            <circle cx="74" cy="37" r="7.8"/>
+            <circle cx="94" cy="38" r="6.8"/>
+            <rect x="132" y="56" width="52" height="9.5" rx="4.75"/>
+            <circle cx="154" cy="55" r="6.2"/>
+          </g>
         `;
       } else {
-        // Night: Monochrome crescent moon + quiet stars
+        // Night: Sculpted clay crescent moon + soft rounded stars
         celestialHtml = `
-          <circle cx="334" cy="56" r="54" fill="rgb(var(--color-accent))" opacity="0.05"/>
-          <circle cx="334" cy="56" r="28" fill="rgb(var(--color-accent))" opacity="0.09"/>
-          <path d="M340 38 A19 19 0 1 0 350 69 A15 15 0 1 1 340 38 Z" fill="rgb(var(--color-primarytext))" opacity="0.28"/>
-          <path d="M96 30 L98 35.5 L103.5 37.5 L98 39.5 L96 45 L94 39.5 L88.5 37.5 L94 35.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
-          <path d="M226 24 L227.6 28.2 L231.8 29.8 L227.6 31.4 L226 35.6 L224.4 31.4 L220.2 29.8 L224.4 28.2 Z" fill="rgb(var(--color-accent))" opacity="0.32"/>
-          <circle cx="164" cy="40" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
-          <circle cx="378" cy="30" r="1.6" fill="rgb(var(--color-primarytext))" opacity="0.20"/>
+          <circle cx="334" cy="56" r="54" fill="rgb(var(--color-accent))" opacity="0.06"/>
+          <circle cx="334" cy="56" r="28" fill="rgb(var(--color-accent))" opacity="0.10"/>
+          <path class="clay-orb" d="M340 38 A19 19 0 1 0 350 69 A15 15 0 1 1 340 38 Z" fill="url(#clay-orb-${uid})" opacity="0.38"/>
+          <path d="M96 30 L98 35.5 L103.5 37.5 L98 39.5 L96 45 L94 39.5 L88.5 37.5 L94 35.5 Z" fill="rgb(var(--color-primarytext))" opacity="0.26"/>
+          <path d="M226 24 L227.6 28.2 L231.8 29.8 L227.6 31.4 L226 35.6 L224.4 31.4 L220.2 29.8 L224.4 28.2 Z" fill="rgb(var(--color-accent))" opacity="0.34"/>
+          <circle cx="164" cy="40" r="2" fill="rgb(var(--color-primarytext))" opacity="0.24"/>
+          <circle cx="378" cy="30" r="2" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
         `;
       }
 
       return `
-        <svg viewBox="0 0 420 175" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
+        <svg viewBox="0 0 420 165" preserveAspectRatio="xMidYMax meet" class="clay-backdrop-svg absolute inset-0 w-full h-full block">
+          ${getClayBackdropDefsSvg(uid)}
+          ${celestialHtml}
+        </svg>
+        <svg viewBox="0 0 420 165" preserveAspectRatio="none" class="clay-backdrop-svg absolute inset-0 w-full h-full block">
+          ${getClayBackdropDefsSvg(`${uid}-hills`)}
           <defs>
             <linearGradient id="cal-sky-harmony-${sceneKey}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.05"/>
+              <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.06"/>
               <stop offset="100%" stop-color="rgb(var(--color-appbg))" stop-opacity="0"/>
             </linearGradient>
           </defs>
           <rect x="0" y="0" width="420" height="175" fill="url(#cal-sky-harmony-${sceneKey})"/>
-          ${celestialHtml}
-          <!-- Pure matte monochrome horizon hills -->
+          <!-- Sculpted 3D matte clay horizon hills -->
           <path d="${ridgeBackPath}" fill="rgb(var(--color-appbg))"/>
-          <path d="${ridgeBackPath}" fill="rgb(var(--color-cal-hill-far, var(--color-sheetbg)))" opacity="0.72"/>
+          <path class="clay-hill" d="${ridgeBackPath}" fill="url(#clay-hill-far-${uid}-hills)" opacity="0.82"/>
           <path d="${ridgeFrontPath}" fill="rgb(var(--color-appbg))"/>
-          <path d="${ridgeFrontPath}" fill="rgb(var(--color-cal-hill-near, var(--color-sheetbg)))" opacity="0.88"/>
+          <path class="clay-hill" d="${ridgeFrontPath}" fill="url(#clay-hill-near-${uid}-hills)" opacity="0.92"/>
         </svg>
       `;
     }
 
     function getTimelineSilhouetteSceneSvg(sceneKey) {
+      const uid = `tl-${sceneKey}`;
       if (sceneKey === 'dawn') {
-        // Dawn: Layered pine woods, drifting mist, fern fronds, waking songbirds, and a quiet deer grounded in the clearing
+        // Dawn: Layered puffy clay pine woods, soft clay mist capsules, fern fronds, waking songbirds, and a quiet deer grounded in the clearing
         return `
-          <div class="absolute inset-x-0 top-[58px] h-[112px] overflow-hidden">
-            <svg viewBox="0 0 560 112" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Drifting dawn mist ribbons well below the compartment pill bar -->
-              <rect x="66" y="42" width="108" height="8" rx="4" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
-              <rect x="386" y="34" width="116" height="8" rx="4" fill="rgb(var(--color-cardbg))" opacity="0.44"/>
-              <rect x="420" y="52" width="68" height="6.5" rx="3.25" fill="rgb(var(--color-pillbg))" opacity="0.34"/>
+          <div class="absolute inset-x-0 top-[58px] h-[112px] lg:h-auto lg:aspect-[560/112] overflow-hidden">
+            <svg viewBox="0 0 560 112" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Puffy clay dawn mist capsules well below the compartment pill bar -->
+              <g class="clay-cloud" fill="url(#clay-cloud-${uid}-top)" opacity="0.48">
+                <rect x="66" y="40" width="108" height="11" rx="5.5"/>
+                <circle cx="96" cy="39" r="7.5"/>
+                <circle cx="122" cy="40" r="6.5"/>
+                <rect x="386" y="32" width="116" height="11" rx="5.5"/>
+                <circle cx="422" cy="31" r="8"/>
+                <circle cx="450" cy="32" r="7"/>
+                <rect x="420" y="51" width="68" height="9" rx="4.5" opacity="0.78"/>
+              </g>
               <!-- Small waking flock of dawn birds taking flight -->
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.56">
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.56">
                 <path d="M188 38 Q194 32 200 37 Q206 32 212 38"/>
                 <path d="M220 26 Q225 21 230 25 Q235 21 240 26"/>
                 <path d="M248 42 Q252 38 256 41 Q260 38 264 42"/>
@@ -14832,88 +15310,100 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </g>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Far pine treeline rooted deep behind the far woodland ridge -->
-              <g fill="rgb(var(--color-cardbg))" opacity="0.72">
-                <polygon points="56,104 34,234 78,234"/>
-                <polygon points="56,82 42,146 70,146"/>
-                <polygon points="154,122 136,236 172,236"/>
-                <polygon points="154,102 143,154 165,154"/>
-                <polygon points="418,120 400,236 436,236"/>
-                <polygon points="418,100 407,154 429,154"/>
-                <polygon points="510,98 488,232 532,232"/>
-                <polygon points="510,76 496,140 524,140"/>
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Far puffy clay pine treeline rooted deep behind the far woodland ridge -->
+              <g class="clay-foliage" fill="url(#clay-foliage-far-${uid})" opacity="0.74">
+                <rect x="53" y="138" width="6" height="96" rx="3"/>
+                <path d="M56 80 C68 80 76 102 72 118 C68 126 63 130 56 130 C49 130 44 126 40 118 C36 102 44 80 56 80 Z"/>
+                <path d="M56 104 C72 104 82 132 77 154 C72 164 65 168 56 168 C47 168 40 164 35 154 C30 132 40 104 56 104 Z"/>
+                <rect x="151" y="148" width="5.5" height="88" rx="2.75"/>
+                <path d="M154 98 C165 98 172 118 168 134 C165 142 160 146 154 146 C148 146 143 142 140 134 C136 118 143 98 154 98 Z"/>
+                <path d="M154 120 C168 120 177 144 172 164 C168 172 161 176 154 176 C147 176 140 172 136 164 C131 144 140 120 154 120 Z"/>
+                <rect x="415" y="146" width="5.5" height="90" rx="2.75"/>
+                <path d="M418 96 C429 96 436 116 432 132 C429 140 424 144 418 144 C412 144 407 140 404 132 C400 116 407 96 418 96 Z"/>
+                <path d="M418 118 C432 118 441 142 436 162 C432 170 425 174 418 174 C411 174 404 170 400 162 C395 142 404 118 418 118 Z"/>
+                <rect x="507" y="134" width="6" height="98" rx="3"/>
+                <path d="M510 74 C522 74 530 96 526 112 C522 120 517 124 510 124 C503 124 498 120 494 112 C490 96 498 74 510 74 Z"/>
+                <path d="M510 98 C526 98 536 126 531 148 C526 158 519 162 510 162 C501 162 494 158 489 148 C484 126 494 98 510 98 Z"/>
               </g>
-              <!-- Far misty woodland ridge -->
+              <!-- Far sculpted clay woodland ridge -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 156 C66 134 150 146 232 176 C318 206 404 164 486 138 C524 128 552 132 580 144 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.58"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Dense mid-ground pine groves deeply rooted behind the mid misty meadow -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.68">
-                <polygon points="90,94 64,238 116,238"/>
-                <polygon points="90,68 72,144 108,144"/>
-                <polygon points="128,116 106,240 150,240"/>
-                <polygon points="128,94 114,158 142,158"/>
-                <polygon points="184,142 166,242 202,242"/>
-                <polygon points="476,88 450,238 502,238"/>
-                <polygon points="476,62 458,140 494,140"/>
-                <polygon points="440,112 418,240 462,240"/>
-                <polygon points="440,90 426,156 454,156"/>
-                <polygon points="386,140 368,242 404,242"/>
+              <!-- Dense mid-ground puffy clay pine groves deeply rooted behind the mid misty meadow -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.74">
+                <rect x="87" y="138" width="6.5" height="100" rx="3.25"/>
+                <path d="M90 66 C104 66 113 92 108 112 C104 122 98 126 90 126 C82 126 76 122 72 112 C67 92 76 66 90 66 Z"/>
+                <path d="M90 94 C109 94 121 126 115 152 C109 164 100 170 90 170 C80 170 71 164 65 152 C59 126 71 94 90 94 Z"/>
+                <rect x="125" y="150" width="5.8" height="90" rx="2.9"/>
+                <path d="M128 92 C140 92 148 114 144 132 C140 140 135 144 128 144 C121 144 116 140 112 132 C108 114 116 92 128 92 Z"/>
+                <path d="M128 116 C144 116 154 144 149 166 C144 176 136 180 128 180 C120 180 112 176 107 166 C102 144 112 116 128 116 Z"/>
+                <path d="M184 138 C196 138 204 162 199 182 C195 192 190 196 184 196 C178 196 173 192 169 182 C164 162 172 138 184 138 Z"/>
+                <rect x="473" y="132" width="6.5" height="106" rx="3.25"/>
+                <path d="M476 60 C490 60 499 86 494 106 C490 116 484 120 476 120 C468 120 462 116 458 106 C453 86 462 60 476 60 Z"/>
+                <path d="M476 88 C495 88 507 120 501 146 C495 158 486 164 476 164 C466 164 457 158 451 146 C445 120 457 88 476 88 Z"/>
+                <rect x="437" y="148" width="5.8" height="92" rx="2.9"/>
+                <path d="M440 88 C452 88 460 110 456 128 C452 136 447 140 440 140 C433 140 428 136 424 128 C420 110 428 88 440 88 Z"/>
+                <path d="M440 112 C456 112 466 140 461 162 C456 172 448 176 440 176 C432 176 424 172 419 162 C414 140 424 112 440 112 Z"/>
+                <path d="M386 136 C398 136 406 160 401 180 C397 190 392 194 386 194 C380 194 375 190 371 180 C366 160 374 136 386 136 Z"/>
               </g>
-              <!-- Perched songbird resting directly on slender pine branch extending from left grove -->
-              <g fill="rgb(var(--color-borderline))" opacity="0.68">
-                <path d="M126 146 Q154 136 180 133" fill="none" stroke="rgb(var(--color-pillbg))" stroke-width="2.1" stroke-linecap="round"/>
-                <line x1="165" y1="131" x2="164" y2="135" stroke="rgb(var(--color-borderline))" stroke-width="1.3" stroke-linecap="round"/>
-                <line x1="168.5" y1="131" x2="169" y2="135" stroke="rgb(var(--color-borderline))" stroke-width="1.3" stroke-linecap="round"/>
-                <ellipse cx="166" cy="128.5" rx="6.2" ry="4" transform="rotate(-12 166 128.5)"/>
-                <circle cx="172.5" cy="125" r="3"/>
-                <polygon points="175.5,124 181,122.5 176,126.5"/>
+              <!-- Perched songbird resting directly on rounded clay branch extending from left grove -->
+              <g fill="rgb(var(--color-borderline))" opacity="0.70">
+                <path d="M126 146 Q154 136 180 133" fill="none" stroke="rgb(var(--color-pillbg))" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="165" y1="131" x2="164" y2="135" stroke="rgb(var(--color-borderline))" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="168.5" y1="131" x2="169" y2="135" stroke="rgb(var(--color-borderline))" stroke-width="1.4" stroke-linecap="round"/>
+                <ellipse cx="166" cy="128.5" rx="6.4" ry="4.2" transform="rotate(-12 166 128.5)"/>
+                <circle cx="172.5" cy="125" r="3.2"/>
+                <path d="M175.5 124 L181 122.5 L176 126.5 Z"/>
                 <path d="M160 130.5 L152 133.5 L154.5 129 Z"/>
               </g>
-              <!-- Low valley mist strip -->
-              <rect x="196" y="176" width="118" height="8" rx="4" fill="rgb(var(--color-secondary-2))" opacity="0.18"/>
+              <!-- Low valley clay mist capsule -->
+              <rect class="clay-cloud" x="196" y="175" width="118" height="9" rx="4.5" fill="url(#clay-cloud-${uid})" opacity="0.28"/>
               <!-- Quiet grazing deer firmly planted into the mid-meadow slope -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.78" transform="translate(314, 174) scale(0.92)">
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.80" transform="translate(314, 174) scale(0.92)">
                 <path d="M14 28 C20 22 40 21 52 25 C57 27 59 32 56 38 L52 38 L50 66 L46 66 L46 39 L26 39 L24 66 L20 66 L21 38 L16 66 L12 66 L15 36 C12 34 11 30 14 28 Z"/>
                 <path d="M55 28 Q61 27 60 32 Z"/>
                 <path d="M16 28 C12 20 11 13 13 8 C15 5 18 6 20 10 L23 24 Z"/>
                 <ellipse cx="10" cy="8" rx="6.5" ry="3.4" transform="rotate(-14 10 8)"/>
                 <path d="M14 5 L17 1 L17 6 Z"/>
-                <path d="M12 5 C11 -2 7 -6 4 -8 M9 -2 L13 -6 M14 4 C17 -2 21 -5 23 -7" fill="none" stroke="rgb(var(--color-pillbg))" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M12 5 C11 -2 7 -6 4 -8 M9 -2 L13 -6 M14 4 C17 -2 21 -5 23 -7" fill="none" stroke="rgb(var(--color-pillbg))" stroke-width="1.6" stroke-linecap="round"/>
               </g>
-              <!-- Mid misty meadow (solidly grounds pine bases and deer hooves) -->
+              <!-- Mid sculpted clay misty meadow (solidly grounds pine bases and deer hooves) -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 192 C72 170 162 198 256 218 C348 238 432 194 514 176 C542 170 564 174 580 184 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.96"
               />
-              <!-- Foreground curving woodland mounds -->
+              <!-- Foreground curving clay woodland mounds -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 228 C70 206 156 226 254 246 C356 264 454 216 580 228 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.62"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.72"
               />
-              <!-- Fern fronds rooted all the way down into the foreground earth -->
-              <g fill="rgb(var(--color-borderline))" opacity="0.56">
+              <!-- Puffy clay fern fronds rooted all the way down into the foreground earth -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.62">
                 <path d="M108 284 C101 250 88 220 68 202 C89 218 104 248 113 284 Z"/>
-                <ellipse cx="84" cy="226" rx="9.5" ry="3.5" transform="rotate(-38 84 226)"/>
-                <ellipse cx="102" cy="238" rx="9" ry="3.4" transform="rotate(24 102 238)"/>
-                <ellipse cx="90" cy="248" rx="9" ry="3.4" transform="rotate(-24 90 248)"/>
+                <ellipse cx="84" cy="226" rx="10" ry="4.2" transform="rotate(-38 84 226)"/>
+                <ellipse cx="102" cy="238" rx="9.5" ry="4" transform="rotate(24 102 238)"/>
+                <ellipse cx="90" cy="248" rx="9.5" ry="4" transform="rotate(-24 90 248)"/>
                 <path d="M456 284 C463 250 476 220 496 200 C475 216 460 248 451 284 Z"/>
-                <ellipse cx="480" cy="224" rx="9.5" ry="3.5" transform="rotate(38 480 224)"/>
-                <ellipse cx="462" cy="236" rx="9" ry="3.4" transform="rotate(-24 462 236)"/>
-                <ellipse cx="474" cy="248" rx="9" ry="3.4" transform="rotate(24 474 248)"/>
+                <ellipse cx="480" cy="224" rx="10" ry="4.2" transform="rotate(38 480 224)"/>
+                <ellipse cx="462" cy="236" rx="9.5" ry="4" transform="rotate(-24 462 236)"/>
+                <ellipse cx="474" cy="248" rx="9.5" ry="4" transform="rotate(24 474 248)"/>
               </g>
-              <!-- Subtle dawn dew droplets in auto-derived secondary harmony -->
-              <g opacity="0.38">
-                <circle cx="70" cy="204" r="2.5" fill="rgb(var(--color-secondary-1))"/>
-                <circle cx="494" cy="202" r="2.5" fill="rgb(var(--color-secondary-2))"/>
-                <circle cx="176" cy="228" r="2.2" fill="rgb(var(--color-secondary-3))"/>
-                <circle cx="392" cy="230" r="2.2" fill="rgb(var(--color-accent))"/>
+              <!-- Subtle dawn clay dew pebbles in auto-derived secondary harmony -->
+              <g class="clay-foliage" opacity="0.46">
+                <circle cx="70" cy="204" r="3" fill="rgb(var(--color-secondary-1))"/>
+                <circle cx="494" cy="202" r="3" fill="rgb(var(--color-secondary-2))"/>
+                <circle cx="176" cy="228" r="2.6" fill="rgb(var(--color-secondary-3))"/>
+                <circle cx="392" cy="230" r="2.6" fill="rgb(var(--color-accent))"/>
               </g>
             </svg>
           </div>
@@ -14921,27 +15411,28 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (sceneKey === 'morning') {
-        // Morning: Lush rolling hills, deeply rooted rounded canopy trees, wildflowers, gliding birds & fluttering butterflies
+        // Morning: Sculpted 3D clay rolling hills, puffy rounded canopy trees, wildflowers, gliding birds & fluttering butterflies
         return `
-          <div class="absolute inset-x-0 top-[58px] h-[118px] overflow-hidden">
-            <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Gentle overhanging leaf sprigs anchored from viewport edges -->
-              <g fill="rgb(var(--color-cardbg))" opacity="0.54">
+          <div class="absolute inset-x-0 top-[58px] h-[118px] lg:h-auto lg:aspect-[560/118] overflow-hidden">
+            <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Gentle overhanging puffy clay leaf sprigs anchored from viewport edges -->
+              <g class="clay-foliage" fill="url(#clay-foliage-far-${uid}-top)" opacity="0.60">
                 <path d="M-4 18 C34 18 68 30 96 52 C68 36 34 26 -4 26 Z"/>
-                <ellipse cx="60" cy="22" rx="12" ry="5" transform="rotate(-16 60 22)"/>
-                <ellipse cx="76" cy="40" rx="11" ry="4.8" transform="rotate(32 76 40)"/>
+                <ellipse cx="60" cy="22" rx="12.5" ry="5.6" transform="rotate(-16 60 22)"/>
+                <ellipse cx="76" cy="40" rx="11.5" ry="5.2" transform="rotate(32 76 40)"/>
                 <path d="M564 16 C526 16 492 28 464 50 C492 34 526 24 564 24 Z"/>
-                <ellipse cx="500" cy="20" rx="12" ry="5" transform="rotate(16 500 20)"/>
-                <ellipse cx="484" cy="38" rx="11" ry="4.8" transform="rotate(-32 484 38)"/>
+                <ellipse cx="500" cy="20" rx="12.5" ry="5.6" transform="rotate(16 500 20)"/>
+                <ellipse cx="484" cy="38" rx="11.5" ry="5.2" transform="rotate(-32 484 38)"/>
               </g>
               <!-- Gliding morning birds -->
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">
                 <path d="M174 36 Q181 29 188 35 Q195 29 202 36"/>
                 <path d="M366 30 Q373 23 380 29 Q387 23 394 30"/>
                 <path d="M400 46 Q405 41 410 45 Q415 41 420 46"/>
               </g>
               <!-- Upper fluttering butterfly silhouette -->
-              <g transform="translate(132, 66) rotate(-14)" fill="rgb(var(--color-accent))" opacity="0.24">
+              <g transform="translate(132, 66) rotate(-14)" fill="rgb(var(--color-accent))" opacity="0.28">
                 <ellipse cx="-5.5" cy="-3.5" rx="6" ry="4.2" transform="rotate(-24 -5.5 -3.5)"/>
                 <ellipse cx="5.5" cy="-3.5" rx="6" ry="4.2" transform="rotate(24 5.5 -3.5)"/>
                 <ellipse cx="-4" cy="3.5" rx="4" ry="3" transform="rotate(16 -4 3.5)"/>
@@ -14950,87 +15441,95 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </g>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Sweeping far morning hills -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Sweeping far sculpted clay morning hills -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 156 C68 118 158 130 240 180 C324 224 418 170 500 134 C534 120 560 124 580 136 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.58"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Far orchard trees with trunks extending solidly into the mid meadow -->
-              <g fill="rgb(var(--color-cardbg))" opacity="0.80">
-                <rect x="192" y="150" width="3.8" height="84" rx="1.9"/>
-                <path d="M194 118 C205 118 211 130 209 143 C207 151 201 155 194 155 C187 155 181 151 179 143 C177 130 183 118 194 118 Z"/>
-                <rect x="374" y="148" width="3.8" height="86" rx="1.9"/>
-                <path d="M376 116 C387 116 393 128 391 141 C389 149 383 153 376 153 C369 153 363 149 361 141 C359 128 365 116 376 116 Z"/>
+              <!-- Far puffy clay orchard trees with trunks extending solidly into the mid meadow -->
+              <g class="clay-foliage" fill="url(#clay-foliage-far-${uid})" opacity="0.82">
+                <rect x="191.5" y="150" width="4.8" height="84" rx="2.4"/>
+                <path d="M194 116 C206 116 213 129 210 143 C208 152 201 156 194 156 C187 156 180 152 178 143 C175 129 182 116 194 116 Z"/>
+                <rect x="373.5" y="148" width="4.8" height="86" rx="2.4"/>
+                <path d="M376 114 C388 114 395 127 392 141 C390 150 383 154 376 154 C369 154 362 150 360 141 C357 127 364 114 376 114 Z"/>
               </g>
-              <!-- Lush rounded geometric canopy trees (left grove, trunks deeply rooted into meadow) -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.70">
-                <rect x="74" y="128" width="5.5" height="96" rx="2.75"/>
-                <path d="M77 72 C96 72 107 94 102 116 C98 131 89 138 77 138 C65 138 56 131 52 116 C47 94 58 72 77 72 Z"/>
-                <rect x="124" y="140" width="4.6" height="86" rx="2.3"/>
-                <path d="M126 92 C142 92 151 110 147 128 C144 140 136 146 126 146 C116 146 108 140 105 128 C101 110 110 92 126 92 Z"/>
-                <rect x="166" y="158" width="4" height="72" rx="2"/>
-                <path d="M168 124 C179 124 185 136 182 149 C180 158 175 162 168 162 C161 162 156 158 154 149 C151 136 157 124 168 124 Z"/>
+              <!-- Lush puffy rounded clay canopy trees (left grove, trunks deeply rooted into meadow) -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.78">
+                <rect x="73.5" y="128" width="6.5" height="96" rx="3.25"/>
+                <path d="M77 70 C97 70 109 93 103 116 C99 131 89 139 77 139 C65 139 55 131 51 116 C45 93 57 70 77 70 Z"/>
+                <circle cx="63" cy="108" r="16"/>
+                <circle cx="91" cy="110" r="15"/>
+                <rect x="123.5" y="140" width="5.5" height="86" rx="2.75"/>
+                <path d="M126 90 C143 90 153 109 148 128 C145 140 136 147 126 147 C116 147 107 140 104 128 C99 109 109 90 126 90 Z"/>
+                <rect x="165.5" y="158" width="4.8" height="72" rx="2.4"/>
+                <path d="M168 122 C180 122 187 135 183 149 C181 158 175 163 168 163 C161 163 155 158 153 149 C149 135 156 122 168 122 Z"/>
               </g>
-              <!-- Lush rounded geometric canopy trees (right grove, trunks deeply rooted into meadow) -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.70">
-                <rect x="480" y="124" width="5.5" height="100" rx="2.75"/>
-                <path d="M483 68 C502 68 513 90 508 112 C504 127 495 134 483 134 C471 134 462 127 458 112 C453 90 464 68 483 68 Z"/>
-                <rect x="430" y="138" width="4.6" height="90" rx="2.3"/>
-                <path d="M432 90 C448 90 457 108 453 126 C450 138 442 144 432 144 C422 144 414 138 411 126 C407 108 416 90 432 90 Z"/>
-                <rect x="392" y="156" width="4" height="76" rx="2"/>
-                <path d="M394 122 C405 122 411 134 408 147 C406 156 401 160 394 160 C387 160 382 156 380 147 C377 134 383 122 394 122 Z"/>
+              <!-- Lush puffy rounded clay canopy trees (right grove, trunks deeply rooted into meadow) -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.78">
+                <rect x="479.5" y="124" width="6.5" height="100" rx="3.25"/>
+                <path d="M483 66 C503 66 515 89 509 112 C505 127 495 135 483 135 C471 135 461 127 457 112 C451 89 463 66 483 66 Z"/>
+                <circle cx="469" cy="104" r="15"/>
+                <circle cx="497" cy="106" r="16"/>
+                <rect x="429.5" y="138" width="5.5" height="90" rx="2.75"/>
+                <path d="M432 88 C449 88 459 107 454 126 C451 138 442 145 432 145 C422 145 413 138 410 126 C405 107 415 88 432 88 Z"/>
+                <rect x="391.5" y="156" width="4.8" height="76" rx="2.4"/>
+                <path d="M394 120 C406 120 413 133 409 147 C407 156 401 161 394 161 C387 161 381 156 379 147 C375 133 382 120 394 120 Z"/>
               </g>
-              <!-- Canopy light flecks -->
-              <g fill="rgb(var(--color-borderline))" opacity="0.46">
-                <circle cx="71" cy="96" r="5"/>
-                <circle cx="121" cy="112" r="4.5"/>
-                <circle cx="477" cy="92" r="5"/>
-                <circle cx="427" cy="110" r="4.5"/>
+              <!-- Soft clay specular canopy dimples -->
+              <g fill="rgb(var(--color-primarytext))" opacity="0.12">
+                <circle cx="71" cy="92" r="5.5"/>
+                <circle cx="121" cy="108" r="4.8"/>
+                <circle cx="477" cy="88" r="5.5"/>
+                <circle cx="427" cy="106" r="4.8"/>
               </g>
               <!-- Meadow fluttering butterflies -->
-              <g transform="translate(226, 174) rotate(12)" fill="rgb(var(--color-secondary-2))" opacity="0.34">
+              <g transform="translate(226, 174) rotate(12)" fill="rgb(var(--color-secondary-2))" opacity="0.38">
                 <ellipse cx="-5" cy="-3" rx="5.4" ry="3.8" transform="rotate(-24 -5 -3)"/>
                 <ellipse cx="5" cy="-3" rx="5.4" ry="3.8" transform="rotate(24 5 -3)"/>
                 <ellipse cx="-3.6" cy="3" rx="3.6" ry="2.6" transform="rotate(16 -3.6 3)"/>
                 <ellipse cx="3.6" cy="3" rx="3.6" ry="2.6" transform="rotate(-16 3.6 3)"/>
               </g>
-              <g transform="translate(342, 166) rotate(-18)" fill="rgb(var(--color-secondary-3))" opacity="0.34">
+              <g transform="translate(342, 166) rotate(-18)" fill="rgb(var(--color-secondary-3))" opacity="0.38">
                 <ellipse cx="-5" cy="-3" rx="5.4" ry="3.8" transform="rotate(-24 -5 -3)"/>
                 <ellipse cx="5" cy="-3" rx="5.4" ry="3.8" transform="rotate(24 5 -3)"/>
                 <ellipse cx="-3.6" cy="3" rx="3.6" ry="2.6" transform="rotate(16 -3.6 3)"/>
                 <ellipse cx="3.6" cy="3" rx="3.6" ry="2.6" transform="rotate(-16 3.6 3)"/>
               </g>
-              <!-- Mid rolling meadow (solidly grounds all tree trunks) -->
+              <!-- Mid sculpted clay rolling meadow (solidly grounds all tree trunks) -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 190 C62 164 142 182 224 214 C312 246 402 206 488 180 C526 168 556 174 580 186 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.96"
               />
-              <!-- Foreground lush bush mounds -->
+              <!-- Foreground puffy clay bush mounds -->
               <path
+                class="clay-hill"
                 d="M-16 280 L-16 226 C26 202 74 210 108 236 C142 216 182 224 212 250 C272 242 338 248 398 254 C432 224 474 218 508 240 C536 216 560 212 580 228 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.62"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.72"
               />
-              <!-- Blooming meadow wildflowers rooted all the way down into foreground mounds -->
-              <g stroke="rgb(var(--color-borderline))" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.54">
+              <!-- Blooming clay meadow wildflowers rooted all the way down into foreground mounds -->
+              <g stroke="rgb(var(--color-borderline))" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.56">
                 <path d="M132 284 Q130 256 136 230"/>
                 <path d="M190 284 Q194 260 188 238"/>
                 <path d="M376 284 Q372 258 378 236"/>
                 <path d="M436 284 Q440 254 432 228"/>
               </g>
-              <g fill="rgb(var(--color-secondary-1))" opacity="0.34">
-                <circle cx="136" cy="226" r="3"/><circle cx="140.5" cy="230" r="3"/><circle cx="136" cy="234" r="3"/><circle cx="131.5" cy="230" r="3"/>
-                <circle cx="432" cy="224" r="3"/><circle cx="436.5" cy="228" r="3"/><circle cx="432" cy="232" r="3"/><circle cx="427.5" cy="228" r="3"/>
+              <g class="clay-foliage" fill="rgb(var(--color-secondary-1))" opacity="0.40">
+                <circle cx="136" cy="226" r="3.4"/><circle cx="140.5" cy="230" r="3.4"/><circle cx="136" cy="234" r="3.4"/><circle cx="131.5" cy="230" r="3.4"/>
+                <circle cx="432" cy="224" r="3.4"/><circle cx="436.5" cy="228" r="3.4"/><circle cx="432" cy="232" r="3.4"/><circle cx="427.5" cy="228" r="3.4"/>
               </g>
-              <g opacity="0.40">
-                <circle cx="136" cy="230" r="2.5" fill="rgb(var(--color-secondary-3))"/>
-                <circle cx="188" cy="237" r="2.8" fill="rgb(var(--color-accent))"/>
-                <circle cx="378" cy="235" r="2.8" fill="rgb(var(--color-secondary-2))"/>
-                <circle cx="432" cy="228" r="2.5" fill="rgb(var(--color-secondary-3))"/>
+              <g class="clay-foliage" opacity="0.46">
+                <circle cx="136" cy="230" r="2.8" fill="rgb(var(--color-secondary-3))"/>
+                <circle cx="188" cy="237" r="3.2" fill="rgb(var(--color-accent))"/>
+                <circle cx="378" cy="235" r="3.2" fill="rgb(var(--color-secondary-2))"/>
+                <circle cx="432" cy="228" r="2.8" fill="rgb(var(--color-secondary-3))"/>
               </g>
             </svg>
           </div>
@@ -15038,19 +15537,26 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (sceneKey === 'afternoon') {
-        // Afternoon: Dense layered forest bushes, deeply rooted botanical fronds, soaring swallows, swaying reeds & dragonflies
+        // Afternoon: Puffy layered clay forest bushes, deeply rooted rounded fronds, soaring swallows, swaying reeds & dragonflies
         return `
-          <div class="absolute inset-x-0 top-[58px] h-[118px] overflow-hidden">
-            <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Soft afternoon breeze clouds -->
-              <rect x="64" y="28" width="94" height="9" rx="4.5" fill="rgb(var(--color-cardbg))" opacity="0.48"/>
-              <rect x="404" y="30" width="98" height="9" rx="4.5" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
-              <!-- Overhanging broad leafy fronds anchored to viewport sides -->
-              <g fill="rgb(var(--color-cardbg))" opacity="0.54">
-                <path d="M-6 50 Q20 56 46 66" stroke="rgb(var(--color-cardbg))" stroke-width="4" stroke-linecap="round" fill="none"/>
-                <ellipse cx="40" cy="64" rx="22" ry="8.5" transform="rotate(24 40 64)"/>
-                <path d="M566 52 Q540 58 514 68" stroke="rgb(var(--color-cardbg))" stroke-width="4" stroke-linecap="round" fill="none"/>
-                <ellipse cx="520" cy="66" rx="22" ry="8.5" transform="rotate(-24 520 66)"/>
+          <div class="absolute inset-x-0 top-[58px] h-[118px] lg:h-auto lg:aspect-[560/118] overflow-hidden">
+            <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Puffy afternoon clay breeze clouds -->
+              <g class="clay-cloud" fill="url(#clay-cloud-${uid}-top)" opacity="0.50">
+                <rect x="64" y="26" width="94" height="12" rx="6"/>
+                <circle cx="92" cy="25" r="8"/>
+                <circle cx="118" cy="24" r="9"/>
+                <rect x="404" y="28" width="98" height="12" rx="6"/>
+                <circle cx="436" cy="27" r="8.5"/>
+                <circle cx="464" cy="28" r="7.5"/>
+              </g>
+              <!-- Overhanging broad puffy leafy fronds anchored to viewport sides -->
+              <g class="clay-foliage" fill="url(#clay-foliage-far-${uid}-top)" opacity="0.58">
+                <path d="M-6 50 Q20 56 46 66" stroke="rgb(var(--color-cardbg))" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <ellipse cx="40" cy="64" rx="22" ry="9" transform="rotate(24 40 64)"/>
+                <path d="M566 52 Q540 58 514 68" stroke="rgb(var(--color-cardbg))" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <ellipse cx="520" cy="66" rx="22" ry="9" transform="rotate(-24 520 66)"/>
               </g>
               <!-- Soaring afternoon swallows -->
               <g fill="rgb(var(--color-borderline))" opacity="0.58">
@@ -15060,39 +15566,41 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </g>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Deep layered forest canopy domes (back layer) -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Deep layered sculpted clay forest canopy domes (back layer) -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 150 C20 112 64 120 98 152 C128 130 168 140 194 176 C240 196 294 214 348 206 C400 198 434 162 472 140 C508 118 548 112 580 142 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.58"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Tall lush botanical branches & leafy fronds deeply rooted down into the bush layers -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.62">
+              <!-- Tall lush puffy clay botanical branches & leafy fronds deeply rooted down into the bush layers -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.72">
                 <!-- Left tall frond -->
                 <path d="M84 248 C83 166 71 106 52 60 C74 102 89 164 93 248 Z"/>
-                <ellipse cx="62" cy="100" rx="19" ry="7.8" transform="rotate(-34 62 100)"/>
-                <ellipse cx="94" cy="120" rx="18" ry="7.5" transform="rotate(24 94 120)"/>
-                <ellipse cx="74" cy="142" rx="17" ry="7.2" transform="rotate(-22 74 142)"/>
-                <ellipse cx="56" cy="76" rx="14" ry="6" transform="rotate(-44 56 76)"/>
+                <ellipse cx="62" cy="100" rx="19.5" ry="8.5" transform="rotate(-34 62 100)"/>
+                <ellipse cx="94" cy="120" rx="18.5" ry="8.2" transform="rotate(24 94 120)"/>
+                <ellipse cx="74" cy="142" rx="17.5" ry="7.8" transform="rotate(-22 74 142)"/>
+                <ellipse cx="56" cy="76" rx="14.5" ry="6.6" transform="rotate(-44 56 76)"/>
                 <!-- Inner left frond -->
                 <path d="M142 248 C146 184 159 134 176 100 C158 132 142 182 135 248 Z"/>
-                <ellipse cx="164" cy="130" rx="14" ry="6" transform="rotate(28 164 130)"/>
-                <ellipse cx="138" cy="150" rx="13" ry="5.5" transform="rotate(-26 138 150)"/>
+                <ellipse cx="164" cy="130" rx="14.5" ry="6.6" transform="rotate(28 164 130)"/>
+                <ellipse cx="138" cy="150" rx="13.5" ry="6" transform="rotate(-26 138 150)"/>
                 <!-- Right tall frond -->
                 <path d="M476 248 C481 166 493 106 512 60 C490 102 475 164 467 248 Z"/>
-                <ellipse cx="498" cy="98" rx="19" ry="7.8" transform="rotate(34 498 98)"/>
-                <ellipse cx="466" cy="120" rx="18" ry="7.5" transform="rotate(-24 466 120)"/>
-                <ellipse cx="486" cy="142" rx="17" ry="7.2" transform="rotate(22 486 142)"/>
-                <ellipse cx="504" cy="74" rx="14" ry="6" transform="rotate(44 504 74)"/>
+                <ellipse cx="498" cy="98" rx="19.5" ry="8.5" transform="rotate(34 498 98)"/>
+                <ellipse cx="466" cy="120" rx="18.5" ry="8.2" transform="rotate(-24 466 120)"/>
+                <ellipse cx="486" cy="142" rx="17.5" ry="7.8" transform="rotate(22 486 142)"/>
+                <ellipse cx="504" cy="74" rx="14.5" ry="6.6" transform="rotate(44 504 74)"/>
                 <!-- Inner right frond -->
                 <path d="M418 248 C414 184 401 134 384 100 C402 132 418 182 425 248 Z"/>
-                <ellipse cx="396" cy="130" rx="14" ry="6" transform="rotate(-28 396 130)"/>
-                <ellipse cx="422" cy="150" rx="13" ry="5.5" transform="rotate(26 422 150)"/>
+                <ellipse cx="396" cy="130" rx="14.5" ry="6.6" transform="rotate(-28 396 130)"/>
+                <ellipse cx="422" cy="150" rx="13.5" ry="6" transform="rotate(26 422 150)"/>
               </g>
               <!-- Swaying afternoon meadow reeds rooted deeply into the lower mounds -->
-              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.68">
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72">
                 <path d="M196 278 Q192 216 184 168"/>
                 <path d="M208 278 Q212 218 220 174"/>
                 <path d="M220 278 Q226 228 234 190"/>
@@ -15115,24 +15623,26 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <ellipse cx="-1" cy="5.5" rx="7.2" ry="2.4" transform="rotate(-20 -1 5.5)" fill="rgb(var(--color-secondary-3))" opacity="0.32"/>
                 <circle cx="-10" cy="0" r="2" fill="rgb(var(--color-accent))" opacity="0.55"/>
               </g>
-              <!-- Mid layered lush botanical bushes (solidly grounds fronds and reeds) -->
+              <!-- Mid sculpted clay botanical bushes (solidly grounds fronds and reeds) -->
               <path
+                class="clay-hill"
                 d="M-16 280 L-16 184 C14 156 54 158 78 190 C102 166 144 168 168 204 C198 194 228 210 244 240 C280 230 326 234 352 254 C380 216 420 204 454 224 C478 184 522 172 556 196 L580 206 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.96"
               />
-              <!-- Foreground dense organic bush mounds -->
+              <!-- Foreground puffy organic clay bush mounds -->
               <path
+                class="clay-hill"
                 d="M-10 280 L-10 222 C34 198 80 210 112 242 C142 226 176 232 198 258 C248 250 314 254 370 262 C406 236 450 232 486 254 C520 228 556 222 580 240 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.62"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.72"
               />
-              <!-- Twin-leaf botanical sprouts rooted into foreground mounds -->
-              <g fill="rgb(var(--color-borderline))" opacity="0.60">
-                <rect x="127.5" y="236" width="2.2" height="18" rx="1"/>
+              <!-- Twin-leaf puffy clay sprouts rooted into foreground mounds -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.68">
+                <rect x="127.5" y="236" width="2.4" height="18" rx="1.2"/>
                 <path d="M126 240 C115 230 108 221 114 214 C123 214 130 224 128 240 Z"/>
                 <path d="M130 240 C140 231 149 228 149 219 C140 219 132 228 130 240 Z"/>
-                <rect x="441.5" y="234" width="2.2" height="18" rx="1"/>
+                <rect x="441.5" y="234" width="2.4" height="18" rx="1.2"/>
                 <path d="M440 238 C429 228 424 219 429 212 C438 212 444 224 442 238 Z"/>
                 <path d="M444 238 C454 229 463 226 463 217 C454 217 446 226 444 238 Z"/>
               </g>
@@ -15142,19 +15652,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (sceneKey === 'evening') {
-        // Evening: Weeping willow & grounded cypresses by a calm pond, returning roosting birds, cattails & glowing fireflies
+        // Evening: Sculpted clay willow & puffy rounded cypresses by a calm pond, returning roosting birds, cattails & glowing fireflies
         return `
-          <div class="absolute inset-x-0 top-[58px] h-[112px] overflow-hidden">
-            <svg viewBox="0 0 560 112" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Drooping willow strands anchored cleanly from the top edge -->
-              <g stroke="rgb(var(--color-cardbg))" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.54">
+          <div class="absolute inset-x-0 top-[58px] h-[112px] lg:h-auto lg:aspect-[560/112] overflow-hidden">
+            <svg viewBox="0 0 560 112" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Drooping clay willow strands anchored cleanly from the top edge -->
+              <g stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.58">
                 <path d="M48 -2 Q46 32 52 66"/>
                 <path d="M66 -2 Q68 28 62 56"/>
                 <path d="M512 -2 Q514 32 508 66"/>
                 <path d="M494 -2 Q492 28 498 56"/>
               </g>
               <!-- Flock of birds returning home to roost at dusk -->
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.56">
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.56">
                 <path d="M312 36 Q318 30 324 35 Q330 30 336 36"/>
                 <path d="M346 26 Q351 21 356 25 Q361 21 366 26"/>
                 <path d="M376 40 Q381 35 386 39 Q391 35 396 40"/>
@@ -15162,39 +15673,41 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </g>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Quiet dusk hills -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Quiet sculpted clay dusk hills -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 162 C66 140 150 156 234 190 C322 220 412 174 498 148 C532 140 558 144 580 154 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.58"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Left weeping willow silhouette with trunk deeply rooted into the bank -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.70">
+              <!-- Left puffy clay weeping willow silhouette with trunk deeply rooted into the bank -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.76">
                 <path d="M96 246 C101 196 105 156 114 132 L123 134 C115 158 114 198 118 246 Z"/>
-                <path d="M64 134 C64 102 92 84 122 88 C154 92 172 114 168 140 C152 130 138 128 120 130 C100 132 82 138 64 134 Z"/>
+                <path d="M64 134 C64 100 92 82 122 86 C154 90 174 112 168 140 C152 130 138 128 120 130 C100 132 82 138 64 134 Z"/>
               </g>
-              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.58">
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.62">
                 <path d="M74 128 Q68 158 70 186"/>
                 <path d="M88 122 Q84 158 86 192"/>
                 <path d="M140 124 Q146 158 144 190"/>
                 <path d="M156 130 Q162 158 160 186"/>
                 <path d="M128 120 Q132 152 130 178"/>
               </g>
-              <!-- Right tall slender cypress grove with trunks firmly rooted into the twilight bank -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.70">
-                <rect x="489.5" y="166" width="5" height="78" rx="2.5"/>
-                <ellipse cx="492" cy="134" rx="11.5" ry="50"/>
-                <rect x="459.8" y="176" width="4.4" height="68" rx="2.2"/>
-                <ellipse cx="462" cy="148" rx="10" ry="44"/>
-                <rect x="432" y="184" width="4" height="60" rx="2"/>
-                <ellipse cx="434" cy="162" rx="8.5" ry="34"/>
-                <rect x="406.2" y="192" width="3.6" height="52" rx="1.8"/>
-                <ellipse cx="408" cy="176" rx="7" ry="26"/>
+              <!-- Right tall puffy clay cypress grove with trunks firmly rooted into the twilight bank -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.76">
+                <rect x="489" y="166" width="6" height="78" rx="3"/>
+                <ellipse cx="492" cy="134" rx="12.5" ry="50"/>
+                <rect x="459.5" y="176" width="5" height="68" rx="2.5"/>
+                <ellipse cx="462" cy="148" rx="11" ry="44"/>
+                <rect x="431.5" y="184" width="4.6" height="60" rx="2.3"/>
+                <ellipse cx="434" cy="162" rx="9.5" ry="34"/>
+                <rect x="406" y="192" width="4" height="52" rx="2"/>
+                <ellipse cx="408" cy="176" rx="8" ry="26"/>
               </g>
               <!-- Pondside cattails & reeds rooted deeply below the shore banks -->
-              <g stroke="rgb(var(--color-pillbg))" stroke-width="1.9" stroke-linecap="round" opacity="0.74">
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.1" stroke-linecap="round" opacity="0.76">
                 <line x1="176" y1="282" x2="170" y2="186"/>
                 <line x1="190" y1="282" x2="194" y2="194"/>
                 <line x1="204" y1="282" x2="210" y2="204"/>
@@ -15202,122 +15715,130 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <line x1="372" y1="282" x2="376" y2="190"/>
                 <line x1="386" y1="282" x2="394" y2="194"/>
               </g>
-              <g fill="rgb(var(--color-borderline))" opacity="0.62">
-                <rect x="167.8" y="192" width="4.5" height="13" rx="2.25" transform="rotate(-6 170 198)"/>
-                <rect x="191.8" y="198" width="4.4" height="12" rx="2.2" transform="rotate(4 194 204)"/>
-                <rect x="373.8" y="196" width="4.5" height="13" rx="2.25" transform="rotate(4 376 202)"/>
-                <rect x="391.8" y="200" width="4.2" height="11.5" rx="2.1" transform="rotate(8 394 205)"/>
+              <g class="clay-foliage" fill="rgb(var(--color-borderline))" opacity="0.68">
+                <rect x="167.5" y="192" width="5" height="13" rx="2.5" transform="rotate(-6 170 198)"/>
+                <rect x="191.5" y="198" width="4.8" height="12" rx="2.4" transform="rotate(4 194 204)"/>
+                <rect x="373.5" y="196" width="5" height="13" rx="2.5" transform="rotate(4 376 202)"/>
+                <rect x="391.5" y="200" width="4.6" height="11.5" rx="2.3" transform="rotate(8 394 205)"/>
               </g>
-              <!-- Mid twilight banks framing the calm pond (solidly grounds willow, cypresses, and reeds) -->
+              <!-- Mid sculpted clay twilight banks framing the calm pond -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 198 C72 178 158 206 234 226 C298 242 368 236 438 208 C492 188 538 182 580 190 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.96"
               />
-              <!-- Calm pond water ripples in center valley -->
-              <g fill="rgb(var(--color-secondary-2))" opacity="0.28">
-                <rect x="228" y="242" width="108" height="3.2" rx="1.6"/>
-                <rect x="252" y="253" width="66" height="2.6" rx="1.3"/>
+              <!-- Calm pond clay capsule water ripples in center valley -->
+              <g class="clay-cloud" fill="rgb(var(--color-secondary-2))" opacity="0.32">
+                <rect x="228" y="242" width="108" height="3.8" rx="1.9"/>
+                <rect x="252" y="253" width="66" height="3" rx="1.5"/>
               </g>
-              <rect x="212" y="263" width="136" height="2.4" rx="1.2" fill="rgb(var(--color-secondary-1))" opacity="0.24"/>
-              <!-- Foreground dark shore banks -->
+              <rect x="212" y="263" width="136" height="2.8" rx="1.4" fill="rgb(var(--color-secondary-1))" opacity="0.28"/>
+              <!-- Foreground sculpted clay shore banks -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 234 C60 220 130 238 196 260 C254 278 324 278 382 260 C448 238 514 222 580 234 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.62"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.72"
               />
               <!-- Softly glowing evening fireflies across the 4-color harmony -->
               <g>
-                <circle cx="144" cy="166" r="7.5" fill="rgb(var(--color-accent))" opacity="0.11"/><circle cx="144" cy="166" r="2" fill="rgb(var(--color-accent))" opacity="0.44"/>
-                <circle cx="216" cy="188" r="6.5" fill="rgb(var(--color-secondary-3))" opacity="0.11"/><circle cx="216" cy="188" r="1.9" fill="rgb(var(--color-secondary-3))" opacity="0.42"/>
-                <circle cx="282" cy="202" r="6" fill="rgb(var(--color-secondary-1))" opacity="0.10"/><circle cx="282" cy="202" r="1.7" fill="rgb(var(--color-secondary-1))" opacity="0.38"/>
-                <circle cx="348" cy="192" r="7" fill="rgb(var(--color-secondary-2))" opacity="0.11"/><circle cx="348" cy="192" r="2" fill="rgb(var(--color-secondary-2))" opacity="0.42"/>
-                <circle cx="404" cy="158" r="7.5" fill="rgb(var(--color-secondary-3))" opacity="0.11"/><circle cx="404" cy="158" r="2" fill="rgb(var(--color-secondary-3))" opacity="0.44"/>
-                <circle cx="464" cy="204" r="6.5" fill="rgb(var(--color-accent))" opacity="0.10"/><circle cx="464" cy="204" r="1.9" fill="rgb(var(--color-accent))" opacity="0.40"/>
+                <circle cx="144" cy="166" r="7.5" fill="rgb(var(--color-accent))" opacity="0.12"/><circle cx="144" cy="166" r="2.2" fill="rgb(var(--color-accent))" opacity="0.48"/>
+                <circle cx="216" cy="188" r="6.5" fill="rgb(var(--color-secondary-3))" opacity="0.12"/><circle cx="216" cy="188" r="2" fill="rgb(var(--color-secondary-3))" opacity="0.46"/>
+                <circle cx="282" cy="202" r="6" fill="rgb(var(--color-secondary-1))" opacity="0.11"/><circle cx="282" cy="202" r="1.9" fill="rgb(var(--color-secondary-1))" opacity="0.42"/>
+                <circle cx="348" cy="192" r="7" fill="rgb(var(--color-secondary-2))" opacity="0.12"/><circle cx="348" cy="192" r="2.2" fill="rgb(var(--color-secondary-2))" opacity="0.46"/>
+                <circle cx="404" cy="158" r="7.5" fill="rgb(var(--color-secondary-3))" opacity="0.12"/><circle cx="404" cy="158" r="2.2" fill="rgb(var(--color-secondary-3))" opacity="0.48"/>
+                <circle cx="464" cy="204" r="6.5" fill="rgb(var(--color-accent))" opacity="0.11"/><circle cx="464" cy="204" r="2" fill="rgb(var(--color-accent))" opacity="0.44"/>
               </g>
             </svg>
           </div>
         `;
       }
 
-      // Night (late-night live time): Deep layered botanical mounds, rooted branches, perched owl & quiet fireflies
+      // Night (late-night live time): Sculpted clay nocturnal mounds, puffy branches, perched clay owl & quiet fireflies
       return `
-        <div class="absolute inset-x-0 top-[58px] h-[118px] overflow-hidden">
-          <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-            <!-- Left overarching nocturnal leafy branch anchored from left edge -->
-            <g fill="rgb(var(--color-cardbg))" opacity="0.56">
+        <div class="absolute inset-x-0 top-[58px] h-[118px] lg:h-auto lg:aspect-[560/118] overflow-hidden">
+          <svg viewBox="0 0 560 118" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+            ${getClayBackdropDefsSvg(`${uid}-top`)}
+            <!-- Left overarching nocturnal puffy clay leafy branch anchored from left edge -->
+            <g class="clay-foliage" fill="url(#clay-foliage-far-${uid}-top)" opacity="0.62">
               <path d="M-4 28 C44 28 88 40 126 64 C88 46 44 38 -4 40 Z"/>
-              <ellipse cx="68" cy="26" rx="15" ry="6.2" transform="rotate(-14 68 26)"/>
-              <ellipse cx="94" cy="50" rx="14" ry="5.8" transform="rotate(28 94 50)"/>
+              <ellipse cx="68" cy="26" rx="15.5" ry="6.6" transform="rotate(-14 68 26)"/>
+              <ellipse cx="94" cy="50" rx="14.5" ry="6.2" transform="rotate(28 94 50)"/>
             </g>
-            <!-- Right sturdy overarching branch anchored from right edge with perched owl silhouette -->
-            <g fill="rgb(var(--color-cardbg))" opacity="0.64">
+            <!-- Right sturdy overarching clay branch anchored from right edge with perched owl silhouette -->
+            <g class="clay-foliage" fill="url(#clay-foliage-far-${uid}-top)" opacity="0.68">
               <path d="M564 64 C512 63 462 69 416 84 C462 76 512 72 564 76 Z"/>
-              <ellipse cx="496" cy="58" rx="14" ry="5.6" transform="rotate(14 496 58)"/>
-              <ellipse cx="512" cy="84" rx="13" ry="5.5" transform="rotate(-24 512 84)"/>
+              <ellipse cx="496" cy="58" rx="14.5" ry="6" transform="rotate(14 496 58)"/>
+              <ellipse cx="512" cy="84" rx="13.5" ry="5.8" transform="rotate(-24 512 84)"/>
             </g>
-            <!-- Quiet perched owl gripping cleanly onto the right branch -->
+            <!-- Quiet perched sculpted clay owl gripping cleanly onto the right branch -->
             <g transform="translate(446, 33) scale(0.92)">
               <path
+                class="clay-foliage"
                 d="M14 44 C4 42 0 30 3 18 C5 10 9 7 10 2 L14 7 C17 6 21 6 24 7 L28 2 C29 7 33 10 35 18 C38 30 34 42 24 44 L21 50 L17 50 Z"
-                fill="rgb(var(--color-pillbg))"
-                opacity="0.76"
+                fill="url(#clay-foliage-${uid}-top)"
+                opacity="0.82"
               />
               <path d="M7 22 C13 24 14 35 9 41" fill="none" stroke="rgb(var(--color-sheetbg))" stroke-width="1.6" opacity="0.5"/>
-              <circle cx="14.5" cy="15.5" r="2.1" fill="rgb(var(--color-secondary-3))" opacity="0.52"/>
-              <circle cx="23.5" cy="15.5" r="2.1" fill="rgb(var(--color-secondary-3))" opacity="0.52"/>
-              <polygon points="19,17 17.5,20 20.5,20" fill="rgb(var(--color-borderline))" opacity="0.65"/>
+              <circle cx="14.5" cy="15.5" r="2.2" fill="rgb(var(--color-secondary-3))" opacity="0.58"/>
+              <circle cx="23.5" cy="15.5" r="2.2" fill="rgb(var(--color-secondary-3))" opacity="0.58"/>
+              <path d="M19 17 L17.5 20 L20.5 20 Z" fill="rgb(var(--color-borderline))" opacity="0.68"/>
             </g>
           </svg>
         </div>
-        <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-          <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-            <!-- Far organic nocturnal bush mounds -->
+        <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+          <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+            ${getClayBackdropDefsSvg(uid)}
+            <!-- Far sculpted nocturnal clay bush mounds -->
             <path
+              class="clay-hill"
               d="M-20 280 L-20 156 C24 124 68 134 102 164 C132 146 168 158 192 188 C238 206 294 224 348 216 C400 208 436 178 476 156 C512 136 548 128 580 152 L580 280 Z"
-              fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 8%, rgb(var(--color-cardbg)))"
-              opacity="0.62"
+              fill="url(#clay-hill-far-${uid})"
+              opacity="0.68"
             />
-            <!-- Tall curving left & right botanical branches deeply rooted down behind the mid mounds -->
-            <g fill="rgb(var(--color-pillbg))" opacity="0.58">
+            <!-- Tall curving left & right puffy clay botanical branches deeply rooted down behind the mid mounds -->
+            <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.66">
               <path d="M84 248 C83 166 71 108 52 66 C74 104 89 164 93 248 Z"/>
-              <ellipse cx="64" cy="106" rx="16.5" ry="7.2" transform="rotate(-34 64 106)"/>
-              <ellipse cx="92" cy="124" rx="15.5" ry="6.8" transform="rotate(24 92 124)"/>
-              <ellipse cx="74" cy="142" rx="15" ry="6.5" transform="rotate(-22 74 142)"/>
-              <ellipse cx="56" cy="84" rx="13" ry="5.5" transform="rotate(-46 56 84)"/>
+              <ellipse cx="64" cy="106" rx="17" ry="7.6" transform="rotate(-34 64 106)"/>
+              <ellipse cx="92" cy="124" rx="16" ry="7.2" transform="rotate(24 92 124)"/>
+              <ellipse cx="74" cy="142" rx="15.5" ry="6.8" transform="rotate(-22 74 142)"/>
+              <ellipse cx="56" cy="84" rx="13.5" ry="5.8" transform="rotate(-46 56 84)"/>
               <path d="M476 248 C481 166 493 108 512 64 C490 104 475 164 467 248 Z"/>
-              <ellipse cx="496" cy="104" rx="16.5" ry="7.2" transform="rotate(34 496 104)"/>
-              <ellipse cx="468" cy="124" rx="15.5" ry="6.8" transform="rotate(-24 468 124)"/>
-              <ellipse cx="486" cy="144" rx="15" ry="6.5" transform="rotate(22 486 144)"/>
-              <ellipse cx="504" cy="80" rx="12.5" ry="5.5" transform="rotate(44 504 80)"/>
+              <ellipse cx="496" cy="104" rx="17" ry="7.6" transform="rotate(34 496 104)"/>
+              <ellipse cx="468" cy="124" rx="16" ry="7.2" transform="rotate(-24 468 124)"/>
+              <ellipse cx="486" cy="144" rx="15.5" ry="6.8" transform="rotate(22 486 144)"/>
+              <ellipse cx="504" cy="80" rx="13" ry="5.8" transform="rotate(44 504 80)"/>
             </g>
-            <!-- Mid layered organic mounds (solidly grounds botanical branches) -->
+            <!-- Mid sculpted clay organic mounds (solidly grounds botanical branches) -->
             <path
+              class="clay-hill"
               d="M-16 280 L-16 188 C16 162 56 164 80 194 C104 172 144 174 166 208 C196 198 226 214 242 244 C278 234 324 238 350 258 C378 220 418 208 452 228 C476 190 520 178 554 200 L580 212 L580 280 Z"
-              fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+              fill="url(#clay-hill-mid-${uid})"
               opacity="0.96"
             />
-            <!-- Foreground deep bush mounds -->
+            <!-- Foreground deep clay bush mounds -->
             <path
+              class="clay-hill"
               d="M-10 280 L-10 224 C34 200 80 212 112 244 C142 228 176 234 198 260 C248 252 314 256 370 264 C406 238 450 234 486 256 C520 230 556 224 580 242 L580 280 Z"
-              fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-              opacity="0.62"
+              fill="url(#clay-hill-near-${uid})"
+              opacity="0.72"
             />
-            <!-- Twin-leaf sprouts rooted cleanly into foreground mounds -->
-            <g fill="rgb(var(--color-borderline))" opacity="0.58">
-              <rect x="127.5" y="236" width="2.2" height="18" rx="1"/>
+            <!-- Twin-leaf puffy clay sprouts rooted cleanly into foreground mounds -->
+            <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.64">
+              <rect x="127.5" y="236" width="2.4" height="18" rx="1.2"/>
               <path d="M126 240 C115 230 108 221 114 214 C123 214 130 224 128 240 Z"/>
               <path d="M130 240 C140 231 149 228 149 219 C140 219 132 228 130 240 Z"/>
-              <rect x="441.5" y="234" width="2.2" height="18" rx="1"/>
+              <rect x="441.5" y="234" width="2.4" height="18" rx="1.2"/>
               <path d="M440 238 C429 228 424 219 429 212 C438 212 444 224 442 238 Z"/>
               <path d="M444 238 C454 229 463 226 463 217 C454 217 446 226 444 238 Z"/>
             </g>
             <!-- Quiet nocturnal fireflies drifting low in harmonic palette -->
             <g>
-              <circle cx="144" cy="172" r="7.5" fill="rgb(var(--color-secondary-3))" opacity="0.11"/><circle cx="144" cy="172" r="2" fill="rgb(var(--color-secondary-3))" opacity="0.42"/>
-              <circle cx="236" cy="208" r="6.5" fill="rgb(var(--color-secondary-1))" opacity="0.10"/><circle cx="236" cy="208" r="1.8" fill="rgb(var(--color-secondary-1))" opacity="0.38"/>
-              <circle cx="344" cy="204" r="7" fill="rgb(var(--color-secondary-2))" opacity="0.11"/><circle cx="344" cy="204" r="1.9" fill="rgb(var(--color-secondary-2))" opacity="0.40"/>
-              <circle cx="430" cy="166" r="7.5" fill="rgb(var(--color-accent))" opacity="0.11"/><circle cx="430" cy="166" r="2" fill="rgb(var(--color-accent))" opacity="0.42"/>
+              <circle cx="144" cy="172" r="7.5" fill="rgb(var(--color-secondary-3))" opacity="0.12"/><circle cx="144" cy="172" r="2.2" fill="rgb(var(--color-secondary-3))" opacity="0.46"/>
+              <circle cx="236" cy="208" r="6.5" fill="rgb(var(--color-secondary-1))" opacity="0.11"/><circle cx="236" cy="208" r="2" fill="rgb(var(--color-secondary-1))" opacity="0.42"/>
+              <circle cx="344" cy="204" r="7" fill="rgb(var(--color-secondary-2))" opacity="0.12"/><circle cx="344" cy="204" r="2.1" fill="rgb(var(--color-secondary-2))" opacity="0.44"/>
+              <circle cx="430" cy="166" r="7.5" fill="rgb(var(--color-accent))" opacity="0.12"/><circle cx="430" cy="166" r="2.2" fill="rgb(var(--color-accent))" opacity="0.46"/>
             </g>
           </svg>
         </div>
@@ -15325,44 +15846,63 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function getAppViewAmbientSceneSvg(viewKey, sceneKey = 'morning') {
+      const uid = `view-${viewKey}-${sceneKey}`;
       if (viewKey === 'projects') {
-        // Projects Timeline: Serene distant terraced alpine ridges + drifting high mist (low visual weight so Gantt tracks stay crisp)
+        // Projects Timeline: Sculpted 3D clay alpine domes + puffy high mist capsules (low visual weight so Gantt tracks stay crisp)
         return `
-          <div class="absolute inset-x-0 top-2 h-[108px] overflow-hidden opacity-85">
-            <svg viewBox="0 0 560 108" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <rect x="44" y="28" width="112" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.42"/>
-              <rect x="396" y="22" width="118" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.40"/>
-              <rect x="430" y="39" width="64" height="5.5" rx="2.75" fill="rgb(var(--color-pillbg))" opacity="0.30"/>
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.5" stroke-linecap="round" opacity="0.42">
+          <div class="absolute inset-x-0 top-2 h-[108px] lg:h-auto lg:aspect-[560/108] overflow-hidden opacity-85">
+            <svg viewBox="0 0 560 108" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <g class="clay-cloud" fill="url(#clay-cloud-${uid}-top)" opacity="0.46">
+                <rect x="44" y="26" width="112" height="10" rx="5"/>
+                <circle cx="76" cy="25" r="7"/>
+                <circle cx="106" cy="26" r="6"/>
+                <rect x="396" y="20" width="118" height="10" rx="5"/>
+                <circle cx="432" cy="19" r="7.5"/>
+                <circle cx="462" cy="20" r="6.5"/>
+                <rect x="430" y="38" width="64" height="7.5" rx="3.75" opacity="0.76"/>
+              </g>
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.8" stroke-linecap="round" opacity="0.46">
                 <path d="M236 28 Q242 22 248 27 Q254 22 260 28"/>
                 <path d="M276 38 Q281 33 286 37 Q291 33 296 38"/>
               </g>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] overflow-hidden opacity-80">
-            <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Distant layered mountain peaks -->
+          <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] lg:h-auto lg:aspect-[560/260] overflow-hidden opacity-85">
+            <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Distant sculpted 3D clay mountain domes (replacing sharp jagged polygons) -->
               <path
-                d="M-20 260 L-20 154 L76 112 L162 158 L266 106 L372 154 L470 102 L580 146 L580 260 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.48"
+                class="clay-hill"
+                d="M-20 260 L-20 156 C24 128 58 112 88 124 C122 138 148 160 184 148 C222 134 252 104 288 110 C324 116 352 154 390 144 C428 134 456 100 494 108 C528 116 554 138 580 148 L580 260 Z"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.58"
               />
-              <!-- Mid rolling contour ridge -->
+              <!-- Puffy rounded clay grove accents on mid ridge -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.66">
+                <circle cx="62" cy="166" r="14"/>
+                <circle cx="82" cy="171" r="11"/>
+                <circle cx="496" cy="154" r="15"/>
+                <circle cx="474" cy="161" r="11.5"/>
+              </g>
+              <!-- Mid sculpted clay rolling contour ridge -->
               <path
+                class="clay-hill"
                 d="M-20 260 L-20 182 C70 156 156 174 248 198 C340 220 434 176 522 158 C548 154 566 158 580 166 L580 260 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 7%, rgb(var(--color-cardbg)))"
-                opacity="0.88"
+                fill="url(#clay-hill-mid-${uid})"
+                opacity="0.90"
               />
-              <!-- Foreground horizon terrace -->
+              <!-- Foreground clay horizon terrace -->
               <path
+                class="clay-hill"
                 d="M-20 260 L-20 218 C82 198 182 214 282 232 C384 248 480 206 580 218 L580 260 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 9%, rgb(var(--color-pillbg)))"
-                opacity="0.54"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.64"
               />
-              <!-- Quiet horizon survey beacons -->
-              <g opacity="0.34">
-                <circle cx="152" cy="202" r="2.2" fill="rgb(var(--color-accent))"/>
-                <circle cx="412" cy="198" r="2.2" fill="rgb(var(--color-secondary-2))"/>
+              <!-- Quiet clay horizon survey pebbles -->
+              <g class="clay-foliage" opacity="0.42">
+                <circle cx="152" cy="202" r="2.8" fill="rgb(var(--color-accent))"/>
+                <circle cx="412" cy="198" r="2.8" fill="rgb(var(--color-secondary-2))"/>
               </g>
             </svg>
           </div>
@@ -15370,69 +15910,86 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (viewKey === 'inbox') {
-        // Brain Dump (Carrom): Tranquil Zen courtyard — slender edge bamboo stalks, concentric raked-sand arcs & calm foothills
+        // Brain Dump (Carrom): Tranquil clay Zen courtyard — puffy bamboo sprigs, sculpted sand terraces & smooth 3D clay river pebbles
         return `
-          <div class="absolute inset-x-0 top-0 h-[126px] overflow-hidden">
-            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Soft sky mist ribbons -->
-              <rect x="74" y="26" width="102" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
-              <rect x="382" y="34" width="108" height="7.5" rx="3.75" fill="rgb(var(--color-cardbg))" opacity="0.44"/>
-              <!-- Overhanging bamboo leaf sprigs anchored to side edges -->
-              <g fill="rgb(var(--color-cardbg))" opacity="0.58">
-                <path d="M-4 22 Q28 24 58 40" stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-                <ellipse cx="32" cy="22" rx="15" ry="4" transform="rotate(-14 32 22)"/>
-                <ellipse cx="48" cy="38" rx="14" ry="3.8" transform="rotate(26 48 38)"/>
-                <path d="M564 20 Q532 24 502 40" stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-                <ellipse cx="528" cy="20" rx="15" ry="4" transform="rotate(14 528 20)"/>
-                <ellipse cx="512" cy="36" rx="14" ry="3.8" transform="rotate(-26 512 36)"/>
+          <div class="absolute inset-x-0 top-0 h-[126px] lg:h-auto lg:aspect-[560/126] overflow-hidden">
+            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Puffy clay sky mist capsules -->
+              <g class="clay-cloud" fill="url(#clay-cloud-${uid}-top)" opacity="0.48">
+                <rect x="74" y="24" width="102" height="10.5" rx="5.25"/>
+                <circle cx="106" cy="23" r="7.5"/>
+                <circle cx="132" cy="24" r="6.5"/>
+                <rect x="382" y="32" width="108" height="10.5" rx="5.25"/>
+                <circle cx="416" cy="31" r="7.8"/>
+                <circle cx="444" cy="32" r="6.8"/>
+              </g>
+              <!-- Overhanging puffy clay bamboo leaf sprigs anchored to side edges -->
+              <g class="clay-foliage" fill="url(#clay-foliage-far-${uid}-top)" opacity="0.64">
+                <path d="M-4 22 Q28 24 58 40" stroke="rgb(var(--color-cardbg))" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <ellipse cx="32" cy="22" rx="15.5" ry="4.8" transform="rotate(-14 32 22)"/>
+                <ellipse cx="48" cy="38" rx="14.5" ry="4.5" transform="rotate(26 48 38)"/>
+                <path d="M564 20 Q532 24 502 40" stroke="rgb(var(--color-cardbg))" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <ellipse cx="528" cy="20" rx="15.5" ry="4.8" transform="rotate(14 528 20)"/>
+                <ellipse cx="512" cy="36" rx="14.5" ry="4.5" transform="rotate(-26 512 36)"/>
               </g>
               <!-- Subtle zen circle arc watermark in upper sky -->
-              <circle cx="280" cy="48" r="30" fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.28"/>
+              <circle cx="280" cy="48" r="30" fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.30"/>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Distant serene garden hills -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Distant sculpted clay garden hills -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 166 C66 136 164 152 262 186 C356 218 446 166 534 146 C552 142 568 144 580 152 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.54"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.64"
               />
-              <!-- Slender left & right bamboo stalks rooted into lower garden bank -->
-              <g stroke="rgb(var(--color-pillbg))" stroke-width="3.2" stroke-linecap="round" opacity="0.62">
+              <!-- Rounded clay bamboo stalks & puffy leaves rooted into lower garden bank -->
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="3.8" stroke-linecap="round" opacity="0.68">
                 <line x1="42" y1="258" x2="36" y2="96"/>
                 <line x1="60" y1="258" x2="66" y2="122"/>
                 <line x1="518" y1="258" x2="524" y2="94"/>
                 <line x1="498" y1="258" x2="492" y2="126"/>
               </g>
-              <g fill="rgb(var(--color-pillbg))" opacity="0.56">
-                <ellipse cx="52" cy="116" rx="13" ry="3.6" transform="rotate(-22 52 116)"/>
-                <ellipse cx="80" cy="144" rx="12" ry="3.4" transform="rotate(18 80 144)"/>
-                <ellipse cx="508" cy="114" rx="13" ry="3.6" transform="rotate(22 508 114)"/>
-                <ellipse cx="478" cy="146" rx="12" ry="3.4" transform="rotate(-18 478 146)"/>
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.66">
+                <ellipse cx="52" cy="116" rx="13.5" ry="4.4" transform="rotate(-22 52 116)"/>
+                <ellipse cx="80" cy="144" rx="12.5" ry="4.2" transform="rotate(18 80 144)"/>
+                <ellipse cx="508" cy="114" rx="13.5" ry="4.4" transform="rotate(22 508 114)"/>
+                <ellipse cx="478" cy="146" rx="12.5" ry="4.2" transform="rotate(-18 478 146)"/>
               </g>
-              <!-- Mid Zen sand terrace -->
+              <!-- Mid sculpted clay Zen sand terrace -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 202 C82 182 182 204 280 220 C378 236 478 190 580 198 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.95"
               />
-              <!-- Delicate concentric raked Zen sand ripple arcs -->
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.4" stroke-linecap="round" opacity="0.42">
+              <!-- Delicate concentric raked Zen sand clay grooves -->
+              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.6" stroke-linecap="round" opacity="0.46">
                 <path d="M126 244 Q280 218 434 244"/>
                 <path d="M98 258 Q280 232 462 258"/>
                 <path d="M158 272 Q280 250 402 272"/>
               </g>
-              <!-- Foreground smooth river-stone mounds -->
+              <!-- Foreground sculpted river-stone clay mounds -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 236 C56 218 124 234 196 258 C272 280 356 276 426 254 C488 234 538 224 580 238 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.60"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.70"
               />
-              <!-- Quiet glowing amber/accent pebbles -->
-              <g opacity="0.38">
-                <circle cx="114" cy="226" r="2.4" fill="rgb(var(--color-accent))"/>
-                <circle cx="446" cy="224" r="2.4" fill="rgb(var(--color-secondary-2))"/>
+              <!-- Smooth 3D clay river pebbles -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.72">
+                <ellipse cx="102" cy="232" rx="11" ry="6.5" transform="rotate(-8 102 232)"/>
+                <ellipse cx="118" cy="236" rx="7.5" ry="4.8" transform="rotate(6 118 236)"/>
+                <ellipse cx="458" cy="230" rx="11" ry="6.5" transform="rotate(8 458 230)"/>
+                <ellipse cx="442" cy="235" rx="7.5" ry="4.8" transform="rotate(-6 442 235)"/>
+              </g>
+              <g class="clay-foliage" opacity="0.46">
+                <circle cx="114" cy="225" r="2.8" fill="rgb(var(--color-accent))"/>
+                <circle cx="446" cy="223" r="2.8" fill="rgb(var(--color-secondary-2))"/>
               </g>
             </svg>
           </div>
@@ -15440,69 +15997,61 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (viewKey === 'habit') {
-        // Habits: Rising terraced botanical hills, sprouting saplings & uplifting gliding birds for steady daily rhythm
+        // Habits: Sculpted 3D clay terraced botanical hills, puffy grove trees & sprouting saplings along the bottom edge (top card area kept clean)
         return `
-          <div class="absolute inset-x-0 top-0 h-[120px] overflow-hidden">
-            <svg viewBox="0 0 560 120" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Soft rising sun glow in upper right -->
-              <circle cx="468" cy="26" r="64" fill="rgb(var(--color-accent))" opacity="0.045"/>
-              <circle cx="468" cy="26" r="34" fill="rgb(var(--color-accent))" opacity="0.08"/>
-              <!-- Soft drifting sky ribbons -->
-              <rect x="46" y="28" width="96" height="8" rx="4" fill="rgb(var(--color-cardbg))" opacity="0.46"/>
-              <rect x="164" y="44" width="60" height="6" rx="3" fill="rgb(var(--color-pillbg))" opacity="0.34"/>
-              <!-- Ascending morning birds -->
-              <g fill="none" stroke="rgb(var(--color-borderline))" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.52">
-                <path d="M292 42 Q298 36 304 41 Q310 36 316 42"/>
-                <path d="M332 30 Q337 25 342 29 Q347 25 352 30"/>
-                <path d="M366 44 Q370 40 374 43 Q378 40 382 44"/>
-              </g>
-            </svg>
-          </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Far rising terrace hills -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Far rising sculpted clay terrace hills -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 172 C68 144 156 154 246 176 C336 198 424 148 512 126 C540 120 564 124 580 132 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.56"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Rounded grove trees stepping upward along the slopes -->
-              <g fill="rgb(var(--color-pillbg))" opacity="0.68">
-                <rect x="74" y="150" width="4.5" height="84" rx="2.25"/>
-                <path d="M76 106 C92 106 101 124 97 142 C94 154 86 160 76 160 C66 160 58 154 55 142 C51 124 60 106 76 106 Z"/>
-                <rect x="120" y="164" width="3.8" height="72" rx="1.9"/>
-                <path d="M122 132 C133 132 139 144 136 157 C134 166 129 170 122 170 C115 170 110 166 108 157 C105 144 111 132 122 132 Z"/>
-                <rect x="466" y="128" width="5.2" height="104" rx="2.6"/>
-                <path d="M469 78 C488 78 498 98 494 119 C490 133 481 140 469 140 C457 140 448 133 444 119 C440 98 450 78 469 78 Z"/>
-                <rect x="422" y="146" width="4.4" height="88" rx="2.2"/>
-                <path d="M424 104 C438 104 446 120 442 137 C439 148 432 154 424 154 C416 154 409 148 406 137 C402 120 410 104 424 104 Z"/>
+              <!-- Puffy rounded 3D clay grove trees stepping upward along the slopes -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.78">
+                <rect x="73.5" y="150" width="5.5" height="84" rx="2.75"/>
+                <path d="M76 104 C93 104 103 123 98 142 C95 154 86 161 76 161 C66 161 57 154 54 142 C49 123 59 104 76 104 Z"/>
+                <circle cx="64" cy="136" r="13"/>
+                <circle cx="88" cy="138" r="12.5"/>
+                <rect x="119.5" y="164" width="4.6" height="72" rx="2.3"/>
+                <path d="M122 130 C134 130 141 143 137 157 C135 166 129 171 122 171 C115 171 109 166 107 157 C103 143 110 130 122 130 Z"/>
+                <rect x="465.5" y="128" width="6" height="104" rx="3"/>
+                <path d="M469 76 C489 76 500 97 495 119 C491 133 481 141 469 141 C457 141 447 133 443 119 C438 97 449 76 469 76 Z"/>
+                <circle cx="455" cy="112" r="14.5"/>
+                <circle cx="483" cy="114" r="14"/>
+                <rect x="421.5" y="146" width="5.2" height="88" rx="2.6"/>
+                <path d="M424 102 C439 102 448 119 443 137 C440 148 432 155 424 155 C416 155 408 148 405 137 C400 119 409 102 424 102 Z"/>
               </g>
-              <!-- Mid stepped rhythm meadow -->
+              <!-- Mid sculpted clay stepped rhythm meadow -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 198 C76 176 166 196 262 216 C356 236 446 184 532 168 C554 164 568 166 580 174 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.95"
               />
-              <!-- Foreground botanical mounds -->
+              <!-- Foreground sculpted clay botanical mounds -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 230 C64 210 148 228 242 248 C344 268 446 218 580 228 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.62"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.72"
               />
-              <!-- Sprouting habit saplings rooted cleanly into foreground mounds -->
-              <g fill="rgb(var(--color-borderline))" opacity="0.58">
-                <rect x="167" y="238" width="2.2" height="22" rx="1"/>
+              <!-- Puffy sprouting habit clay saplings rooted cleanly into foreground mounds -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.68">
+                <rect x="166.8" y="238" width="2.6" height="22" rx="1.3"/>
                 <path d="M166 244 C155 234 149 224 155 218 C164 218 170 228 168 244 Z"/>
                 <path d="M170 244 C180 235 188 232 188 223 C179 223 172 232 170 244 Z"/>
-                <rect x="389" y="236" width="2.2" height="22" rx="1"/>
+                <rect x="388.8" y="236" width="2.6" height="22" rx="1.3"/>
                 <path d="M388 242 C377 232 371 222 377 216 C386 216 392 226 390 242 Z"/>
                 <path d="M392 242 C402 233 410 230 410 221 C401 221 394 230 392 242 Z"/>
               </g>
-              <!-- Subtle bloom sparks -->
-              <g opacity="0.38">
-                <circle cx="168" cy="215" r="2.4" fill="rgb(var(--color-accent))"/>
-                <circle cx="390" cy="213" r="2.4" fill="rgb(var(--color-secondary-2))"/>
-                <circle cx="282" cy="236" r="2" fill="rgb(var(--color-secondary-1))"/>
+              <!-- Subtle clay bloom sparks -->
+              <g class="clay-foliage" opacity="0.46">
+                <circle cx="168" cy="214" r="2.8" fill="rgb(var(--color-accent))"/>
+                <circle cx="390" cy="212" r="2.8" fill="rgb(var(--color-secondary-2))"/>
+                <circle cx="282" cy="236" r="2.4" fill="rgb(var(--color-secondary-1))"/>
               </g>
             </svg>
           </div>
@@ -15510,34 +16059,43 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (viewKey === 'journal') {
-        // Journal: Reflective twilight lake & weeping fronds, calm water ripples, crescent/star glints
+        // Journal: Sculpted clay twilight lake & puffy weeping fronds, capsule water ripples, clay crescent & star glints
         return `
-          <div class="absolute inset-x-0 top-0 h-[126px] overflow-hidden">
-            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="w-full h-full block">
-              <!-- Delicate overhanging willow strands on outer edges -->
-              <g stroke="rgb(var(--color-cardbg))" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.54">
+          <div class="absolute inset-x-0 top-0 h-[126px] lg:h-auto lg:aspect-[560/126] overflow-hidden">
+            <svg viewBox="0 0 560 126" preserveAspectRatio="xMidYMin slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(`${uid}-top`)}
+              <!-- Delicate overhanging clay willow strands on outer edges -->
+              <g stroke="rgb(var(--color-cardbg))" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.58">
                 <path d="M38 -2 Q36 34 42 70"/>
                 <path d="M56 -2 Q58 28 52 58"/>
                 <path d="M522 -2 Q524 34 518 70"/>
                 <path d="M504 -2 Q502 28 508 58"/>
               </g>
-              <!-- Quiet crescent glint & distant stars -->
-              <path d="M452 24 A13 13 0 1 0 460 45 A10 10 0 1 1 452 24 Z" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
-              <path d="M124 28 L125.6 32.2 L129.8 33.8 L125.6 35.4 L124 39.6 L122.4 35.4 L118.2 33.8 L122.4 32.2 Z" fill="rgb(var(--color-accent))" opacity="0.28"/>
-              <circle cx="176" cy="40" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
-              <circle cx="392" cy="34" r="1.5" fill="rgb(var(--color-primarytext))" opacity="0.18"/>
+              <!-- Sculpted clay crescent glint & distant stars -->
+              <path class="clay-orb" d="M452 24 A13 13 0 1 0 460 45 A10 10 0 1 1 452 24 Z" fill="url(#clay-orb-${uid}-top)" opacity="0.30"/>
+              <path d="M124 28 L125.6 32.2 L129.8 33.8 L125.6 35.4 L124 39.6 L122.4 35.4 L118.2 33.8 L122.4 32.2 Z" fill="rgb(var(--color-accent))" opacity="0.32"/>
+              <circle cx="176" cy="40" r="1.8" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
+              <circle cx="392" cy="34" r="1.8" fill="rgb(var(--color-primarytext))" opacity="0.22"/>
             </svg>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] overflow-hidden">
-            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Soft distant valley hills -->
+          <div class="absolute inset-x-0 bottom-0 h-[250px] sm:h-[290px] lg:h-auto lg:aspect-[560/280] overflow-hidden">
+            <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Soft distant sculpted clay valley hills -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 162 C72 138 158 156 244 190 C328 220 416 172 504 148 C534 140 558 144 580 154 L580 280 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.56"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.66"
               />
-              <!-- Lakeside reeds rooted deeply below shore banks -->
-              <g stroke="rgb(var(--color-pillbg))" stroke-width="1.9" stroke-linecap="round" opacity="0.70">
+              <!-- Puffy lakeside clay bushes & reeds rooted deeply below shore banks -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.66">
+                <circle cx="48" cy="184" r="15"/>
+                <circle cx="68" cy="190" r="11.5"/>
+                <circle cx="512" cy="180" r="15"/>
+                <circle cx="492" cy="187" r="11.5"/>
+              </g>
+              <g stroke="rgb(var(--color-pillbg))" stroke-width="2.1" stroke-linecap="round" opacity="0.74">
                 <line x1="94" y1="282" x2="88" y2="174"/>
                 <line x1="110" y1="282" x2="114" y2="186"/>
                 <line x1="126" y1="282" x2="132" y2="198"/>
@@ -15545,33 +16103,35 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <line x1="452" y1="282" x2="456" y2="182"/>
                 <line x1="468" y1="282" x2="474" y2="172"/>
               </g>
-              <g fill="rgb(var(--color-borderline))" opacity="0.56">
-                <rect x="85.8" y="180" width="4.4" height="12.5" rx="2.2" transform="rotate(-6 88 186)"/>
-                <rect x="453.8" y="188" width="4.4" height="12.5" rx="2.2" transform="rotate(5 456 194)"/>
+              <g class="clay-foliage" fill="rgb(var(--color-borderline))" opacity="0.64">
+                <rect x="85.5" y="180" width="5" height="13" rx="2.5" transform="rotate(-6 88 186)"/>
+                <rect x="453.5" y="188" width="5" height="13" rx="2.5" transform="rotate(5 456 194)"/>
               </g>
-              <!-- Mid twilight valley banks -->
+              <!-- Mid sculpted clay twilight valley banks -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 198 C74 176 164 204 242 224 C308 240 374 234 446 206 C496 186 540 180 580 188 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
+                fill="url(#clay-hill-mid-${uid})"
                 opacity="0.95"
               />
-              <!-- Calm reflective mirror pond ripples -->
-              <g fill="rgb(var(--color-secondary-2))" opacity="0.26">
-                <rect x="218" y="242" width="124" height="3" rx="1.5"/>
-                <rect x="246" y="253" width="68" height="2.4" rx="1.2"/>
+              <!-- Calm reflective mirror pond clay capsule ripples -->
+              <g class="clay-cloud" fill="rgb(var(--color-secondary-2))" opacity="0.30">
+                <rect x="218" y="242" width="124" height="3.6" rx="1.8"/>
+                <rect x="246" y="253" width="68" height="3" rx="1.5"/>
               </g>
-              <rect x="200" y="263" width="160" height="2.2" rx="1.1" fill="rgb(var(--color-secondary-1))" opacity="0.22"/>
-              <!-- Foreground banks -->
+              <rect x="200" y="263" width="160" height="2.6" rx="1.3" fill="rgb(var(--color-secondary-1))" opacity="0.26"/>
+              <!-- Foreground sculpted clay banks -->
               <path
+                class="clay-hill"
                 d="M-20 280 L-20 236 C64 220 132 238 198 260 C256 278 322 278 380 260 C446 238 512 222 580 234 L580 280 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.60"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.70"
               />
               <!-- Soft twilight fireflies -->
               <g>
-                <circle cx="152" cy="186" r="6.5" fill="rgb(var(--color-accent))" opacity="0.10"/><circle cx="152" cy="186" r="1.8" fill="rgb(var(--color-accent))" opacity="0.40"/>
-                <circle cx="408" cy="178" r="6.5" fill="rgb(var(--color-secondary-2))" opacity="0.10"/><circle cx="408" cy="178" r="1.8" fill="rgb(var(--color-secondary-2))" opacity="0.40"/>
-                <circle cx="280" cy="212" r="5.5" fill="rgb(var(--color-secondary-1))" opacity="0.09"/><circle cx="280" cy="212" r="1.6" fill="rgb(var(--color-secondary-1))" opacity="0.34"/>
+                <circle cx="152" cy="186" r="6.5" fill="rgb(var(--color-accent))" opacity="0.11"/><circle cx="152" cy="186" r="2" fill="rgb(var(--color-accent))" opacity="0.44"/>
+                <circle cx="408" cy="178" r="6.5" fill="rgb(var(--color-secondary-2))" opacity="0.11"/><circle cx="408" cy="178" r="2" fill="rgb(var(--color-secondary-2))" opacity="0.44"/>
+                <circle cx="280" cy="212" r="5.5" fill="rgb(var(--color-secondary-1))" opacity="0.10"/><circle cx="280" cy="212" r="1.8" fill="rgb(var(--color-secondary-1))" opacity="0.38"/>
               </g>
             </svg>
           </div>
@@ -15579,64 +16139,81 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       if (viewKey === 'horizon') {
-        // Horizon Goals: Sweeping distant multi-ridge horizon along the bottom edge
+        // Horizon Goals: Sculpted 3D clay multi-ridge mountain domes along the bottom edge (top area kept clean)
         return `
-          <div class="absolute inset-x-0 bottom-0 h-[240px] sm:h-[280px] overflow-hidden">
-            <svg viewBox="0 0 560 270" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-              <!-- Far horizon glow crest -->
-              <circle cx="280" cy="172" r="76" fill="rgb(var(--color-accent))" opacity="0.05"/>
-              <circle cx="280" cy="172" r="40" fill="rgb(var(--color-accent))" opacity="0.09"/>
-              <!-- Far distant range -->
+          <div class="absolute inset-x-0 bottom-0 h-[240px] sm:h-[280px] lg:h-auto lg:aspect-[560/270] overflow-hidden">
+            <svg viewBox="0 0 560 270" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+              ${getClayBackdropDefsSvg(uid)}
+              <!-- Far horizon clay sun-crest glow -->
+              <circle cx="280" cy="172" r="76" fill="rgb(var(--color-accent))" opacity="0.06"/>
+              <circle cx="280" cy="172" r="42" fill="rgb(var(--color-accent))" opacity="0.11"/>
+              <!-- Far sculpted 3D clay mountain domes (replacing sharp jagged polygons) -->
               <path
-                d="M-20 270 L-20 162 L62 126 L154 166 L248 118 L342 160 L448 112 L580 156 L580 270 Z"
-                fill="rgb(var(--color-cardbg))"
-                opacity="0.54"
+                class="clay-hill"
+                d="M-20 270 L-20 162 C18 140 46 122 76 130 C110 140 132 166 168 156 C204 146 232 114 268 118 C304 122 328 158 364 150 C402 142 432 108 470 116 C508 124 544 146 580 156 L580 270 Z"
+                fill="url(#clay-hill-far-${uid})"
+                opacity="0.64"
               />
-              <!-- Mid sweeping ridge -->
+              <!-- Puffy clay foothills foliage -->
+              <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.66">
+                <circle cx="54" cy="176" r="13.5"/>
+                <circle cx="72" cy="181" r="10.5"/>
+                <circle cx="504" cy="168" r="14"/>
+                <circle cx="484" cy="174" r="11"/>
+              </g>
+              <!-- Mid sweeping sculpted clay ridge -->
               <path
+                class="clay-hill"
                 d="M-20 270 L-20 192 C76 168 172 192 280 208 C386 222 480 174 580 184 L580 270 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
-                opacity="0.94"
+                fill="url(#clay-hill-mid-${uid})"
+                opacity="0.95"
               />
-              <!-- Foreground terrace -->
+              <!-- Foreground sculpted clay terrace -->
               <path
+                class="clay-hill"
                 d="M-20 270 L-20 228 C82 210 184 228 280 242 C378 256 476 212 580 226 L580 270 Z"
-                fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-                opacity="0.60"
+                fill="url(#clay-hill-near-${uid})"
+                opacity="0.70"
               />
             </svg>
           </div>
         `;
       }
 
-      // Profile & Sub-views: Calm grounded foothills along the bottom edge
+      // Profile & Sub-views: Calm grounded sculpted 3D clay foothills & puffy clay pines along the bottom edge (top area kept clean)
       return `
-        <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] overflow-hidden">
-          <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="w-full h-full block">
-            <!-- Far observatory ridge -->
+        <div class="absolute inset-x-0 bottom-0 h-[230px] sm:h-[265px] lg:h-auto lg:aspect-[560/260] overflow-hidden">
+          <svg viewBox="0 0 560 260" preserveAspectRatio="xMidYMax slice" class="clay-backdrop-svg w-full h-full block">
+            ${getClayBackdropDefsSvg(uid)}
+            <!-- Far sculpted clay observatory ridge -->
             <path
+              class="clay-hill"
               d="M-20 260 L-20 158 C70 132 162 146 252 178 C342 208 432 154 522 134 C546 128 566 132 580 142 L580 260 Z"
-              fill="rgb(var(--color-cardbg))"
-              opacity="0.54"
+              fill="url(#clay-hill-far-${uid})"
+              opacity="0.64"
             />
-            <!-- Slender pines along outer edges -->
-            <g fill="rgb(var(--color-pillbg))" opacity="0.62">
-              <polygon points="56,124 38,226 74,226"/>
-              <polygon points="56,104 44,158 68,158"/>
-              <polygon points="502,118 484,224 520,224"/>
-              <polygon points="502,98 490,152 514,152"/>
+            <!-- Puffy sculpted 3D clay pines along outer edges (replacing sharp triangles) -->
+            <g class="clay-foliage" fill="url(#clay-foliage-${uid})" opacity="0.72">
+              <rect x="53" y="152" width="6" height="74" rx="3"/>
+              <path d="M56 100 C68 100 76 120 71 136 C67 144 62 148 56 148 C50 148 45 144 41 136 C36 120 44 100 56 100 Z"/>
+              <path d="M56 122 C71 122 80 148 75 168 C71 178 64 182 56 182 C48 182 41 178 37 168 C32 148 41 122 56 122 Z"/>
+              <rect x="499" y="146" width="6" height="78" rx="3"/>
+              <path d="M502 94 C514 94 522 114 517 130 C513 138 508 142 502 142 C496 142 491 138 487 130 C482 114 490 94 502 94 Z"/>
+              <path d="M502 116 C517 116 526 142 521 162 C517 172 510 176 502 176 C494 176 487 172 483 162 C478 142 487 116 502 116 Z"/>
             </g>
-            <!-- Mid meadow horizon -->
+            <!-- Mid sculpted clay meadow horizon -->
             <path
+              class="clay-hill"
               d="M-20 260 L-20 192 C78 172 174 196 272 214 C370 232 470 184 580 190 L580 260 Z"
-              fill="color-mix(in srgb, rgb(var(--color-secondary-1)) 8%, rgb(var(--color-cardbg)))"
-              opacity="0.94"
+              fill="url(#clay-hill-mid-${uid})"
+              opacity="0.95"
             />
-            <!-- Foreground matte mounds -->
+            <!-- Foreground sculpted matte clay mounds -->
             <path
+              class="clay-hill"
               d="M-20 260 L-20 226 C74 208 168 226 266 244 C368 260 472 214 580 226 L580 260 Z"
-              fill="color-mix(in srgb, rgb(var(--color-secondary-2)) 10%, rgb(var(--color-pillbg)))"
-              opacity="0.58"
+              fill="url(#clay-hill-near-${uid})"
+              opacity="0.68"
             />
           </svg>
         </div>
@@ -26720,16 +27297,49 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (modalEl) modalEl.classList.toggle('hidden', !(showFab && state.promptAddModalOpen));
     }
 
-    function openPromptAddModal(editIdx = null) {
+    function ensurePromptGroupsIntegrity() {
+      if (!Array.isArray(state.promptGroups)) state.promptGroups = [];
+      if (!Array.isArray(state.promptGroupIds)) state.promptGroupIds = [];
+      const validIds = new Set(state.promptGroups.map((g) => String(g.id)));
+      while (state.promptGroupIds.length < state.journalPrompts.length) {
+        state.promptGroupIds.push(null);
+      }
+      if (state.promptGroupIds.length > state.journalPrompts.length) {
+        state.promptGroupIds.length = state.journalPrompts.length;
+      }
+      for (let i = 0; i < state.promptGroupIds.length; i++) {
+        const gid = state.promptGroupIds[i];
+        if (!gid || !validIds.has(String(gid))) {
+          state.promptGroupIds[i] = null;
+        }
+      }
+    }
+
+    function openPromptAddModal(editIdx = null, preselectedGroupId = null) {
+      ensurePromptGroupsIntegrity();
       state.editingPromptIndex = typeof editIdx === 'number' && editIdx >= 0 && editIdx < state.journalPrompts.length ? editIdx : null;
       state.promptAddModalOpen = true;
       const titleEl = document.getElementById('prompt-modal-title');
       const submitEl = document.getElementById('prompt-modal-submit-btn');
       const inputEl = document.getElementById('new-prompt-input');
+      const groupSelectEl = document.getElementById('new-prompt-group-select');
       const isEditing = state.editingPromptIndex !== null;
+      const activeGroupId = isEditing
+        ? state.promptGroupIds[state.editingPromptIndex] || ''
+        : preselectedGroupId && state.promptGroups.some((g) => g.id === preselectedGroupId)
+          ? preselectedGroupId
+          : '';
+      state.promptModalGroupId = activeGroupId || null;
       if (titleEl) titleEl.textContent = isEditing ? 'Edit Reflection Prompt' : 'Add Reflection Prompt';
       if (submitEl) submitEl.textContent = isEditing ? 'Save Changes' : 'Add Prompt';
       if (inputEl) inputEl.value = isEditing ? state.journalPrompts[state.editingPromptIndex] || '' : '';
+      if (groupSelectEl) {
+        groupSelectEl.innerHTML = [
+          `<option value="">Ungrouped</option>`,
+          ...state.promptGroups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`),
+        ].join('');
+        groupSelectEl.value = activeGroupId;
+      }
       syncPromptsFabVisibility();
       setTimeout(() => document.getElementById('new-prompt-input')?.focus(), 40);
     }
@@ -26737,6 +27347,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function closePromptAddModal() {
       state.promptAddModalOpen = false;
       state.editingPromptIndex = null;
+      state.promptModalGroupId = null;
       syncPromptsFabVisibility();
     }
 
@@ -28812,11 +29423,133 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderGlobalTopicsGraphView();
     }
 
+    function handleTopicsSearchInput(val) {
+      state.topicsSearchQuery = typeof val === 'string' ? val : '';
+      const clearBtn = document.getElementById('topics-search-clear-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.topicsSearchQuery.trim());
+      renderProfileTopics();
+    }
+
+    function clearTopicsSearch() {
+      state.topicsSearchQuery = '';
+      const inputEl = document.getElementById('topics-search-input');
+      if (inputEl) inputEl.value = '';
+      const clearBtn = document.getElementById('topics-search-clear-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderProfileTopics();
+    }
+
+    function collectMatchingSubtopicsForTopic(rootTopic, queryLower) {
+      if (!queryLower) return [];
+      const matches = [];
+      const walk = (branches, pathIds, trailTitles) => {
+        if (!Array.isArray(branches)) return;
+        branches.forEach((b) => {
+          if (!b) return;
+          const nextPathIds = [...pathIds, b.id];
+          const nextTrail = [...trailTitles, b.title || 'Untitled'];
+          const titleLower = String(b.title || '').toLowerCase();
+          if (titleLower.includes(queryLower)) {
+            const pathKey = nextPathIds.map((id) => String(id)).join('>');
+            const stats = computeTopicStats(b, pathKey);
+            matches.push({
+              node: b,
+              rootTopic,
+              pathKey,
+              parentTrail: trailTitles.join(' › '),
+              depth: nextPathIds.length - 1,
+              stats,
+            });
+          }
+          if (Array.isArray(b.branches) && b.branches.length > 0) {
+            walk(b.branches, nextPathIds, nextTrail);
+          }
+        });
+      };
+      walk(rootTopic.branches, [rootTopic.id], [rootTopic.title || 'Topic']);
+      return matches;
+    }
+
+    function renderTopicsSearchGraphQuickResults(queryLower, areaFilteredTopics) {
+      const boxEl = document.getElementById('topics-search-graph-results');
+      if (!boxEl) return;
+      if (!queryLower) {
+        boxEl.classList.add('hidden');
+        boxEl.innerHTML = '';
+        return;
+      }
+      const items = [];
+      areaFilteredTopics.forEach((topic) => {
+        if (String(topic.title || '').toLowerCase().includes(queryLower)) {
+          const pathKey = String(topic.id);
+          const stats = computeTopicStats(topic, pathKey);
+          items.push({
+            title: topic.title,
+            trail: `${topic.lifeArea} · Root Topic`,
+            pathKey,
+            stats,
+          });
+        }
+        const subMatches = collectMatchingSubtopicsForTopic(topic, queryLower);
+        subMatches.forEach((m) => {
+          items.push({
+            title: m.node.title,
+            trail: `${topic.lifeArea} · ${m.parentTrail}`,
+            pathKey: m.pathKey,
+            stats: m.stats,
+          });
+        });
+      });
+
+      boxEl.classList.remove('hidden');
+      if (items.length === 0) {
+        boxEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-4 text-center space-y-1">
+            <p class="text-xs font-semibold text-primarytext">No matching topics or sub-topics</p>
+            <button type="button" onclick="clearTopicsSearch()" class="text-[11px] font-semibold text-coral hover:underline">Clear search</button>
+          </div>
+        `;
+        return;
+      }
+      boxEl.innerHTML = `
+        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+          ${items
+            .map((item) => {
+              const levelColor = item.stats.isMaxLevel ? 'text-lime' : 'text-coral';
+              return `
+                <button
+                  type="button"
+                  onclick="openTopicByPathKey('${escapeHtml(item.pathKey)}')"
+                  class="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-pillbg/40 transition"
+                >
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-primarytext truncate">${escapeHtml(item.title)}</p>
+                    <p class="text-[11px] text-secondarytext truncate">${escapeHtml(item.trail)}</p>
+                  </div>
+                  <span class="text-[11px] font-semibold ${levelColor} tabular-nums flex-shrink-0">
+                    L${item.stats.level}${item.stats.isMaxLevel ? ' · MAX' : ` · ${item.stats.levelProgressPct}%`}
+                  </span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
     function renderProfileTopics() {
       const listViewEl = document.getElementById('profile-topics-list-view');
       const detailViewEl = document.getElementById('profile-topic-detail-view');
       const listEl = document.getElementById('profile-topics-list');
       const globalGraphEl = document.getElementById('profile-topics-global-graph');
+      const searchInputEl = document.getElementById('topics-search-input');
+      const searchClearBtn = document.getElementById('topics-search-clear-btn');
+      if (searchInputEl && searchInputEl.value !== (state.topicsSearchQuery || '')) {
+        searchInputEl.value = state.topicsSearchQuery || '';
+      }
+      if (searchClearBtn) {
+        searchClearBtn.classList.toggle('hidden', !(state.topicsSearchQuery || '').trim());
+      }
 
       state.topics.forEach((t) => ensureTopicSkillData(t));
       state.topicLinks = ProgLogic.sanitizeTopicLinks(state.topics, state.topicLinks);
@@ -28848,10 +29581,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       renderTopicsListHeaderControls();
 
+      const areaFilteredTopics =
+        state.activeTopicAreaFilter === 'All'
+          ? state.topics
+          : state.topics.filter((t) => t.lifeArea === state.activeTopicAreaFilter);
+      const queryLower = (state.topicsSearchQuery || '').trim().toLowerCase();
+
       if (listEl) listEl.classList.toggle('hidden', isGraphMode);
       if (globalGraphEl) globalGraphEl.classList.toggle('hidden', !isGraphMode);
 
       if (isGraphMode) {
+        renderTopicsSearchGraphQuickResults(queryLower, areaFilteredTopics);
         renderGlobalTopicsGraphView();
         if (activeNode && ctx) {
           renderTopicDetailView(activeNode, ctx.chain, { skipGlobalGraphSync: true });
@@ -28860,16 +29600,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         }
         return;
       }
+      renderTopicsSearchGraphQuickResults('', []);
       destroyObsidianLocalGraph();
       destroyObsidianGlobalGraph();
 
       if (!listEl) return;
-      const filteredTopics =
-        state.activeTopicAreaFilter === 'All'
-          ? state.topics
-          : state.topics.filter((t) => t.lifeArea === state.activeTopicAreaFilter);
 
-      if (filteredTopics.length === 0) {
+      if (areaFilteredTopics.length === 0 && !queryLower) {
         listEl.innerHTML = `
           <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
             <p class="font-display text-sm font-bold text-primarytext">No topics in ${escapeHtml(state.activeTopicAreaFilter)}</p>
@@ -28879,11 +29616,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return;
       }
 
-      const sorted = [...filteredTopics].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || a.id - b.id);
+      const sorted = [...areaFilteredTopics].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || a.id - b.id);
+      const topicBlocks = [];
+      sorted.forEach((topic) => {
+        const rootMatches = !queryLower || String(topic.title || '').toLowerCase().includes(queryLower);
+        const subMatches = queryLower ? collectMatchingSubtopicsForTopic(topic, queryLower) : [];
+        if (rootMatches || subMatches.length > 0) {
+          topicBlocks.push({ topic, rootMatches, subMatches });
+        }
+      });
+
+      if (topicBlocks.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-2">
+            <p class="font-display text-sm font-bold text-primarytext">No matching topics or sub-topics</p>
+            <p class="text-xs text-secondarytext">No skill trees matched "${escapeHtml((state.topicsSearchQuery || '').trim())}".</p>
+            <button type="button" onclick="clearTopicsSearch()" class="tactile-btn inline-flex items-center px-3 py-1.5 rounded-xl bg-pillbg text-xs font-semibold text-coral hover:bg-coral hover:text-onaccent transition">Clear search</button>
+          </div>
+        `;
+        return;
+      }
+
       listEl.innerHTML = `
         <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
-          ${sorted
-            .map((topic) => {
+          ${topicBlocks
+            .map(({ topic, subMatches }) => {
               const stats = computeTopicStats(topic, String(topic.id));
               const barPct = stats.isMaxLevel ? 100 : stats.levelProgressPct;
               const levelColor = stats.isMaxLevel ? 'text-lime' : 'text-coral';
@@ -28896,6 +29653,42 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 stats.createdAtLabel ? `Created ${stats.createdAtLabel}` : null,
                 topic.pinned ? 'Pinned' : null,
               ].filter(Boolean);
+
+              const subMatchesHtml =
+                subMatches.length > 0
+                  ? `
+                    <div class="pt-2 mt-2 border-t border-borderline/50 space-y-1" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                      <p class="text-[10px] font-semibold uppercase tracking-wider text-mutedtext px-1">Matching Sub-Topics</p>
+                      ${subMatches
+                        .map((m) => {
+                          const subLevelColor = m.stats.isMaxLevel ? 'text-lime' : 'text-coral';
+                          return `
+                            <button
+                              type="button"
+                              onclick="openTopicByPathKey('${escapeHtml(m.pathKey)}')"
+                              class="tactile-btn w-full px-2.5 py-2 rounded-xl bg-pillbg/55 hover:bg-pillbg flex items-center justify-between gap-2.5 text-left transition"
+                            >
+                              <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-coral flex-shrink-0"></span>
+                                  <p class="text-xs font-bold text-primarytext truncate">${escapeHtml(m.node.title)}</p>
+                                </div>
+                                <p class="text-[11px] text-secondarytext truncate pl-3">${escapeHtml(m.parentTrail)}</p>
+                              </div>
+                              <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="text-[11px] font-semibold ${subLevelColor} tabular-nums">
+                                  L${m.stats.level}${m.stats.isMaxLevel ? ' · MAX' : ` · ${m.stats.levelProgressPct}%`}
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-mutedtext" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                              </div>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  `
+                  : '';
+
               return `
                 <div
                   data-topic-card-id="${topic.id}"
@@ -28937,6 +29730,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
                     <div class="h-full rounded-full ${barBg} transition-all duration-300" style="width: ${barPct}%;"></div>
                   </div>
+                  ${subMatchesHtml}
                 </div>
               `;
             })
@@ -32700,82 +33494,341 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       deleteAutomationRule(id);
     }
 
+    function toggleNewPromptGroupForm(forceOpen = null) {
+      state.newPromptGroupFormOpen = typeof forceOpen === 'boolean' ? forceOpen : !state.newPromptGroupFormOpen;
+      const wrap = document.getElementById('new-prompt-group-form-wrap');
+      if (wrap) wrap.classList.toggle('hidden', !state.newPromptGroupFormOpen);
+      if (state.newPromptGroupFormOpen) {
+        setTimeout(() => document.getElementById('new-prompt-group-input')?.focus(), 30);
+      }
+    }
+
+    function handleCreatePromptGroup(e) {
+      e.preventDefault();
+      ensurePromptGroupsIntegrity();
+      const input = document.getElementById('new-prompt-group-input');
+      const name = input ? input.value.trim() : '';
+      if (!name) return;
+      const newGroup = {
+        id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        collapsed: false,
+      };
+      state.promptGroups.push(newGroup);
+      if (input) input.value = '';
+      toggleNewPromptGroupForm(false);
+      renderProfilePrompts();
+      saveState();
+    }
+
+    function togglePromptGroupCollapse(groupId) {
+      ensurePromptGroupsIntegrity();
+      if (groupId === '__ungrouped__') {
+        state.ungroupedPromptsCollapsed = !state.ungroupedPromptsCollapsed;
+      } else {
+        const g = state.promptGroups.find((x) => x.id === groupId);
+        if (g) g.collapsed = !g.collapsed;
+      }
+      renderProfilePrompts();
+      saveState();
+    }
+
+    function startRenamePromptGroup(groupId) {
+      state.renamingPromptGroupId = groupId;
+      renderProfilePrompts();
+      setTimeout(() => {
+        const inp = document.getElementById(`rename-prompt-group-input-${groupId}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }, 30);
+    }
+
+    function cancelRenamePromptGroup() {
+      state.renamingPromptGroupId = null;
+      renderProfilePrompts();
+    }
+
+    function submitRenamePromptGroup(e, groupId) {
+      e.preventDefault();
+      ensurePromptGroupsIntegrity();
+      const inp = document.getElementById(`rename-prompt-group-input-${groupId}`);
+      const nextName = inp ? inp.value.trim() : '';
+      if (nextName) {
+        const g = state.promptGroups.find((x) => x.id === groupId);
+        if (g) g.name = nextName;
+      }
+      state.renamingPromptGroupId = null;
+      renderProfilePrompts();
+      saveState();
+    }
+
+    function deletePromptGroup(groupId) {
+      ensurePromptGroupsIntegrity();
+      state.promptGroups = state.promptGroups.filter((g) => g.id !== groupId);
+      state.promptGroupIds = state.promptGroupIds.map((gid) => (gid === groupId ? null : gid));
+      if (state.renamingPromptGroupId === groupId) state.renamingPromptGroupId = null;
+      renderProfilePrompts();
+      saveState();
+    }
+
+    function renderPromptItemRowHtml({ text, idx }) {
+      return `
+        <div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-pillbg/30 transition">
+          <button
+            type="button"
+            onclick="openPromptAddModal(${idx})"
+            title="Tap to edit prompt or change group"
+            class="min-w-0 flex-1 text-left text-[13.5px] font-medium text-primarytext hover:text-coral leading-relaxed break-words transition"
+          >${escapeHtml(text)}</button>
+
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onclick="useProfilePromptInJournal(${idx})"
+              title="Insert into Journal"
+              class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral/12 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap transition"
+            >Use</button>
+            <button
+              type="button"
+              onclick="removeProfilePrompt(${idx})"
+              title="Remove prompt"
+              aria-label="Remove prompt"
+              class="tactile-btn w-8 h-8 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center flex-shrink-0 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderProfilePrompts() {
+      ensurePromptGroupsIntegrity();
       const listEl = document.getElementById('profile-prompts-list');
       const summaryEl = document.getElementById('prompts-header-summary');
       const searchEl = document.getElementById('prompts-search-input');
       if (!listEl) return;
 
       const totalCount = state.journalPrompts.length;
+      const groupCount = state.promptGroups.length;
       if (summaryEl) {
-        summaryEl.textContent = `${totalCount} ${totalCount === 1 ? 'reflection prompt' : 'reflection prompts'}`;
+        const promptPart = `${totalCount} ${totalCount === 1 ? 'reflection prompt' : 'reflection prompts'}`;
+        const groupPart = groupCount > 0 ? ` · ${groupCount} ${groupCount === 1 ? 'group' : 'groups'}` : '';
+        summaryEl.textContent = `${promptPart}${groupPart}`;
       }
 
       const query = (searchEl?.value || '').trim().toLowerCase();
-      const filtered = state.journalPrompts
-        .map((text, idx) => ({ text, idx }))
-        .filter((item) => !query || item.text.toLowerCase().includes(query));
+      const allItems = state.journalPrompts.map((text, idx) => ({
+        text,
+        idx,
+        groupId: state.promptGroupIds[idx] || null,
+      }));
 
-      if (filtered.length === 0) {
+      if (totalCount === 0 && groupCount === 0) {
         listEl.innerHTML = `
           <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
-            <p class="font-display text-sm font-bold text-primarytext">${totalCount === 0 ? 'No prompts yet' : 'No matching prompts'}</p>
-            <p class="text-xs text-secondarytext">${totalCount === 0 ? 'Tap the + button to save reflection questions for your Journal.' : 'Try a different search term.'}</p>
+            <p class="font-display text-sm font-bold text-primarytext">No prompts yet</p>
+            <p class="text-xs text-secondarytext">Tap the + button to save reflection questions or create a Group above.</p>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = `
-        <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
-          ${filtered
-            .map(
-              ({ text, idx }) => `
-              <div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-pillbg/30 transition">
+      // When no groups exist yet and user hasn't created any, still allow simple flat card or grouped view
+      if (groupCount === 0) {
+        const filtered = allItems.filter((item) => !query || item.text.toLowerCase().includes(query));
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
+              <p class="font-display text-sm font-bold text-primarytext">No matching prompts</p>
+              <p class="text-xs text-secondarytext">Try a different search term.</p>
+            </div>
+          `;
+          return;
+        }
+        listEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl divide-y divide-borderline/60 overflow-hidden">
+            ${filtered.map((item) => renderPromptItemRowHtml(item)).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = [];
+      state.promptGroups.forEach((group) => {
+        const groupMatchesQuery = query && group.name.toLowerCase().includes(query);
+        const memberItems = allItems.filter((item) => item.groupId === group.id);
+        const visibleItems = !query
+          ? memberItems
+          : groupMatchesQuery
+            ? memberItems
+            : memberItems.filter((item) => item.text.toLowerCase().includes(query));
+
+        if (query && !groupMatchesQuery && visibleItems.length === 0) return;
+
+        const isCollapsed = query ? false : Boolean(group.collapsed);
+        const isRenaming = state.renamingPromptGroupId === group.id;
+
+        const headerHtml = isRenaming
+          ? `
+            <div class="px-4 py-2.5 flex items-center gap-2 bg-pillbg/40">
+              <form onsubmit="submitRenamePromptGroup(event, '${escapeHtml(group.id)}')" class="flex-1 flex items-center gap-2">
+                <input
+                  id="rename-prompt-group-input-${escapeHtml(group.id)}"
+                  type="text"
+                  maxlength="48"
+                  value="${escapeHtml(group.name)}"
+                  class="flex-1 min-h-[32px] bg-cardbg border border-borderline focus:border-coral rounded-xl px-2.5 py-1 text-xs font-semibold text-primarytext focus:outline-none"
+                />
+                <button type="submit" class="tactile-btn px-2.5 py-1 rounded-lg bg-coral text-onaccent text-xs font-semibold">Save</button>
+                <button type="button" onclick="cancelRenamePromptGroup()" class="tactile-btn px-2 py-1 rounded-lg text-xs text-secondarytext hover:text-primarytext">Cancel</button>
+              </form>
+            </div>
+          `
+          : `
+            <div class="px-4 py-3 flex items-center justify-between gap-2 bg-pillbg/35 hover:bg-pillbg/55 transition">
+              <button
+                type="button"
+                onclick="togglePromptGroupCollapse('${escapeHtml(group.id)}')"
+                class="min-w-0 flex-1 flex items-center gap-2.5 text-left"
+              >
+                <svg class="w-4 h-4 text-secondarytext flex-shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                </svg>
+                <span class="font-display text-sm font-bold text-primarytext truncate">${escapeHtml(group.name)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline/60 text-[11px] font-semibold text-secondarytext tabular-nums flex-shrink-0">${memberItems.length}</span>
+              </button>
+              <div class="flex items-center gap-1 flex-shrink-0">
                 <button
                   type="button"
-                  onclick="openPromptAddModal(${idx})"
-                  title="Tap to edit prompt"
-                  class="min-w-0 flex-1 text-left text-[13.5px] font-medium text-primarytext hover:text-coral leading-relaxed break-words transition"
-                >${escapeHtml(text)}</button>
-
-                <div class="flex items-center gap-1.5 flex-shrink-0">
-                  <button
-                    type="button"
-                    onclick="useProfilePromptInJournal(${idx})"
-                    title="Insert into Journal"
-                    class="tactile-btn min-h-[36px] px-3 py-1.5 rounded-xl bg-coral/12 hover:bg-coral text-coral hover:text-onaccent text-xs font-semibold whitespace-nowrap transition"
-                  >Use</button>
-                  <button
-                    type="button"
-                    onclick="removeProfilePrompt(${idx})"
-                    title="Remove prompt"
-                    aria-label="Remove prompt"
-                    class="tactile-btn w-9 h-9 rounded-full hover:bg-pillbg text-mutedtext hover:text-coral flex items-center justify-center flex-shrink-0 transition"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                  </button>
-                </div>
+                  onclick="openPromptAddModal(null, '${escapeHtml(group.id)}')"
+                  title="Add prompt to ${escapeHtml(group.name)}"
+                  aria-label="Add prompt to ${escapeHtml(group.name)}"
+                  class="tactile-btn w-7 h-7 rounded-full hover:bg-cardbg text-secondarytext hover:text-coral flex items-center justify-center transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="startRenamePromptGroup('${escapeHtml(group.id)}')"
+                  title="Rename group"
+                  aria-label="Rename group ${escapeHtml(group.name)}"
+                  class="tactile-btn w-7 h-7 rounded-full hover:bg-cardbg text-mutedtext hover:text-primarytext flex items-center justify-center transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="deletePromptGroup('${escapeHtml(group.id)}')"
+                  title="Delete group (moves prompts to Ungrouped)"
+                  aria-label="Delete group ${escapeHtml(group.name)}"
+                  class="tactile-btn w-7 h-7 rounded-full hover:bg-cardbg text-mutedtext hover:text-coral flex items-center justify-center transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
               </div>
-            `
-            )
-            .join('')}
-        </div>
-      `;
+            </div>
+          `;
+
+        const bodyHtml = isCollapsed
+          ? ''
+          : visibleItems.length > 0
+            ? `<div class="divide-y divide-borderline/60 border-t border-borderline/60">${visibleItems.map((item) => renderPromptItemRowHtml(item)).join('')}</div>`
+            : `<div class="px-4 py-3.5 border-t border-borderline/60 flex items-center justify-between gap-2 text-xs text-secondarytext">
+                <span>No prompts in this group yet.</span>
+                <button type="button" onclick="openPromptAddModal(null, '${escapeHtml(group.id)}')" class="font-semibold text-coral hover:underline">+ Add prompt</button>
+              </div>`;
+
+        cardsHtml.push(`
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl overflow-hidden">
+            ${headerHtml}
+            ${bodyHtml}
+          </div>
+        `);
+      });
+
+      const ungroupedItems = allItems.filter((item) => !item.groupId);
+      const visibleUngrouped = !query
+        ? ungroupedItems
+        : 'ungrouped'.includes(query)
+          ? ungroupedItems
+          : ungroupedItems.filter((item) => item.text.toLowerCase().includes(query));
+
+      if (visibleUngrouped.length > 0) {
+        const isUngroupedCollapsed = query ? false : Boolean(state.ungroupedPromptsCollapsed);
+        cardsHtml.push(`
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 flex items-center justify-between gap-2 bg-pillbg/25 hover:bg-pillbg/45 transition">
+              <button
+                type="button"
+                onclick="togglePromptGroupCollapse('__ungrouped__')"
+                class="min-w-0 flex-1 flex items-center gap-2.5 text-left"
+              >
+                <svg class="w-4 h-4 text-secondarytext flex-shrink-0 transition-transform duration-200 ${isUngroupedCollapsed ? '-rotate-90' : 'rotate-0'}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                </svg>
+                <span class="font-display text-sm font-bold text-secondarytext truncate">Ungrouped</span>
+                <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline/60 text-[11px] font-semibold text-secondarytext tabular-nums flex-shrink-0">${ungroupedItems.length}</span>
+              </button>
+              <button
+                type="button"
+                onclick="openPromptAddModal(null, null)"
+                title="Add ungrouped prompt"
+                aria-label="Add ungrouped prompt"
+                class="tactile-btn w-7 h-7 rounded-full hover:bg-cardbg text-secondarytext hover:text-coral flex items-center justify-center transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              </button>
+            </div>
+            ${
+              isUngroupedCollapsed
+                ? ''
+                : `<div class="divide-y divide-borderline/60 border-t border-borderline/60">${visibleUngrouped.map((item) => renderPromptItemRowHtml(item)).join('')}</div>`
+            }
+          </div>
+        `);
+      }
+
+      if (cardsHtml.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl p-6 text-center space-y-1.5">
+            <p class="font-display text-sm font-bold text-primarytext">No matching prompts or groups</p>
+            <p class="text-xs text-secondarytext">Try a different search term.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = cardsHtml.join('');
     }
 
     function handleAddProfilePrompt(e) {
       e.preventDefault();
+      ensurePromptGroupsIntegrity();
       const input = document.getElementById('new-prompt-input');
+      const groupSelect = document.getElementById('new-prompt-group-select');
       const val = input ? input.value.trim() : '';
       if (!val) return;
+      const selectedGroupId =
+        groupSelect && groupSelect.value && state.promptGroups.some((g) => g.id === groupSelect.value)
+          ? groupSelect.value
+          : null;
       if (typeof state.editingPromptIndex === 'number' && state.editingPromptIndex >= 0 && state.editingPromptIndex < state.journalPrompts.length) {
         state.journalPrompts[state.editingPromptIndex] = val;
+        state.promptGroupIds[state.editingPromptIndex] = selectedGroupId;
       } else {
         state.journalPrompts.unshift(val);
+        state.promptGroupIds.unshift(selectedGroupId);
+      }
+      if (selectedGroupId) {
+        const grp = state.promptGroups.find((g) => g.id === selectedGroupId);
+        if (grp) grp.collapsed = false;
       }
       input.value = '';
       state.editingPromptIndex = null;
+      state.promptModalGroupId = null;
       state.promptAddModalOpen = false;
       syncAllProfileFabs();
       syncProfileActionCounts();
@@ -32784,8 +33837,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function removeProfilePrompt(idx) {
+      ensurePromptGroupsIntegrity();
       if (idx < 0 || idx >= state.journalPrompts.length) return;
       state.journalPrompts.splice(idx, 1);
+      state.promptGroupIds.splice(idx, 1);
       syncProfileActionCounts();
       renderProfilePrompts();
       saveState();
@@ -33803,26 +34858,26 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const miniGridHtml = miniCells
         .map((cell) => {
           if (cell.out) {
-            return `<button type="button" onclick="state.desktopMiniCalYear=null; selectCalendarDate('${cell.dateKey}')" class="h-8 rounded-lg text-[11px] text-mutedtext/35 hover:text-secondarytext flex flex-col items-center justify-center tabular-nums">${cell.d}</button>`;
+            return `<button type="button" onclick="state.desktopMiniCalYear=null; selectCalendarDate('${cell.dateKey}')" class="cal-mini-date-btn opacity-40 hover:opacity-80 h-8 rounded-xl text-[11px] text-mutedtext hover:text-secondarytext flex flex-col items-center justify-center tabular-nums"><span class="cal-date-tile is-unselected w-7 h-7 flex items-center justify-center">${cell.d}</span></button>`;
           }
           const isSel = cell.dateKey === selectedKey;
           const isT = cell.dateKey === todayKey;
           const hasTasks = (state.tasks || []).some((t) => isTaskOnDay(t, cell.dateKey));
           const hasDueCp = CalLogic.getCalendarProjectDecorations(state.projects || [], cell.dateKey, todayKey).dueCheckpoints.length > 0;
-          const cellCls = isSel
-            ? 'bg-coral text-onaccent font-bold'
+          const tileCls = isSel
+            ? 'cal-date-tile is-selected bg-coral text-onaccent font-bold'
             : isT
-              ? 'bg-pillbg border border-coral/70 text-coral font-bold'
-              : 'text-primarytext/85 hover:bg-cardbg font-medium';
+              ? 'cal-date-tile is-unselected is-today text-coral font-bold'
+              : 'cal-date-tile is-unselected text-primarytext/90 font-semibold';
           const dotColor = isSel ? 'bg-onaccent/80' : hasDueCp ? 'bg-sky' : 'bg-coral/75';
           return `
             <button
               type="button"
               onclick="selectCalendarDate('${cell.dateKey}')"
-              class="tactile-btn h-8 rounded-lg text-[11px] flex flex-col items-center justify-center relative tabular-nums ${cellCls}"
+              class="cal-mini-date-btn h-8 rounded-xl text-[11px] flex flex-col items-center justify-center relative tabular-nums"
             >
-              <span>${cell.d}</span>
-              ${hasTasks || hasDueCp ? `<span class="w-1 h-1 rounded-full ${dotColor} absolute bottom-1"></span>` : ''}
+              <span class="w-7 h-7 flex items-center justify-center ${tileCls}">${cell.d}</span>
+              ${hasTasks || hasDueCp ? `<span class="w-1 h-1 rounded-full ${dotColor} absolute bottom-0.5 pointer-events-none"></span>` : ''}
             </button>
           `;
         })
