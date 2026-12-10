@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mascot Morphing Phases 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #141414;
+      color: #F5F5F7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    @keyframes bodyOrganicShift {
+      0%   { transform: translate(0px, 0px) scale(1, 1) rotate(0deg); }
+      20%  { transform: translate(-4px, -7px) scale(0.84, 1.18) rotate(-8deg); }
+      48%  { transform: translate(5px, 4px) scale(1.16, 0.86) rotate(7deg); }
+      76%  { transform: translate(-2px, -3px) scale(0.95, 1.05) rotate(-3deg); }
+      100% { transform: translate(0px, 0px) scale(1, 1) rotate(0deg); }
+    }
+
+    @keyframes ghostSheenFlash {
+      0%   { opacity: 0; transform: scale(0.86); }
+      35%  { opacity: 0.72; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.28); }
+    }
+
+    @keyframes botRingRipple {
+      0%   { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+
+    @keyframes botWingFlutter {
+      0%, 100% { transform: scaleX(1) rotate(0deg); }
+      50%      { transform: scaleX(0.58) rotate(-7deg); }
+    }
+
+    @keyframes botWingBuzz {
+      0%, 100% { transform: scaleX(1) translateY(0px); }
+      50%      { transform: scaleX(0.50) translateY(-1.5px); }
+    }
+
+    @keyframes botEyeBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95%           { transform: scaleY(0.1); }
+    }
+
+    @keyframes botAuraBreathe {
+      0%, 100% { opacity: 0.34; transform: scale(0.94); }
+      50%      { opacity: 0.68; transform: scale(1.06); }
+    }
+
+    @keyframes botAntennaBob {
+      0%, 100% { transform: rotate(0deg); }
+      35%      { transform: rotate(-7deg); }
+      70%      { transform: rotate(6deg); }
+    }
+
+    .body-organic-shift {
+      transform-origin: 32px 28px;
+      animation: bodyOrganicShift 0.78s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ghost-sheen-burst {
+      transform-origin: 32px 28px;
+      animation: ghostSheenFlash 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    .bot-antenna-original {
+      transform-origin: 32px 15px;
+      animation: botAntennaBob 4.2s ease-in-out infinite;
+    }
+
+    .bot-morph-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      border: 2px solid var(--phase-color, #81C953);
+      pointer-events: none;
+      animation: botRingRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bot-wing-butterfly {
+      transform-origin: 32px 27px;
+      animation: botWingFlutter 0.72s ease-in-out infinite;
+    }
+
+    .bot-wing-bee {
+      transform-origin: 32px 25px;
+      animation: botWingBuzz 0.14s linear infinite;
+    }
+
+    .bot-aura {
+      transform-origin: 32px 28px;
+      animation: botAuraBreathe 2.6s ease-in-out infinite;
+    }
+
+    .bot-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: botEyeBlink 4.2s infinite;
+    }
+
+    #hero-stage {
+      perspective: 680px;
+      transform-style: preserve-3d;
+    }
+
+    #hero-mover {
+      transform-style: preserve-3d;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+  <div class="w-full max-w-sm rounded-[34px] bg-[#232325] border border-[#3A3A3F] p-7 flex flex-col items-center gap-6 shadow-2xl">
+    <!-- 2.5D Spatial Floating Stage -->
+    <div id="hero-stage" class="relative w-full h-56 rounded-[28px] bg-[#1C1C1E] border-2 border-[#3A3A3F] flex items-center justify-center shadow-inner overflow-hidden transition-colors duration-300 select-none">
+      <!-- Subtle Spatial Grid & Floor Glow -->
+      <div class="absolute inset-x-6 bottom-4 h-12 rounded-full bg-gradient-to-t from-white/[0.03] to-transparent pointer-events-none"></div>
+
+      <!-- Reactive 3D Ground Shadow -->
+      <div id="hero-shadow" class="absolute bottom-5 w-20 h-3.5 rounded-full bg-black/60 blur-md pointer-events-none will-change-transform"></div>
+
+      <div id="hero-mover" class="relative flex items-center justify-center will-change-transform">
+        <svg id="hero-mascot-svg" class="w-32 h-32 overflow-visible" viewBox="0 0 64 54" fill="none">
+          <defs>
+            <linearGradient id="butterfly-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E6A1C0" />
+              <stop offset="55%" stop-color="#C47B9B" />
+              <stop offset="100%" stop-color="#8C5379" />
+            </linearGradient>
+          </defs>
+
+          <!-- Ambient Glow -->
+          <circle id="m-aura" class="bot-aura" cx="32" cy="28" r="19" fill="rgba(242, 139, 130, 0.28)" />
+
+          <!-- Trailing Ghostly Afterimages -->
+          <path id="m-trail-2" d="" fill="#F28B82" fill-opacity="0" stroke="none" pointer-events="none" />
+          <path id="m-trail-1" d="" fill="#F28B82" fill-opacity="0" stroke="none" pointer-events="none" />
+
+          <!-- Whole Creature Wrapper (Flips horizontally for side-profile Ant) -->
+          <g id="m-creature">
+            <!-- Organic Squash & Stretch Wrapper -->
+            <g id="m-squash-group">
+
+              <!-- 1. Butterfly Swallowtail Wings -->
+              <g id="m-butterfly-wings" style="transform-origin: 32px 27px; transform: scale(0); opacity: 0;">
+                <g class="bot-wing-butterfly">
+                  <!-- Left Upper & Lower Wing -->
+                  <path d="M 27 23 C 16 10, 4 13, 6 24 C 7 29, 15 30, 26 28 Z" fill="url(#butterfly-wing-grad)" stroke="#141416" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M 26 28 C 14 29, 7 35, 11 42 C 13 45, 16 47, 17 44 C 19 41, 23 36, 27 32 Z" fill="url(#butterfly-wing-grad)" stroke="#141416" stroke-width="1.3" stroke-linejoin="round" />
+                  <circle cx="11" cy="20" r="1.9" fill="#F5F5F7" fill-opacity="0.88" />
+                  <circle cx="13" cy="36" r="1.4" fill="#F5F5F7" fill-opacity="0.75" />
+                  <!-- Right Upper & Lower Wing -->
+                  <path d="M 37 23 C 48 10, 60 13, 58 24 C 57 29, 49 30, 38 28 Z" fill="url(#butterfly-wing-grad)" stroke="#141416" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M 38 28 C 50 29, 57 35, 53 42 C 51 45, 48 47, 47 44 C 45 41, 41 36, 37 32 Z" fill="url(#butterfly-wing-grad)" stroke="#141416" stroke-width="1.3" stroke-linejoin="round" />
+                  <circle cx="53" cy="20" r="1.9" fill="#F5F5F7" fill-opacity="0.88" />
+                  <circle cx="51" cy="36" r="1.4" fill="#F5F5F7" fill-opacity="0.75" />
+                </g>
+              </g>
+
+              <!-- 2. Bee Wings -->
+              <g id="m-bee-wings" style="transform-origin: 32px 25px; transform: scale(0); opacity: 0;">
+                <g class="bot-wing-bee">
+                  <ellipse cx="13" cy="23" rx="8" ry="4.4" transform="rotate(-24 13 23)" fill="#F5F5F7" fill-opacity="0.88" stroke="#141416" stroke-width="1.2" />
+                  <ellipse cx="51" cy="23" rx="8" ry="4.4" transform="rotate(24 51 23)" fill="#F5F5F7" fill-opacity="0.88" stroke="#141416" stroke-width="1.2" />
+                </g>
+              </g>
+
+              <!-- 3. Side-Profile Ant Far-Side Legs (Behind body for depth) -->
+              <g id="m-ant-legs-back" style="transform-origin: 32px 30px; transform: scale(0); opacity: 0;">
+                <path id="m-ant-leg-fr" d="M 24 27 L 20 34 L 16 45" stroke="#9A9AA0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="m-ant-leg-mr" d="M 28 28 L 28 36 L 26 45" stroke="#9A9AA0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="m-ant-leg-br" d="M 33 27 L 39 20 L 44 45" stroke="#9A9AA0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+
+              <!-- 4. Bee Stinger -->
+              <g id="m-bee-stinger" style="transform-origin: 32px 42px; transform: scaleY(0); opacity: 0;">
+                <polygon points="29,41.5 35,41.5 32,48" fill="#141416" />
+              </g>
+
+              <!-- 5. Original Ghost Top Antenna Pin (Only visible on Original Ghost phase) -->
+              <g id="m-single-antenna" style="transform-origin: 32px 15px;">
+                <g class="bot-antenna-original">
+                  <line x1="32" y1="15" x2="32" y2="8.5" stroke="#F5F5F7" stroke-width="2.1" stroke-linecap="round" />
+                  <circle id="m-single-orb" cx="32" cy="6.5" r="3.4" fill="#F28B82" stroke="#141416" stroke-width="1.2" />
+                </g>
+              </g>
+
+              <!-- 6. Dual Feelers (Morphs dynamically for Ant, Butterfly, and Bee) -->
+              <g id="m-dual-antennae" style="transform-origin: 15px 16.5px; transform: scale(0); opacity: 0;">
+                <path id="m-ant-left" d="M 27 15 C 24 10, 20 8, 16 9" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="m-ant-right" d="M 37 15 C 40 10, 44 8, 48 9" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <circle id="m-ant-tip-l" cx="16" cy="9" r="1.5" fill="#81C953" />
+                <circle id="m-ant-tip-r" cx="48" cy="9" r="1.5" fill="#81C953" />
+              </g>
+
+              <!-- 7. Continuous Morphing Main Body Silhouette (25 coord pairs = 8 cubic bezier segments) -->
+              <path
+                id="m-body-path"
+                d=""
+                fill="#F5F5F7"
+                stroke="#141416"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+
+              <!-- Bee Body Stripe -->
+              <path id="m-bee-stripe" d="M 18 37.5 H 46" stroke="#141416" stroke-width="3" stroke-linecap="round" style="opacity: 0;" />
+
+              <!-- 9. Side-Profile Ant Near-Side Legs & Mandibles (In front of body) -->
+              <g id="m-ant-limbs" style="transform-origin: 32px 30px; transform: scale(0); opacity: 0;">
+                <!-- Forward Mandibles -->
+                <path d="M 10.5 24 L 6.5 22.8 L 9.5 25.6 Z" fill="#F5F5F7" stroke="#141416" stroke-width="1.1" stroke-linejoin="round" />
+                <path d="M 11.2 26.2 L 7.5 27.2 L 10.8 27.6 Z" fill="#F5F5F7" stroke="#141416" stroke-width="1.1" stroke-linejoin="round" />
+                <!-- Near Front, Mid & Tall Hind Legs -->
+                <path id="m-ant-leg-fl" d="M 23 27.5 L 18 35 L 13 46" stroke="#F5F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="m-ant-leg-ml" d="M 27.5 28.5 L 26 37 L 23 46" stroke="#F5F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="m-ant-leg-bl" d="M 33.5 27.5 L 41 18.5 L 48 46" stroke="#F5F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </g>
+
+              <!-- 10. Parallax Layer: Visor Screen -->
+              <g id="m-visor-layer">
+                <rect id="m-visor" x="20.5" y="21.5" width="23" height="14.5" rx="7" fill="#141416" />
+
+                <!-- Owl Prominent Beak -->
+                <g id="m-owl-face" style="transform-origin: 32px 35px; transform: scale(0.4); opacity: 0;">
+                  <polygon points="29.0,32.5 35.0,32.5 32,39.5" fill="#6EA8D8" stroke="#141416" stroke-width="1.2" stroke-linejoin="round" />
+                </g>
+              </g>
+
+              <!-- 11. Parallax Layer: Expressive L-Shaped Eyes -->
+              <g id="m-eyes">
+                <g id="m-eye-l-wrap">
+                  <path id="m-eye-l" class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#F28B82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <g id="m-eye-r-wrap">
+                  <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#F28B82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </g>
+
+              <!-- Spectral Ghostly Sheen -->
+              <path
+                id="m-ghost-sheen"
+                d=""
+                fill="none"
+                stroke="#F28B82"
+                stroke-width="2.2"
+                style="opacity: 0;"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Active Phase Title & Mode -->
+    <div class="text-center space-y-1">
+      <h1 id="phase-title" class="text-2xl font-bold tracking-tight" style="font-family: 'Plus Jakarta Sans', sans-serif; color: #F28B82;">
+        Original
+      </h1>
+      <p id="phase-mode" class="text-xs font-semibold uppercase tracking-widest text-[#9A9AA0]">
+        Default
+      </p>
+    </div>
+
+    <!-- Phase Selector Buttons -->
+    <div id="phase-grid" class="w-full grid grid-cols-2 gap-2.5"></div>
+
+    <!-- Auto-Morph Cycle Toggle -->
+    <button
+      id="auto-cycle-btn"
+      type="button"
+      class="w-full py-2.5 px-4 rounded-full bg-[#2B2B2E] hover:bg-[#333337] border border-[#3A3A3F] text-xs font-semibold text-[#F5F5F7] transition cursor-pointer"
+    >
+      Auto-Morph: On
+    </button>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CLEAN 25-POINT (8-SEGMENT) BEZIER MORPHING + 2.5D DEPTH ENGINE
+       Every bodyPts array has exactly 50 numbers (start x,y + 8 * 6 control/end coords)
+       ========================================================================= */
+    const MASCOT_PHASES = {
+      original: {
+        key: 'original',
+        label: 'Original',
+        mode: 'Default',
+        color: '#F28B82',
+        aura: 'rgba(242, 139, 130, 0.28)',
+        bodyFill: '#F5F5F7',
+        bodyPts: [
+          16, 25,
+          16, 17.5, 22.5, 14.5, 32, 14.5,
+          41.5, 14.5, 48, 17.5, 48, 25,
+          52.5, 25.5, 54.5, 29.5, 53.5, 34.5,
+          52.5, 39, 48, 41.5, 42.5, 41.8,
+          40.5, 44.5, 39.2, 46.5, 37.6, 47.4,
+          36.2, 46.2, 35.1, 44.0, 34.4, 42.2,
+          25.5, 42.4, 15, 40.5, 11.5, 35.5,
+          9, 31.8, 11, 26, 16, 25
+        ],
+        visor: { x: 20.5, y: 21.5, w: 23, h: 14.5, rx: 7 },
+        eyeShiftX: 0,
+        singleAntenna: 1,
+        dualAntenna: 0,
+        antOrigin: '32px 15px',
+        antLeftD: 'M 27 15 C 24 10, 20 8, 16 9',
+        antRightD: 'M 37 15 C 40 10, 44 8, 48 9',
+        antTips: 0,
+        antLimbs: 0,
+        butterflyWings: 0,
+        beeWings: 0,
+        beeStinger: 0,
+        beeStripe: 0,
+        owlAppendages: 0,
+        owlFace: 0,
+      },
+      ant: {
+        key: 'ant',
+        label: 'Ant',
+        mode: 'Maintained',
+        color: '#81C953',
+        aura: 'rgba(129, 201, 83, 0.30)',
+        bodyFill: '#F5F5F7',
+        // True side-profile ant facing left: rounded head -> pinched neck -> thorax -> petiole -> lifted gaster
+        bodyPts: [
+          10.5, 22.5,
+          10.5, 17.2, 15.0, 15.8, 19.2, 17.5,
+          21.5, 18.6, 22.2, 21.8, 25.0, 21.5,
+          28.5, 21.2, 31.5, 22.5, 33.2, 25.2,
+          35.0, 26.2, 36.8, 25.5, 39.2, 23.8,
+          44.5, 21.2, 53.5, 23.2, 54.5, 28.8,
+          55.0, 33.8, 47.5, 36.5, 40.5, 32.8,
+          37.2, 30.8, 35.0, 28.5, 32.2, 28.8,
+          26.5, 30.2, 19.5, 29.8, 10.5, 22.5
+        ],
+        // Visor centered right inside the side-facing head
+        visor: { x: 11.8, y: 18.2, w: 7.4, h: 7.2, rx: 3.6 },
+        eyeShiftX: 0,
+        singleAntenna: 0,
+        dualAntenna: 1,
+        antOrigin: '15.2px 16.6px',
+        // Elbowed insect antennae (scape + bent flagellum) sprouting cleanly from the side head crown
+        antLeftD: 'M 14.6 16.6 L 12.2 10.2 L 7.2 7.2',
+        antRightD: 'M 16.8 16.8 L 19.6 10.6 L 25.2 9.4',
+        antTips: 0,
+        antLimbs: 1,
+        butterflyWings: 0,
+        beeWings: 0,
+        beeStinger: 0,
+        beeStripe: 0,
+        owlFace: 0,
+      },
+      butterfly: {
+        key: 'butterfly',
+        label: 'Butterfly',
+        mode: 'Entrainment',
+        color: '#C47B9B',
+        aura: 'rgba(196, 123, 155, 0.32)',
+        bodyFill: '#F5F5F7',
+        // Distinct rounded butterfly head above slender tapered insect thorax & abdomen
+        bodyPts: [
+          26.0, 18.0,
+          26.0, 12.8, 28.6, 11.2, 32.0, 11.2,
+          35.4, 11.2, 38.0, 12.8, 38.0, 18.0,
+          38.0, 20.5, 36.0, 22.0, 36.5, 24.5,
+          37.2, 28.5, 36.2, 34.5, 34.5, 39.5,
+          33.8, 41.2, 33.0, 42.2, 32.0, 42.2,
+          31.0, 42.2, 30.2, 41.2, 29.5, 39.5,
+          27.8, 34.5, 26.8, 28.5, 27.5, 24.5,
+          28.0, 22.0, 26.0, 20.5, 26.0, 18.0
+        ],
+        // Visor centered inside the butterfly head
+        visor: { x: 26.8, y: 13.4, w: 10.4, h: 7.4, rx: 3.7 },
+        eyeShiftX: 0,
+        singleAntenna: 0,
+        dualAntenna: 1,
+        antOrigin: '32px 12px',
+        antLeftD: 'M 29.5 11.6 C 27.5 6.8, 23.5 5.2, 22.2 7.6',
+        antRightD: 'M 34.5 11.6 C 36.5 6.8, 40.5 5.2, 41.8 7.6',
+        antTips: 1,
+        antLimbs: 0,
+        butterflyWings: 1,
+        beeWings: 0,
+        beeStinger: 0,
+        beeStripe: 0,
+        owlFace: 0,
+      },
+      bee: {
+        key: 'bee',
+        label: 'Bee',
+        mode: 'Hardworking',
+        color: '#F6C244',
+        aura: 'rgba(246, 194, 68, 0.32)',
+        bodyFill: '#F6C244',
+        bodyPts: [
+          16.5, 24,
+          16.5, 17.5, 22.5, 15, 32, 15,
+          41.5, 15, 47.5, 17.5, 47.5, 24,
+          47.5, 27, 47.5, 30, 47.5, 33,
+          47.5, 39.5, 41.5, 42, 36.5, 42,
+          35, 42, 33.5, 42, 32, 42,
+          30.5, 42, 29, 42, 27.5, 42,
+          22.5, 42, 16.5, 39.5, 16.5, 33,
+          16.5, 30, 16.5, 27, 16.5, 24
+        ],
+        visor: { x: 20.5, y: 21, w: 23, h: 14, rx: 7 },
+        eyeShiftX: 0,
+        singleAntenna: 0,
+        dualAntenna: 1,
+        antOrigin: '32px 15px',
+        antLeftD: 'M 27 15 Q 24 8 20 8',
+        antRightD: 'M 37 15 Q 40 8 44 8',
+        antTips: 0,
+        antLimbs: 0,
+        butterflyWings: 0,
+        beeWings: 1,
+        beeStinger: 1,
+        beeStripe: 1,
+        owlFace: 0,
+      },
+      owl: {
+        key: 'owl',
+        label: 'Owl',
+        mode: 'Planning',
+        color: '#6EA8D8',
+        aura: 'rgba(110, 168, 216, 0.32)',
+        bodyFill: '#F5F5F7',
+        bodyPts: [
+          16, 24,
+          16, 17, 22, 14.5, 32, 14.5,
+          42, 14.5, 48, 17, 48, 24,
+          48, 27, 48, 30, 48, 33,
+          48, 40, 42, 42.5, 37, 42.5,
+          35.2, 42.5, 33.6, 42.5, 32, 42.5,
+          30.4, 42.5, 28.8, 42.5, 27, 42.5,
+          22, 42.5, 16, 40, 16, 33,
+          16, 30, 16, 27, 16, 24
+        ],
+        visor: { x: 19.5, y: 20.5, w: 25, h: 15, rx: 7.5 },
+        eyeShiftX: 0.6,
+        singleAntenna: 0,
+        dualAntenna: 0,
+        antOrigin: '32px 15px',
+        antLeftD: 'M 27 15 L 24 11 L 20 11',
+        antRightD: 'M 37 15 L 40 11 L 44 11',
+        antTips: 0,
+        antLimbs: 0,
+        butterflyWings: 0,
+        beeWings: 0,
+        beeStinger: 0,
+        beeStripe: 0,
+        owlFace: 1,
+      },
+    };
+
+    const PHASE_ORDER = ['original', 'ant', 'butterfly', 'bee', 'owl'];
+    let activePhase = 'original';
+    let autoCycle = true;
+    let cycleInterval = null;
+    let morphRafId = null;
+    let ambientRafId = null;
+    let flightSign = 1;
+
+    const morphOffset = { x: 0, y: 0, z: 0, bank: 0, pitch: 0, yaw: 0 };
+    const pointerState = { x: 0, y: 0 };
+
+    function ptsToBodyD(pts) {
+      let d = `M ${pts[0].toFixed(2)} ${pts[1].toFixed(2)}`;
+      for (let i = 2; i < pts.length; i += 6) {
+        d += ` C ${pts[i].toFixed(2)} ${pts[i + 1].toFixed(2)}, ${pts[i + 2].toFixed(2)} ${pts[i + 3].toFixed(2)}, ${pts[i + 4].toFixed(2)} ${pts[i + 5].toFixed(2)}`;
+      }
+      return d + ' Z';
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function lerpColor(hexA, hexB, t) {
+      const [r1, g1, b1] = hexToRgb(hexA);
+      const [r2, g2, b2] = hexToRgb(hexB);
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const b = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function springEase(t) {
+      if (t >= 1) return 1;
+      const c1 = 1.55;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    const currentRenderState = {
+      pts: [...MASCOT_PHASES.original.bodyPts],
+      bodyFill: MASCOT_PHASES.original.bodyFill,
+      color: MASCOT_PHASES.original.color,
+      visor: { ...MASCOT_PHASES.original.visor },
+      eyeShiftX: 0,
+      singleAntenna: 1,
+      dualAntenna: 0,
+      antTips: 0,
+      antLimbs: 0,
+      butterflyWings: 0,
+      beeWings: 0,
+      beeStinger: 0,
+      beeStripe: 0,
+      owlFace: 0,
+    };
+
+    function applyRenderSnapshot(snap, targetPhase) {
+      const bodyPath = document.getElementById('m-body-path');
+      const ghostSheen = document.getElementById('m-ghost-sheen');
+      const visor = document.getElementById('m-visor');
+      const eyeL = document.getElementById('m-eye-l');
+      const eyeR = document.getElementById('m-eye-r');
+      const eyeLWrap = document.getElementById('m-eye-l-wrap');
+      const eyeRWrap = document.getElementById('m-eye-r-wrap');
+      const singleAnt = document.getElementById('m-single-antenna');
+      const singleOrb = document.getElementById('m-single-orb');
+      const dualAnt = document.getElementById('m-dual-antennae');
+      const antLeft = document.getElementById('m-ant-left');
+      const antRight = document.getElementById('m-ant-right');
+      const tipL = document.getElementById('m-ant-tip-l');
+      const tipR = document.getElementById('m-ant-tip-r');
+      const antLimbs = document.getElementById('m-ant-limbs');
+      const antLegsBack = document.getElementById('m-ant-legs-back');
+      const bWings = document.getElementById('m-butterfly-wings');
+      const beeWings = document.getElementById('m-bee-wings');
+      const beeStinger = document.getElementById('m-bee-stinger');
+      const beeStripe = document.getElementById('m-bee-stripe');
+      const owlFace = document.getElementById('m-owl-face');
+
+      const dStr = ptsToBodyD(snap.pts);
+      bodyPath.setAttribute('d', dStr);
+      bodyPath.setAttribute('fill', snap.bodyFill);
+      ghostSheen.setAttribute('d', dStr);
+      ghostSheen.setAttribute('stroke', snap.color);
+
+      visor.setAttribute('x', snap.visor.x.toFixed(2));
+      visor.setAttribute('y', snap.visor.y.toFixed(2));
+      visor.setAttribute('width', snap.visor.w.toFixed(2));
+      visor.setAttribute('height', snap.visor.h.toFixed(2));
+      visor.setAttribute('rx', snap.visor.rx.toFixed(2));
+
+      eyeL.setAttribute('stroke', snap.color);
+      eyeR.setAttribute('stroke', snap.color);
+
+      // Anchor eyes directly to the center of the active visor so they stay locked inside the head
+      const visorCenterX = snap.visor.x + snap.visor.w * 0.5;
+      const visorCenterY = snap.visor.y + snap.visor.h * 0.5;
+      const eyeScaleX = 1 - snap.antLimbs * 0.42 - snap.butterflyWings * 0.36;
+      const eyeScaleY = 1 - snap.antLimbs * 0.42 - snap.butterflyWings * 0.44 - snap.owlFace * 0.12;
+      const eyeSpread = 4.2 * (1 - snap.antLimbs * 0.85 - snap.butterflyWings * 0.44);
+
+      const leftTargetX = visorCenterX - eyeSpread - snap.eyeShiftX;
+      const rightTargetX = visorCenterX + eyeSpread + snap.eyeShiftX;
+
+      eyeLWrap.setAttribute(
+        'transform',
+        `translate(${leftTargetX.toFixed(2)}, ${visorCenterY.toFixed(2)}) scale(${eyeScaleX.toFixed(2)}, ${eyeScaleY.toFixed(2)}) translate(-28.2, -28.5)`
+      );
+      eyeRWrap.setAttribute(
+        'transform',
+        `translate(${rightTargetX.toFixed(2)}, ${visorCenterY.toFixed(2)}) scale(${eyeScaleX.toFixed(2)}, ${eyeScaleY.toFixed(2)}) translate(-36.6, -28.5)`
+      );
+      // In side profile (Ant), show the single side eye cleanly inside the head visor
+      eyeRWrap.style.opacity = String(clamp01(1 - snap.antLimbs * 1.15));
+
+      // Top pin antenna belongs strictly to the Original Ghost phase
+      const sa = Math.max(0, snap.singleAntenna);
+      const showSinglePin = sa > 0.02;
+      singleAnt.style.display = showSinglePin ? '' : 'none';
+      singleAnt.style.transform = `scale(${sa.toFixed(3)})`;
+      singleAnt.style.opacity = String(clamp01(sa));
+      singleOrb.setAttribute('fill', '#F28B82');
+
+      const da = Math.max(0, snap.dualAntenna);
+      dualAnt.style.transformOrigin = targetPhase.antOrigin || '32px 15px';
+      dualAnt.style.transform = `scale(${da.toFixed(3)})`;
+      dualAnt.style.opacity = String(clamp01(da * 1.3));
+      if (targetPhase.antLeftD && da > 0.05) {
+        antLeft.setAttribute('d', targetPhase.antLeftD);
+        antRight.setAttribute('d', targetPhase.antRightD);
+      }
+
+      const tipScale = Math.max(0, snap.antTips);
+      tipL.style.opacity = String(clamp01(tipScale));
+      tipR.style.opacity = String(clamp01(tipScale));
+      tipL.setAttribute('fill', snap.color);
+      tipR.setAttribute('fill', snap.color);
+      if (tipScale > 0.05 && targetPhase.key === 'butterfly') {
+        tipL.setAttribute('cx', '22.2');
+        tipL.setAttribute('cy', '7.6');
+        tipR.setAttribute('cx', '41.8');
+        tipR.setAttribute('cy', '7.6');
+      }
+
+      const al = Math.max(0, snap.antLimbs);
+      antLimbs.style.transform = `scale(${al.toFixed(3)})`;
+      antLimbs.style.opacity = String(clamp01(al * 1.25));
+      antLegsBack.style.transform = `scale(${al.toFixed(3)})`;
+      antLegsBack.style.opacity = String(clamp01(al * 1.15));
+
+      const bw = Math.max(0, snap.butterflyWings);
+      bWings.style.transform = `scale(${bw.toFixed(3)})`;
+      bWings.style.opacity = String(clamp01(bw * 1.25));
+
+      const bew = Math.max(0, snap.beeWings);
+      beeWings.style.transform = `scale(${bew.toFixed(3)})`;
+      beeWings.style.opacity = String(clamp01(bew * 1.25));
+
+      const bst = Math.max(0, snap.beeStinger);
+      beeStinger.style.transform = `scaleY(${bst.toFixed(3)})`;
+      beeStinger.style.opacity = String(clamp01(bst * 1.3));
+      beeStripe.style.opacity = String(clamp01(snap.beeStripe));
+
+      const of = clamp01(snap.owlFace);
+      owlFace.style.transform = `scale(${(0.45 + of * 0.55).toFixed(3)})`;
+      owlFace.style.opacity = String(of);
+    }
+
+    function selectPhase(key, animate = true) {
+      activePhase = key;
+      const target = MASCOT_PHASES[key];
+      const stage = document.getElementById('hero-stage');
+      const creature = document.getElementById('m-creature');
+      const squashGroup = document.getElementById('m-squash-group');
+      const ghostSheen = document.getElementById('m-ghost-sheen');
+      const trail1 = document.getElementById('m-trail-1');
+      const trail2 = document.getElementById('m-trail-2');
+      const aura = document.getElementById('m-aura');
+      const title = document.getElementById('phase-title');
+      const mode = document.getElementById('phase-mode');
+
+      if (creature && creature.hasAttribute('transform')) {
+        creature.removeAttribute('transform');
+      }
+
+      stage.style.borderColor = target.color;
+      stage.style.setProperty('--phase-color', target.color);
+      aura.setAttribute('fill', target.aura);
+      title.textContent = target.label;
+      title.style.color = target.color;
+      mode.textContent = target.mode;
+
+      if (morphRafId) {
+        cancelAnimationFrame(morphRafId);
+        morphRafId = null;
+      }
+
+      if (!animate) {
+        morphOffset.x = 0;
+        morphOffset.y = 0;
+        morphOffset.z = 0;
+        morphOffset.bank = 0;
+        morphOffset.pitch = 0;
+        morphOffset.yaw = 0;
+
+        currentRenderState.pts = [...target.bodyPts];
+        currentRenderState.bodyFill = target.bodyFill;
+        currentRenderState.color = target.color;
+        currentRenderState.visor = { ...target.visor };
+        currentRenderState.eyeShiftX = target.eyeShiftX;
+        currentRenderState.singleAntenna = target.singleAntenna;
+        currentRenderState.dualAntenna = target.dualAntenna;
+        currentRenderState.antTips = target.antTips;
+        currentRenderState.antLimbs = target.antLimbs;
+        currentRenderState.butterflyWings = target.butterflyWings;
+        currentRenderState.beeWings = target.beeWings;
+        currentRenderState.beeStinger = target.beeStinger;
+        currentRenderState.beeStripe = target.beeStripe;
+        currentRenderState.owlFace = target.owlFace;
+
+        applyRenderSnapshot(currentRenderState, target);
+        renderButtons();
+        return;
+      }
+
+      squashGroup.classList.remove('body-organic-shift');
+      void squashGroup.offsetWidth;
+      squashGroup.classList.add('body-organic-shift');
+
+      ghostSheen.classList.remove('ghost-sheen-burst');
+      void ghostSheen.offsetWidth;
+      ghostSheen.classList.add('ghost-sheen-burst');
+
+      const ripple = document.createElement('span');
+      ripple.className = 'bot-morph-ripple';
+      stage.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 660);
+
+      const startSnap = {
+        pts: [...currentRenderState.pts],
+        bodyFill: currentRenderState.bodyFill,
+        color: currentRenderState.color,
+        visor: { ...currentRenderState.visor },
+        eyeShiftX: currentRenderState.eyeShiftX,
+        singleAntenna: currentRenderState.singleAntenna,
+        dualAntenna: currentRenderState.dualAntenna,
+        antTips: currentRenderState.antTips,
+        antLimbs: currentRenderState.antLimbs,
+        butterflyWings: currentRenderState.butterflyWings,
+        beeWings: currentRenderState.beeWings,
+        beeStinger: currentRenderState.beeStinger,
+        beeStripe: currentRenderState.beeStripe,
+        owlFace: currentRenderState.owlFace,
+      };
+
+      const startTime = performance.now();
+      const duration = 950;
+      const startOff = { ...morphOffset };
+      const dir = flightSign;
+      flightSign *= -1;
+      const trailHistory = [];
+
+      function stepMorph(now) {
+        const rawT = clamp01((now - startTime) / duration);
+        const smoothT = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        const envelope = Math.sin(rawT * Math.PI);
+
+        // 2.5D Helical depth swoop during morph
+        morphOffset.x = startOff.x * (1 - smoothT) + dir * Math.sin(rawT * Math.PI * 2) * 38 * envelope;
+        morphOffset.y = startOff.y * (1 - smoothT) - Math.sin(rawT * Math.PI) * 18;
+        morphOffset.z = Math.sin(rawT * Math.PI) * 65;
+        morphOffset.bank = dir * Math.cos(rawT * Math.PI * 2) * 14 * envelope;
+        morphOffset.pitch = Math.sin(rawT * Math.PI * 2) * 12 * envelope;
+        morphOffset.yaw = dir * Math.sin(rawT * Math.PI) * 20 * envelope;
+
+        const headLimbT = springEase(clamp01(rawT * 1.18));
+        const sideLimbT = springEase(clamp01((rawT - 0.14) / 0.86));
+
+        for (let i = 0; i < target.bodyPts.length; i++) {
+          const baseVal = startSnap.pts[i] + (target.bodyPts[i] - startSnap.pts[i]) * smoothT;
+          const centerCoord = i % 2 === 0 ? 32 : 28;
+          const pulseOffset = (baseVal - centerCoord) * 0.10 * Math.sin(rawT * Math.PI * 2) * envelope;
+          currentRenderState.pts[i] = baseVal + pulseOffset;
+        }
+
+        const currentD = ptsToBodyD(currentRenderState.pts);
+        trailHistory.unshift({ d: currentD, x: morphOffset.x, y: morphOffset.y });
+        if (trailHistory.length > 9) trailHistory.pop();
+
+        if (trail1 && trailHistory[3]) {
+          const t1 = trailHistory[3];
+          trail1.setAttribute('d', t1.d);
+          trail1.setAttribute('fill', currentRenderState.color);
+          trail1.setAttribute('fill-opacity', (0.28 * envelope).toFixed(2));
+          trail1.setAttribute('transform', `translate(${((t1.x - morphOffset.x) * 0.5).toFixed(2)}, ${((t1.y - morphOffset.y) * 0.5).toFixed(2)}) scale(0.94)`);
+        }
+        if (trail2 && trailHistory[7]) {
+          const t2 = trailHistory[7];
+          trail2.setAttribute('d', t2.d);
+          trail2.setAttribute('fill', currentRenderState.color);
+          trail2.setAttribute('fill-opacity', (0.14 * envelope).toFixed(2));
+          trail2.setAttribute('transform', `translate(${((t2.x - morphOffset.x) * 0.5).toFixed(2)}, ${((t2.y - morphOffset.y) * 0.5).toFixed(2)}) scale(0.87)`);
+        }
+
+        currentRenderState.bodyFill = lerpColor(startSnap.bodyFill, target.bodyFill, smoothT);
+        currentRenderState.color = lerpColor(startSnap.color, target.color, smoothT);
+
+        currentRenderState.visor.x = startSnap.visor.x + (target.visor.x - startSnap.visor.x) * smoothT;
+        currentRenderState.visor.y = startSnap.visor.y + (target.visor.y - startSnap.visor.y) * smoothT;
+        currentRenderState.visor.w = startSnap.visor.w + (target.visor.w - startSnap.visor.w) * smoothT;
+        currentRenderState.visor.h = startSnap.visor.h + (target.visor.h - startSnap.visor.h) * smoothT;
+        currentRenderState.visor.rx = startSnap.visor.rx + (target.visor.rx - startSnap.visor.rx) * smoothT;
+        currentRenderState.eyeShiftX = startSnap.eyeShiftX + (target.eyeShiftX - startSnap.eyeShiftX) * smoothT;
+
+        const interpLimb = (fromVal, toVal, progT) => {
+          if (toVal > fromVal) return fromVal + (toVal - fromVal) * progT;
+          return fromVal + (toVal - fromVal) * smoothT;
+        };
+
+        currentRenderState.singleAntenna = interpLimb(startSnap.singleAntenna, target.singleAntenna, headLimbT);
+        currentRenderState.dualAntenna = interpLimb(startSnap.dualAntenna, target.dualAntenna, headLimbT);
+        currentRenderState.antTips = interpLimb(startSnap.antTips, target.antTips, headLimbT);
+        currentRenderState.antLimbs = interpLimb(startSnap.antLimbs, target.antLimbs, sideLimbT);
+        currentRenderState.butterflyWings = interpLimb(startSnap.butterflyWings, target.butterflyWings, sideLimbT);
+        currentRenderState.beeWings = interpLimb(startSnap.beeWings, target.beeWings, sideLimbT);
+        currentRenderState.beeStinger = interpLimb(startSnap.beeStinger, target.beeStinger, sideLimbT);
+        currentRenderState.beeStripe = startSnap.beeStripe + (target.beeStripe - startSnap.beeStripe) * smoothT;
+        currentRenderState.owlFace = startSnap.owlFace + (target.owlFace - startSnap.owlFace) * smoothT;
+
+        applyRenderSnapshot(currentRenderState, target);
+
+        if (rawT < 1) {
+          morphRafId = requestAnimationFrame(stepMorph);
+        } else {
+          morphOffset.x = 0;
+          morphOffset.y = 0;
+          morphOffset.z = 0;
+          morphOffset.bank = 0;
+          morphOffset.pitch = 0;
+          morphOffset.yaw = 0;
+          if (trail1) trail1.setAttribute('fill-opacity', '0');
+          if (trail2) trail2.setAttribute('fill-opacity', '0');
+          morphRafId = null;
+        }
+      }
+
+      morphRafId = requestAnimationFrame(stepMorph);
+      renderButtons();
+    }
+
+    /* =========================================================================
+       CONTINUOUS 2.5D DEPTH FLIGHT, PHASE LOCOMOTION & MULTI-LAYER PARALLAX
+       ========================================================================= */
+    function animate25D(now) {
+      const t = now * 0.001;
+      const mover = document.getElementById('hero-mover');
+      const shadow = document.getElementById('hero-shadow');
+      const visorLayer = document.getElementById('m-visor-layer');
+      const eyesGroup = document.getElementById('m-eyes');
+      const creature = document.getElementById('m-creature');
+
+      let ambX = 0;
+      let ambY = 0;
+      let ambZ = 0;
+      let velX = 0;
+      let extraPitch = 0;
+      let extraRoll = 0;
+
+      if (activePhase === 'original') {
+        // Weightless ghostly 3D figure-8 float
+        ambX = Math.sin(t * 1.25) * 20;
+        ambY = Math.sin(t * 2.5) * 7 - 5;
+        ambZ = Math.cos(t * 1.25) * 34;
+        velX = Math.cos(t * 1.25);
+        extraPitch = Math.sin(t * 1.6) * 7;
+        extraRoll = -velX * 8;
+      } else if (activePhase === 'ant') {
+        // Side-profile crawling ant: stays grounded on the stage floor and flips direction cleanly
+        const stridePhase = t * 5.2;
+        const walkProgress = t * 0.95;
+        ambX = Math.sin(walkProgress) * 32;
+        ambY = 23.5 - Math.abs(Math.sin(stridePhase)) * 1.1;
+        ambZ = Math.cos(walkProgress) * 14;
+        velX = Math.cos(walkProgress);
+        const facingSign = velX > 0.04 ? -1 : 1;
+        extraPitch = 2;
+        extraRoll = Math.sin(stridePhase) * 1.6;
+
+        if (creature) {
+          creature.setAttribute('transform', `translate(32, 0) scale(${facingSign}, 1) translate(-32, 0)`);
+        }
+
+        const legStride = (phaseOffset, ampX, ampY) => {
+          const swingX = -Math.sin(stridePhase + phaseOffset) * ampX;
+          const liftY = -Math.max(0, Math.cos(stridePhase + phaseOffset)) * ampY;
+          return `translate(${swingX.toFixed(2)}, ${liftY.toFixed(2)})`;
+        };
+
+        const legFL = document.getElementById('m-ant-leg-fl');
+        const legML = document.getElementById('m-ant-leg-ml');
+        const legBL = document.getElementById('m-ant-leg-bl');
+        const legFR = document.getElementById('m-ant-leg-fr');
+        const legMR = document.getElementById('m-ant-leg-mr');
+        const legBR = document.getElementById('m-ant-leg-br');
+        if (legFL) legFL.setAttribute('transform', legStride(0, 2.8, 2.4));
+        if (legMR) legMR.setAttribute('transform', legStride(0, 2.6, 2.2));
+        if (legBL) legBL.setAttribute('transform', legStride(0, 3.0, 2.5));
+        if (legFR) legFR.setAttribute('transform', legStride(Math.PI, 2.8, 2.4));
+        if (legML) legML.setAttribute('transform', legStride(Math.PI, 2.6, 2.2));
+        if (legBR) legBR.setAttribute('transform', legStride(Math.PI, 3.0, 2.5));
+
+        const dualAnt = document.getElementById('m-dual-antennae');
+        if (dualAnt && currentRenderState.antLimbs > 0.85) {
+          const feelerSway = Math.sin(stridePhase * 0.75) * 3.5;
+          dualAnt.style.transform = `scale(1) rotate(${feelerSway.toFixed(2)}deg)`;
+        }
+      } else {
+        if (creature && creature.hasAttribute('transform')) {
+          creature.removeAttribute('transform');
+        }
+      }
+
+      if (activePhase === 'butterfly') {
+        // Dreamy, chill 3D figure-8 glide
+        ambX = Math.sin(t * 1.05) * 24;
+        ambY = Math.sin(t * 2.1) * 9 - 8;
+        ambZ = Math.cos(t * 1.05) * 38;
+        velX = Math.cos(t * 1.05);
+        extraPitch = Math.sin(t * 2.1) * 8;
+        extraRoll = -velX * 12;
+      } else if (activePhase === 'bee') {
+        // Slow, heavy armored hover
+        ambX = Math.sin(t * 0.85) * 14;
+        ambY = Math.sin(t * 2.4) * 5 - 6;
+        ambZ = Math.cos(t * 0.85) * 22;
+        velX = Math.cos(t * 0.85);
+        extraPitch = 6;
+        extraRoll = -velX * 5;
+      } else if (activePhase === 'owl') {
+        // Calm, contemplative inward hover
+        ambX = Math.sin(t * 0.7) * 8;
+        ambY = Math.sin(t * 1.5) * 4 - 4;
+        ambZ = Math.cos(t * 0.7) * 14;
+        velX = Math.cos(t * 0.7) * 0.3;
+        extraPitch = 5 + Math.sin(t * 1.5) * 3;
+        extraRoll = Math.sin(t * 0.9) * 3;
+      }
+
+      const totalX = ambX + morphOffset.x;
+      const totalY = ambY + morphOffset.y;
+      const totalZ = ambZ + morphOffset.z;
+
+      const yaw = (activePhase === 'ant' ? 0 : velX * 16) + morphOffset.yaw + pointerState.x * 14;
+      const pitch = extraPitch + morphOffset.pitch - pointerState.y * 10;
+      const roll = extraRoll + morphOffset.bank;
+
+      // Perspective foreshortening scale from Z depth
+      const depthScale = 1 + totalZ / 420;
+
+      if (mover) {
+        mover.style.transform = `translate3d(${totalX.toFixed(2)}px, ${totalY.toFixed(2)}px, ${totalZ.toFixed(2)}px) rotateY(${yaw.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
+      }
+
+      // Subtle 2.5D internal parallax between visor and eyes
+      const pX = (yaw / 28) * 1.6;
+      const pY = (-pitch / 24) * 1.2;
+      if (visorLayer) {
+        visorLayer.setAttribute('transform', `translate(${(pX * 0.55).toFixed(2)}, ${(pY * 0.55).toFixed(2)})`);
+      }
+      if (eyesGroup) {
+        eyesGroup.setAttribute('transform', `translate(${pX.toFixed(2)}, ${pY.toFixed(2)})`);
+      }
+
+      // Reactive ground shadow beneath mascot
+      if (shadow) {
+        const heightFactor = clamp01((26 - totalY) / 52);
+        const shadowScaleX = (1.15 - heightFactor * 0.38) * depthScale;
+        const shadowOpacity = 0.62 - heightFactor * 0.30;
+        shadow.style.transform = `translate3d(${(totalX * 0.92).toFixed(2)}px, 0px, 0px) scaleX(${shadowScaleX.toFixed(3)})`;
+        shadow.style.opacity = shadowOpacity.toFixed(2);
+      }
+
+      ambientRafId = requestAnimationFrame(animate25D);
+    }
+
+    function renderButtons() {
+      const grid = document.getElementById('phase-grid');
+      grid.innerHTML = PHASE_ORDER.map((key, idx) => {
+        const p = MASCOT_PHASES[key];
+        const isSelected = key === activePhase;
+        const spanClass = idx === 0 ? 'col-span-2' : '';
+        return `
+          <button
+            type="button"
+            onclick="manualSelectPhase('${key}')"
+            style="${isSelected ? `border-color:${p.color}; background-color:${p.color}22;` : ''}"
+            class="${spanClass} rounded-2xl px-3.5 py-3 border border-[#3A3A3F] bg-[#2B2B2E] hover:bg-[#333337] text-left transition cursor-pointer flex items-center justify-between gap-2"
+          >
+            <div>
+              <div class="text-xs font-bold" style="color:${p.color};">${p.label}</div>
+              <div class="text-[10.5px] text-[#9A9AA0]">${p.mode}</div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${p.color};"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.manualSelectPhase = (key) => {
+      autoCycle = false;
+      clearInterval(cycleInterval);
+      document.getElementById('auto-cycle-btn').textContent = 'Auto-Morph: Off';
+      selectPhase(key, true);
+    };
+
+    function startAutoCycle() {
+      clearInterval(cycleInterval);
+      cycleInterval = setInterval(() => {
+        if (!autoCycle) return;
+        const nextIdx = (PHASE_ORDER.indexOf(activePhase) + 1) % PHASE_ORDER.length;
+        selectPhase(PHASE_ORDER[nextIdx], true);
+      }, 2600);
+    }
+
+    document.getElementById('auto-cycle-btn').addEventListener('click', () => {
+      autoCycle = !autoCycle;
+      document.getElementById('auto-cycle-btn').textContent = `Auto-Morph: ${autoCycle ? 'On' : 'Off'}`;
+      if (autoCycle) {
+        startAutoCycle();
+      } else {
+        clearInterval(cycleInterval);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const stage = document.getElementById('hero-stage');
+      if (!stage) return;
+      const r = stage.getBoundingClientRect();
+      const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      pointerState.x = Math.max(-1, Math.min(1, nx));
+      pointerState.y = Math.max(-1, Math.min(1, ny));
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => {
+      pointerState.x = 0;
+      pointerState.y = 0;
+    });
+
+    selectPhase('original', false);
+    startAutoCycle();
+    ambientRafId = requestAnimationFrame(animate25D);
+  </script>
+</body>
+</html>
