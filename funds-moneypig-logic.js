@@ -47,14 +47,14 @@ export const DEFAULT_ASSETS = [
 ];
 
 export const PIE_CHART_PALETTE = [
-  '#E07A5F',
-  '#81B29A',
-  '#F2CC8F',
-  '#6D9DC5',
-  '#B5838D',
-  '#A3B18A',
-  '#E5989B',
-  '#7FB069',
+  '#1E808E',
+  '#114F65',
+  '#34556C',
+  '#529AA6',
+  '#052B47',
+  '#7A99A6',
+  '#257F8A',
+  '#94B2BE',
 ];
 
 function getLocalTodayKey() {
