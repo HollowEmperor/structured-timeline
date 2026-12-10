@@ -5,11 +5,159 @@ const {
   BRIDGE_BASES,
   GOOGLE_OAUTH_CLIENT_ID,
   DEFAULT_CATALOG,
+  isFocusedExtensionSite,
   normalizeExtUrl,
   classifyPageUrl,
   storageGet,
   storageSet,
 } = globalThis.StructuredExtShared;
+
+const syncTentativeTabs = new Map();
+let syncCachedMode = 'gatherer';
+let syncLastGlobalIntent = null;
+
+const syncBootReady = storageGet(['mode']).then((stored) => {
+  syncCachedMode = stored?.mode === 'hunter' ? 'hunter' : 'gatherer';
+  return syncCachedMode;
+});
+
+try {
+  extApi.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes?.mode) {
+      syncCachedMode = changes.mode.newValue === 'hunter' ? 'hunter' : 'gatherer';
+    }
+  });
+} catch (_) {}
+
+function stripParamForMatch(rawUrl, param) {
+  try {
+    const u = new URL(rawUrl);
+    u.searchParams.delete(param);
+    return u.toString();
+  } catch (_) {
+    return rawUrl;
+  }
+}
+
+function removeTabWithRetry(tabId, attempts = 3) {
+  const tryOnce = (left) => {
+    try {
+      extApi.tabs.remove(tabId, () => {
+        const err = extApi.runtime?.lastError;
+        if (err && left > 1 && /cannot be edited/i.test(err.message || '')) {
+          setTimeout(() => tryOnce(left - 1), 70);
+        }
+      });
+    } catch (_) {
+      if (left > 1) setTimeout(() => tryOnce(left - 1), 70);
+    }
+  };
+  tryOnce(attempts);
+}
+const lastLinkIntentByTab = {};
+const recentIntercepts = {};
+const bypassUrlsOnce = {};
+
+function rememberBypassUrlOnce(rawUrl) {
+  const safe = normalizeExtUrl(rawUrl);
+  if (!safe) return '';
+  bypassUrlsOnce[safe] = Date.now() + 12000;
+  return safe;
+}
+
+function consumeBypassUrlOnce(cleanUrl) {
+  const exp = bypassUrlsOnce[cleanUrl];
+  if (!exp) return false;
+  delete bypassUrlsOnce[cleanUrl];
+  return exp > Date.now();
+}
+
+function isTrackableNewTabUrl(rawUrl) {
+  const safe = normalizeExtUrl(rawUrl);
+  if (!safe) return false;
+  try {
+    const u = new URL(safe);
+    const h = u.hostname.toLowerCase();
+    if (h === '127.0.0.1' || h === 'localhost' || h === 'accounts.google.com') return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isDefinitelyIgnoredInitialUrl(rawUrl) {
+  const s = String(rawUrl || '').trim().toLowerCase();
+  if (!s || s === 'about:blank') return false;
+  if (
+    s.startsWith('chrome://') ||
+    s.startsWith('edge://') ||
+    s.startsWith('about:') ||
+    s.startsWith('chrome-extension://') ||
+    s.startsWith('moz-extension://') ||
+    s.startsWith('devtools://') ||
+    s.startsWith('view-source:')
+  ) {
+    return true;
+  }
+  return !isTrackableNewTabUrl(s);
+}
+
+async function readPendingTabMap() {
+  const now = Date.now();
+  let map = memoryPendingTabPrompts;
+  try {
+    if (extApi.storage?.session?.get) {
+      const data = await extApi.storage.session.get([PENDING_TABS_KEY]);
+      if (data && data[PENDING_TABS_KEY] && typeof data[PENDING_TABS_KEY] === 'object') {
+        map = { ...data[PENDING_TABS_KEY] };
+      }
+    }
+  } catch (_) {}
+  const cleaned = {};
+  Object.keys(map).forEach((k) => {
+    const entry = map[k];
+    if (entry && now - Number(entry.createdAt || 0) < 30 * 60 * 1000) {
+      cleaned[k] = entry;
+    }
+  });
+  return cleaned;
+}
+
+async function writePendingTabMap(map) {
+  Object.keys(memoryPendingTabPrompts).forEach((k) => delete memoryPendingTabPrompts[k]);
+  Object.assign(memoryPendingTabPrompts, map);
+  try {
+    if (extApi.storage?.session?.set) {
+      await extApi.storage.session.set({ [PENDING_TABS_KEY]: map });
+    }
+  } catch (_) {}
+}
+
+async function markTabPendingPrompt(tabId, info) {
+  const map = await readPendingTabMap();
+  map[String(tabId)] = { ...info, createdAt: Date.now() };
+  await writePendingTabMap(map);
+}
+
+async function consumePendingTabPrompt(tabId) {
+  const map = await readPendingTabMap();
+  const key = String(tabId);
+  const entry = map[key] || null;
+  if (entry) {
+    delete map[key];
+    await writePendingTabMap(map);
+  }
+  return entry;
+}
+
+async function peekPendingTabPrompt(tabId) {
+  const map = await readPendingTabMap();
+  return map[String(tabId)] || null;
+}
+
+async function clearAllPendingTabPrompts() {
+  await writePendingTabMap({});
+}
 
 const LINKS_INBOX_FILENAME = 'structured-links-inbox.json';
 const TOPICS_INDEX_FILENAME = 'structured-topics-index.json';
@@ -63,10 +211,7 @@ async function getExtState() {
 async function updateBadge() {
   const st = await getExtState();
   try {
-    if (st.mode === 'hunter' && st.hunterTarget?.topicKey) {
-      extApi.action.setBadgeText({ text: st.hunterCount > 0 ? `H${st.hunterCount}` : 'H' });
-      extApi.action.setBadgeBackgroundColor({ color: '#F28B82' });
-    } else if (st.offlineQueue.length > 0) {
+    if (st.offlineQueue.length > 0) {
       extApi.action.setBadgeText({ text: String(st.offlineQueue.length) });
       extApi.action.setBadgeBackgroundColor({ color: '#F6C244' });
     } else {
@@ -329,7 +474,7 @@ async function handleSaveResourceRequest(payload) {
     createBranchTitle: String(payload.createBranchTitle || '').trim(),
     title: String(payload.title || baseInfo.hostname || 'Saved Link').trim(),
     url: normalizeExtUrl(payload.url || ''),
-    kind: payload.kind || baseInfo.suggestedKind,
+    kind: 'Media',
     note: String(payload.note || '').trim(),
     platform: payload.platform || baseInfo.platform,
     resourceType:
@@ -440,6 +585,224 @@ extApi.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
+async function broadcastModeUpdated(st) {
+  try {
+    const tabs = await new Promise((resolve) => extApi.tabs.query({}, resolve));
+    if (!Array.isArray(tabs)) return;
+    tabs.forEach((t) => {
+      if (!t?.id) return;
+      try {
+        extApi.tabs.sendMessage(
+          t.id,
+          {
+            type: 'MODE_UPDATED',
+            mode: st.mode,
+            hunterTarget: st.hunterTarget,
+            topicsCatalog: st.topicsCatalog,
+            recentTopicKeys: st.recentTopicKeys,
+          },
+          () => {}
+        );
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
+
+async function sendCenterBarMessage(targetTabId, msgPayload) {
+  const sendToTab = (tid) =>
+    new Promise((resolve) => {
+      if (tid == null) return resolve(false);
+      try {
+        extApi.tabs.sendMessage(tid, msgPayload, (resp) => {
+          const err = extApi.runtime?.lastError;
+          resolve(!err && Boolean(resp?.ok));
+        });
+      } catch (_) {
+        resolve(false);
+      }
+    });
+
+  if (await sendToTab(targetTabId)) return true;
+  try {
+    const activeTabs = await new Promise((resolve) => extApi.tabs.query({ active: true, currentWindow: true }, resolve));
+    const fallbackId = Array.isArray(activeTabs) ? activeTabs[0]?.id : null;
+    if (fallbackId != null && fallbackId !== targetTabId) {
+      return await sendToTab(fallbackId);
+    }
+  } catch (_) {}
+  return false;
+}
+
+async function interceptGathererNewTab(newTabId, openerTabId, rawUrl) {
+  const cleanUrl = normalizeExtUrl(rawUrl);
+  if (!cleanUrl || !isTrackableNewTabUrl(cleanUrl)) return false;
+  if (consumeBypassUrlOnce(cleanUrl)) return false;
+
+  await syncBootReady;
+  const st = await getExtState();
+  syncCachedMode = st.mode;
+  if (st.mode !== 'gatherer') return false;
+
+  const targetTabId = openerTabId ?? syncLastGlobalIntent?.tabId ?? null;
+  let openerFocused = isFocusedExtensionSite(cleanUrl);
+  if (!openerFocused && targetTabId != null) {
+    try {
+      const openerTab = await new Promise((resolve) => {
+        extApi.tabs.get(targetTabId, (t) => {
+          void extApi.runtime?.lastError;
+          resolve(t || null);
+        });
+      });
+      if (isFocusedExtensionSite(openerTab?.url || '')) {
+        openerFocused = true;
+      }
+    } catch (_) {}
+  }
+  if (!openerFocused) return false;
+  const dedupeKey = `${targetTabId || 'x'}|${cleanUrl}`;
+  const now = Date.now();
+  if (recentIntercepts[dedupeKey] && now - recentIntercepts[dedupeKey] < 1200) {
+    removeTabWithRetry(newTabId);
+    return true;
+  }
+  recentIntercepts[dedupeKey] = now;
+
+  removeTabWithRetry(newTabId);
+  if (targetTabId != null) {
+    try {
+      extApi.tabs.update(targetTabId, { active: true }, () => {
+        void extApi.runtime?.lastError;
+      });
+    } catch (_) {}
+  }
+
+  const tabIntent = targetTabId != null ? lastLinkIntentByTab[String(targetTabId)] : null;
+  const intent = tabIntent || syncLastGlobalIntent;
+  const cmpClean = stripParamForMatch(cleanUrl, 'pp');
+  const cmpIntent = intent?.url ? stripParamForMatch(intent.url, 'pp') : '';
+  const linkTitle =
+    intent && now - Number(intent.timeMs || 0) < 30000 && (!cmpIntent || cmpIntent === cmpClean)
+      ? intent.title
+      : '';
+
+  const delivered = await sendCenterBarMessage(targetTabId, {
+    type: 'SHOW_CENTER_TOPIC_BAR',
+    linkUrl: cleanUrl,
+    linkTitle: linkTitle || '',
+    mode: st.mode,
+    hunterTarget: st.hunterTarget,
+    topicsCatalog: st.topicsCatalog,
+    recentTopicKeys: st.recentTopicKeys,
+  });
+  if (!delivered) {
+    setTimeout(() => {
+      void sendCenterBarMessage(targetTabId, {
+        type: 'SHOW_CENTER_TOPIC_BAR',
+        linkUrl: cleanUrl,
+        linkTitle: linkTitle || '',
+        mode: st.mode,
+        hunterTarget: st.hunterTarget,
+        topicsCatalog: st.topicsCatalog,
+        recentTopicKeys: st.recentTopicKeys,
+      });
+    }, 100);
+  }
+
+  void refreshTopicsFromAppAndDrive().then((refreshed) => {
+    if (refreshed?.catalog?.length && targetTabId != null) {
+      getExtState().then((freshSt) => {
+        try {
+          extApi.tabs.sendMessage(
+            targetTabId,
+            {
+              type: 'CATALOG_UPDATED',
+              topicsCatalog: refreshed.catalog,
+              recentTopicKeys: freshSt.recentTopicKeys,
+            },
+            () => {
+              void extApi.runtime?.lastError;
+            }
+          );
+        } catch (_) {}
+      });
+    }
+  });
+
+  return true;
+}
+
+extApi.tabs?.onCreated?.addListener((tab) => {
+  if (!tab || tab.id == null) return;
+  const initialUrl = tab.pendingUrl || tab.url || '';
+  if (isDefinitelyIgnoredInitialUrl(initialUrl)) return;
+
+  const recentIntentOk = syncLastGlobalIntent && Date.now() - Number(syncLastGlobalIntent.timeMs || 0) < 6000;
+  const effectiveOpenerId = tab.openerTabId ?? (recentIntentOk ? syncLastGlobalIntent.tabId : null);
+  if (effectiveOpenerId == null) return;
+
+  // Record synchronously BEFORE awaiting so rapid onUpdated URL changes never slip past
+  syncTentativeTabs.set(tab.id, {
+    openerTabId: effectiveOpenerId,
+    initialUrl,
+    createdAt: Date.now(),
+  });
+
+  void (async () => {
+    await syncBootReady;
+    const st = await getExtState();
+    syncCachedMode = st.mode;
+    if (st.mode !== 'gatherer') {
+      syncTentativeTabs.delete(tab.id);
+      return;
+    }
+    if (isTrackableNewTabUrl(initialUrl)) {
+      syncTentativeTabs.delete(tab.id);
+      await interceptGathererNewTab(tab.id, effectiveOpenerId, initialUrl);
+    } else {
+      await markTabPendingPrompt(tab.id, { openerTabId: effectiveOpenerId, initialUrl });
+    }
+  })();
+});
+
+extApi.tabs?.onRemoved?.addListener((tabId) => {
+  syncTentativeTabs.delete(tabId);
+  void consumePendingTabPrompt(tabId);
+  delete lastLinkIntentByTab[String(tabId)];
+});
+
+extApi.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
+  const candidateUrl = changeInfo?.url || tab?.pendingUrl || tab?.url || '';
+  if (!candidateUrl || candidateUrl === 'about:blank') return;
+
+  const syncEntry = syncTentativeTabs.get(tabId);
+  if (syncEntry) {
+    if (isDefinitelyIgnoredInitialUrl(candidateUrl)) {
+      syncTentativeTabs.delete(tabId);
+      void consumePendingTabPrompt(tabId);
+      return;
+    }
+    if (isTrackableNewTabUrl(candidateUrl)) {
+      syncTentativeTabs.delete(tabId);
+      void consumePendingTabPrompt(tabId);
+      void interceptGathererNewTab(tabId, syncEntry.openerTabId, candidateUrl);
+      return;
+    }
+    return;
+  }
+
+  void (async () => {
+    const pending = await peekPendingTabPrompt(tabId);
+    if (!pending) return;
+    if (isDefinitelyIgnoredInitialUrl(candidateUrl)) {
+      await consumePendingTabPrompt(tabId);
+      return;
+    }
+    if (!isTrackableNewTabUrl(candidateUrl)) return;
+    await consumePendingTabPrompt(tabId);
+    await interceptGathererNewTab(tabId, pending.openerTabId, candidateUrl);
+  })();
+});
+
 async function triggerTabCapture(tab, linkUrlOverride = '', selectionText = '') {
   if (!tab?.id) return;
   const st = await getExtState();
@@ -494,43 +857,103 @@ extApi.commands.onCommand.addListener(async (command) => {
     const nextMode = st.mode === 'hunter' ? 'gatherer' : 'hunter';
     await storageSet({ mode: nextMode });
     await updateBadge();
-    if (activeTab?.id) {
-      extApi.tabs.sendMessage(activeTab.id, { type: 'MODE_UPDATED', mode: nextMode, hunterTarget: st.hunterTarget }, () => {});
-    }
+    await broadcastModeUpdated(await getExtState());
   }
 });
 
 extApi.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
-    if (!msg || !msg.type) return sendResponse({ ok: false });
+    try {
+      if (!msg || !msg.type) return sendResponse({ ok: false });
 
     if (msg.type === 'GET_STATE') {
+      const st = await getExtState();
+      syncCachedMode = st.mode;
+      if (msg.fast) {
+        sendResponse({ ok: true, ...st, source: 'cached', bridgeConnected: false });
+        void refreshTopicsFromAppAndDrive().then(async (refreshed) => {
+          if (refreshed?.catalog?.length && sender?.tab?.id != null) {
+            const freshSt = await getExtState();
+            try {
+              extApi.tabs.sendMessage(
+                sender.tab.id,
+                {
+                  type: 'CATALOG_UPDATED',
+                  topicsCatalog: refreshed.catalog,
+                  recentTopicKeys: freshSt.recentTopicKeys,
+                },
+                () => {
+                  void extApi.runtime?.lastError;
+                }
+              );
+            } catch (_) {}
+          }
+        });
+        return;
+      }
       const refreshed = await refreshTopicsFromAppAndDrive();
       await flushOfflineQueue();
-      const st = await getExtState();
-      return sendResponse({ ok: true, ...st, ...refreshed });
+      const freshSt = await getExtState();
+      syncCachedMode = freshSt.mode;
+      return sendResponse({ ok: true, ...freshSt, ...refreshed });
     }
 
     if (msg.type === 'SET_MODE') {
       const nextMode = msg.mode === 'hunter' ? 'hunter' : 'gatherer';
+      syncCachedMode = nextMode;
       const patch = { mode: nextMode };
       if (msg.hunterTarget) patch.hunterTarget = msg.hunterTarget;
-      if (nextMode === 'gatherer') patch.hunterCount = 0;
-      await storageSet(patch);
-      await updateBadge();
-      const bridge = await findWorkingBridgeBase();
-      if (bridge && msg.hunterTarget) {
-        fetch(`${bridge.base}/api/extension/hunter`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            enabled: nextMode === 'hunter' && Boolean(msg.hunterTarget.topicKey),
-            topicKey: msg.hunterTarget.topicKey || '',
-            fullLabel: msg.hunterTarget.fullLabel || '',
-          }),
-        }).catch(() => {});
+      if (nextMode === 'gatherer') {
+        patch.hunterCount = 0;
+      } else {
+        syncTentativeTabs.clear();
+        await clearAllPendingTabPrompts();
       }
-      return sendResponse({ ok: true, ...(await getExtState()) });
+      await storageSet(patch);
+      const updatedSt = await getExtState();
+      sendResponse({ ok: true, ...updatedSt });
+
+      void updateBadge();
+      void broadcastModeUpdated(updatedSt);
+      void findWorkingBridgeBase().then((bridge) => {
+        if (bridge && msg.hunterTarget) {
+          fetch(`${bridge.base}/api/extension/hunter`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              enabled: nextMode === 'hunter' && Boolean(msg.hunterTarget.topicKey),
+              topicKey: msg.hunterTarget.topicKey || '',
+              fullLabel: msg.hunterTarget.fullLabel || '',
+            }),
+          }).catch(() => {});
+        }
+      });
+      return;
+    }
+
+    if (msg.type === 'REMEMBER_LINK_INTENT') {
+      const tabId = sender?.tab?.id;
+      const intentObj = {
+        tabId: tabId ?? null,
+        url: normalizeExtUrl(msg.url || ''),
+        title: String(msg.title || '').trim(),
+        timeMs: Date.now(),
+      };
+      syncLastGlobalIntent = intentObj;
+      if (tabId != null) {
+        lastLinkIntentByTab[String(tabId)] = intentObj;
+      }
+      return sendResponse({ ok: true });
+    }
+
+    if (msg.type === 'OPEN_URL_BYPASS') {
+      const safe = rememberBypassUrlOnce(msg.url || '');
+      if (safe) {
+        try {
+          extApi.tabs.create({ url: safe });
+        } catch (_) {}
+      }
+      return sendResponse({ ok: Boolean(safe) });
     }
 
     if (msg.type === 'SAVE_RESOURCE') {
@@ -557,6 +980,11 @@ extApi.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     return sendResponse({ ok: false });
+    } catch (err) {
+      try {
+        sendResponse({ ok: false, error: err?.message || 'Unexpected background error' });
+      } catch (_) {}
+    }
   })();
   return true;
 });

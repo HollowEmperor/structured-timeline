@@ -23,6 +23,7 @@ const APP_ID = 'com.hollowemperor.structuredtimeline';
 const FIXED_PORT = 38471;
 const IS_CAPTURE_VERIFY = Boolean(process.env.STRUCTURED_CAPTURE_PATH);
 const CAPTURES_DIR = path.join(os.homedir(), '.structured-timeline', 'captures');
+const DESKTOP_PREFS_PATH = path.join(os.homedir(), '.structured-timeline', 'desktop-prefs.json');
 
 app.setName('Structured Timeline');
 app.setAppUserModelId(APP_ID);
@@ -33,6 +34,49 @@ let tray = null;
 let serverInstance = null;
 let serverUrl = null;
 let isQuitting = false;
+let edgeOverlayEnabled = true;
+
+function loadDesktopPrefs() {
+  try {
+    if (fs.existsSync(DESKTOP_PREFS_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(DESKTOP_PREFS_PATH, 'utf8'));
+      if (typeof parsed?.edgeOverlayEnabled === 'boolean') {
+        edgeOverlayEnabled = parsed.edgeOverlayEnabled;
+      }
+    }
+  } catch (_) {}
+}
+
+function saveDesktopPrefs() {
+  try {
+    fs.mkdirSync(path.dirname(DESKTOP_PREFS_PATH), { recursive: true });
+    fs.writeFileSync(DESKTOP_PREFS_PATH, JSON.stringify({ edgeOverlayEnabled }, null, 2), 'utf8');
+  } catch (_) {}
+}
+
+function setDesktopEdgeEnabled(nextEnabled, { openDrawer = false } = {}) {
+  edgeOverlayEnabled = Boolean(nextEnabled);
+  saveDesktopPrefs();
+  if (!IS_CAPTURE_VERIFY) {
+    if (edgeOverlayEnabled) {
+      createEdgeOverlayWindow();
+      if (openDrawer) {
+        setTimeout(() => {
+          edgeWindow?.webContents.send('edge:command', { action: 'toggle-drawer' });
+        }, 120);
+      }
+    } else if (edgeWindow && !edgeWindow.isDestroyed()) {
+      edgeWindow.close();
+      edgeWindow = null;
+    }
+  }
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('desktop-edge:state', { enabled: edgeOverlayEnabled });
+    }
+  } catch (_) {}
+  return { enabled: edgeOverlayEnabled };
+}
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -86,6 +130,7 @@ async function createMainWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload-main.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -203,6 +248,10 @@ function ensureSystemTray() {
     {
       label: 'Toggle System Edge Panel (Ctrl+Shift+Space)',
       click: () => {
+        if (!edgeOverlayEnabled) {
+          setDesktopEdgeEnabled(true, { openDrawer: true });
+          return;
+        }
         if (!edgeWindow) createEdgeOverlayWindow();
         edgeWindow?.webContents.send('edge:command', { action: 'toggle-drawer' });
       },
@@ -228,6 +277,17 @@ function ensureSystemTray() {
 }
 
 function registerEdgeIpcHandlers() {
+  ipcMain.handle('desktop-edge:get-enabled', () => ({ enabled: edgeOverlayEnabled }));
+  ipcMain.handle('desktop-edge:set-enabled', (_e, enabled) => setDesktopEdgeEnabled(enabled));
+  ipcMain.on('desktop-edge:toggle-drawer', () => {
+    if (!edgeOverlayEnabled) {
+      setDesktopEdgeEnabled(true, { openDrawer: true });
+      return;
+    }
+    if (!edgeWindow) createEdgeOverlayWindow();
+    edgeWindow?.webContents.send('edge:command', { action: 'toggle-drawer' });
+  });
+
   ipcMain.handle('edge:set-mode', (_e, { mode }) => {
     if (!edgeWindow) return false;
     if (mode === 'docked') {
@@ -340,14 +400,21 @@ function registerEdgeIpcHandlers() {
 
 app.whenReady().then(async () => {
   if (!gotLock) return;
+  loadDesktopPrefs();
   if (!IS_CAPTURE_VERIFY) {
     registerEdgeIpcHandlers();
   }
   await createMainWindow();
   if (!IS_CAPTURE_VERIFY) {
     ensureSystemTray();
-    createEdgeOverlayWindow();
+    if (edgeOverlayEnabled) {
+      createEdgeOverlayWindow();
+    }
     globalShortcut.register('CommandOrControl+Shift+Space', () => {
+      if (!edgeOverlayEnabled) {
+        setDesktopEdgeEnabled(true, { openDrawer: true });
+        return;
+      }
       if (!edgeWindow) createEdgeOverlayWindow();
       edgeWindow?.webContents.send('edge:command', { action: 'toggle-drawer' });
     });

@@ -1243,7 +1243,7 @@ function renderOutfitsTabHtml(closet) {
               src,
               driveFileId: item.driveFileId,
               alt: item.name,
-              className: 'w-full h-full object-contain drop-shadow-md',
+              className: 'w-full h-full object-contain',
               fallbackLabel: item.name,
             })}
           </div>
@@ -1312,7 +1312,7 @@ function renderOutfitsTabHtml(closet) {
                                 src,
                                 driveFileId: it.driveFileId,
                                 alt: it.name,
-                                className: 'w-full h-full object-contain drop-shadow-sm',
+                                className: 'w-full h-full object-contain',
                                 fallbackLabel: '',
                               })}
                             </div>
@@ -1539,7 +1539,7 @@ function renderTryOnTabHtml(closet) {
               src,
               driveFileId: item.driveFileId,
               alt: item.name,
-              className: 'w-full h-full object-contain drop-shadow-lg',
+              className: 'w-full h-full object-contain',
               fallbackLabel: item.name,
             })}
           </div>

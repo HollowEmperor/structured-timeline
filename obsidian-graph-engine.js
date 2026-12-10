@@ -1259,10 +1259,10 @@ export function mountObsidianCanvasGraph(containerEl, config = {}) {
         <canvas data-og-canvas class="w-full h-full block cursor-grab" style="touch-action: none;"></canvas>
 
         <!-- Floating Hover Pill -->
-        <div data-og-hover-pill class="hidden pointer-events-none absolute top-2.5 left-3 max-w-[calc(100%-24px)] bg-cardbg/95 backdrop-blur-sm border border-borderline/90 rounded-full px-3 py-1 text-[11px] text-primarytext shadow-sm truncate z-10"></div>
+        <div data-og-hover-pill class="hidden pointer-events-none absolute top-2.5 left-3 max-w-[calc(100%-24px)] bg-cardbg border border-borderline rounded-full px-3 py-1 text-[11px] text-primarytext truncate z-10"></div>
 
         <!-- Obsidian Settings Popover -->
-        <div data-og-settings-panel class="hidden absolute top-2.5 right-2.5 w-[228px] max-w-[calc(100%-20px)] max-h-[calc(100%-52px)] overflow-y-auto no-scrollbar bg-cardbg/95 backdrop-blur-md border border-borderline rounded-2xl p-3 space-y-2.5 shadow-xl z-20">
+        <div data-og-settings-panel class="hidden absolute top-2.5 right-2.5 w-[228px] max-w-[calc(100%-20px)] max-h-[calc(100%-52px)] overflow-y-auto no-scrollbar bg-cardbg border border-borderline rounded-2xl p-3 space-y-2.5 z-20">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-secondarytext">Graph Controls</span>
             <button type="button" data-og-action="replay" class="px-2 py-0.5 rounded-lg bg-pillbg border border-borderline hover:border-coral text-[10.5px] font-semibold text-coral transition">Animate</button>
@@ -1300,14 +1300,14 @@ export function mountObsidianCanvasGraph(containerEl, config = {}) {
         </div>
 
         <!-- Bottom-Left Camera Controls -->
-        <div class="absolute left-3 bottom-3 flex items-center gap-1 bg-cardbg/95 backdrop-blur-sm p-1 rounded-full border border-borderline z-10">
+        <div class="absolute left-3 bottom-3 flex items-center gap-1 bg-cardbg p-1 rounded-full border border-borderline z-10">
           <button type="button" data-og-action="zoom-out" aria-label="Zoom out graph" class="tactile-btn w-7 h-7 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">−</button>
           <button type="button" data-og-action="fit" aria-label="Fit graph view" class="tactile-btn px-2 h-7 rounded-full text-[10px] font-semibold text-secondarytext hover:text-coral flex items-center justify-center">Fit</button>
           <button type="button" data-og-action="zoom-in" aria-label="Zoom in graph" class="tactile-btn w-7 h-7 rounded-full text-secondarytext hover:text-primarytext text-xs font-bold flex items-center justify-center">+</button>
         </div>
 
         <!-- Bottom-Right Legend -->
-        <div class="hidden sm:flex absolute right-3 bottom-3 items-center gap-3 bg-cardbg/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-borderline text-[10.5px] text-secondarytext pointer-events-none z-10">
+        <div class="hidden sm:flex absolute right-3 bottom-3 items-center gap-3 bg-cardbg px-3 py-1.5 rounded-full border border-borderline text-[10.5px] text-secondarytext pointer-events-none z-10">
           ${isGlobal ? `<span data-og-area-legend class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-coral border border-appbg inline-block"></span>Area</span>` : ''}
           <span class="inline-flex items-center gap-1.5"><span class="w-4 h-[1.5px] bg-secondarytext inline-block"></span>Hierarchy</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-[1.5px] border-dashed border-coral inline-block"></span>Cross-link</span>

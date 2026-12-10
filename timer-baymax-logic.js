@@ -950,8 +950,8 @@ function renderSoundsTabHtml(ts) {
 function renderTimerModalHtml() {
   if (!timerDraft.addModalOpen) return '';
   return `
-    <div class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-3" data-timer-modal-backdrop>
-      <div class="w-full max-w-sm bg-sheetbg border border-borderline rounded-2xl p-4 space-y-3 shadow-2xl">
+    <div class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" data-timer-modal-backdrop>
+      <div class="w-full max-w-sm bg-sheetbg border border-borderline rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <p class="font-display text-sm font-bold text-primarytext">Custom Timer &amp; Preset</p>
           <button type="button" data-timer-close-modal class="w-8 h-8 rounded-full hover:bg-pillbg text-secondarytext">×</button>

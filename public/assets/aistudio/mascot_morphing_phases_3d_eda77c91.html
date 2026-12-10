@@ -31,17 +31,6 @@
       100% { transform: translate(0px, 0px) scale(1, 1) rotate(0deg); }
     }
 
-    @keyframes ghostSheenFlash {
-      0%   { opacity: 0; transform: scale(0.86); }
-      35%  { opacity: 0.72; transform: scale(1.15); }
-      100% { opacity: 0; transform: scale(1.28); }
-    }
-
-    @keyframes botRingRipple {
-      0%   { transform: scale(0.75); opacity: 0.85; }
-      100% { transform: scale(1.55); opacity: 0; }
-    }
-
     @keyframes botWingFlutter {
       0%, 100% { transform: scaleX(1) rotate(0deg); }
       50%      { transform: scaleX(0.58) rotate(-7deg); }
@@ -57,11 +46,6 @@
       95%           { transform: scaleY(0.1); }
     }
 
-    @keyframes botAuraBreathe {
-      0%, 100% { opacity: 0.34; transform: scale(0.94); }
-      50%      { opacity: 0.68; transform: scale(1.06); }
-    }
-
     @keyframes botAntennaBob {
       0%, 100% { transform: rotate(0deg); }
       35%      { transform: rotate(-7deg); }
@@ -73,24 +57,9 @@
       animation: bodyOrganicShift 0.78s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .ghost-sheen-burst {
-      transform-origin: 32px 28px;
-      animation: ghostSheenFlash 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      pointer-events: none;
-    }
-
     .bot-antenna-original {
       transform-origin: 32px 15px;
       animation: botAntennaBob 4.2s ease-in-out infinite;
-    }
-
-    .bot-morph-ripple {
-      position: absolute;
-      inset: 0;
-      border-radius: 28px;
-      border: 2px solid var(--phase-color, #81C953);
-      pointer-events: none;
-      animation: botRingRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .bot-wing-butterfly {
@@ -101,11 +70,6 @@
     .bot-wing-bee {
       transform-origin: 32px 25px;
       animation: botWingBuzz 0.14s linear infinite;
-    }
-
-    .bot-aura {
-      transform-origin: 32px 28px;
-      animation: botAuraBreathe 2.6s ease-in-out infinite;
     }
 
     .bot-eye {
@@ -126,14 +90,11 @@
 </head>
 <body class="flex items-center justify-center p-6">
 
-  <div class="w-full max-w-sm rounded-[34px] bg-[#232325] border border-[#3A3A3F] p-7 flex flex-col items-center gap-6 shadow-2xl">
-    <!-- 2.5D Spatial Floating Stage -->
-    <div id="hero-stage" class="relative w-full h-56 rounded-[28px] bg-[#1C1C1E] border-2 border-[#3A3A3F] flex items-center justify-center shadow-inner overflow-hidden transition-colors duration-300 select-none">
-      <!-- Subtle Spatial Grid & Floor Glow -->
-      <div class="absolute inset-x-6 bottom-4 h-12 rounded-full bg-gradient-to-t from-white/[0.03] to-transparent pointer-events-none"></div>
-
+  <div class="w-full max-w-sm rounded-[34px] bg-[#232325] border border-[#3A3A3F] p-7 flex flex-col items-center gap-6">
+    <!-- 2.5D Spatial Floating Stage (Matte, Zero Glow) -->
+    <div id="hero-stage" class="relative w-full h-56 rounded-[28px] bg-[#1C1C1E] border-2 border-[#3A3A3F] flex items-center justify-center overflow-hidden transition-colors duration-300 select-none">
       <!-- Reactive 3D Ground Shadow -->
-      <div id="hero-shadow" class="absolute bottom-5 w-20 h-3.5 rounded-full bg-black/60 blur-md pointer-events-none will-change-transform"></div>
+      <div id="hero-shadow" class="absolute bottom-5 w-20 h-3 rounded-full bg-black/35 pointer-events-none will-change-transform"></div>
 
       <div id="hero-mover" class="relative flex items-center justify-center will-change-transform">
         <svg id="hero-mascot-svg" class="w-32 h-32 overflow-visible" viewBox="0 0 64 54" fill="none">
@@ -144,9 +105,6 @@
               <stop offset="100%" stop-color="#8C5379" />
             </linearGradient>
           </defs>
-
-          <!-- Ambient Glow -->
-          <circle id="m-aura" class="bot-aura" cx="32" cy="28" r="19" fill="rgba(242, 139, 130, 0.28)" />
 
           <!-- Trailing Ghostly Afterimages -->
           <path id="m-trail-2" d="" fill="#F28B82" fill-opacity="0" stroke="none" pointer-events="none" />
@@ -252,16 +210,6 @@
                   <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#F28B82" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                 </g>
               </g>
-
-              <!-- Spectral Ghostly Sheen -->
-              <path
-                id="m-ghost-sheen"
-                d=""
-                fill="none"
-                stroke="#F28B82"
-                stroke-width="2.2"
-                style="opacity: 0;"
-              />
             </g>
           </g>
         </svg>
@@ -534,7 +482,6 @@
 
     function applyRenderSnapshot(snap, targetPhase) {
       const bodyPath = document.getElementById('m-body-path');
-      const ghostSheen = document.getElementById('m-ghost-sheen');
       const visor = document.getElementById('m-visor');
       const eyeL = document.getElementById('m-eye-l');
       const eyeR = document.getElementById('m-eye-r');
@@ -558,8 +505,6 @@
       const dStr = ptsToBodyD(snap.pts);
       bodyPath.setAttribute('d', dStr);
       bodyPath.setAttribute('fill', snap.bodyFill);
-      ghostSheen.setAttribute('d', dStr);
-      ghostSheen.setAttribute('stroke', snap.color);
 
       visor.setAttribute('x', snap.visor.x.toFixed(2));
       visor.setAttribute('y', snap.visor.y.toFixed(2));
@@ -650,10 +595,8 @@
       const stage = document.getElementById('hero-stage');
       const creature = document.getElementById('m-creature');
       const squashGroup = document.getElementById('m-squash-group');
-      const ghostSheen = document.getElementById('m-ghost-sheen');
       const trail1 = document.getElementById('m-trail-1');
       const trail2 = document.getElementById('m-trail-2');
-      const aura = document.getElementById('m-aura');
       const title = document.getElementById('phase-title');
       const mode = document.getElementById('phase-mode');
 
@@ -663,7 +606,6 @@
 
       stage.style.borderColor = target.color;
       stage.style.setProperty('--phase-color', target.color);
-      aura.setAttribute('fill', target.aura);
       title.textContent = target.label;
       title.style.color = target.color;
       mode.textContent = target.mode;
@@ -704,15 +646,6 @@
       squashGroup.classList.remove('body-organic-shift');
       void squashGroup.offsetWidth;
       squashGroup.classList.add('body-organic-shift');
-
-      ghostSheen.classList.remove('ghost-sheen-burst');
-      void ghostSheen.offsetWidth;
-      ghostSheen.classList.add('ghost-sheen-burst');
-
-      const ripple = document.createElement('span');
-      ripple.className = 'bot-morph-ripple';
-      stage.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 660);
 
       const startSnap = {
         pts: [...currentRenderState.pts],

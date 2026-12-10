@@ -2028,7 +2028,7 @@ function renderOutfitsTabHtml(data) {
               >
                 ${
                   displaySrc
-                    ? `<img src="${escapeHtml(displaySrc)}" alt="${escapeHtml(item.name)}" draggable="false" referrerpolicy="no-referrer" class="w-full h-auto block pointer-events-none drop-shadow-md rounded-lg" />`
+                    ? `<img src="${escapeHtml(displaySrc)}" alt="${escapeHtml(item.name)}" draggable="false" referrerpolicy="no-referrer" class="w-full h-auto block pointer-events-none rounded-lg" />`
                     : `<div class="w-full aspect-[3/4] rounded-xl bg-pillbg border border-borderline flex flex-col items-center justify-center p-2 text-center pointer-events-none">${garmentFallbackSvg(item.category)}<span class="text-[10px] text-secondarytext mt-1 truncate max-w-full">${escapeHtml(item.name)}</span></div>`
                 }
               </div>
@@ -2117,7 +2117,7 @@ function renderOutfitsTabHtml(data) {
                   const src = transparentCutoutCache.get(it.id) || resolveItemImageSrc(it);
                   const wPct = Math.round(32 * (l.scale || 0.9));
                   return src
-                    ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" referrerpolicy="no-referrer" style="left:${l.x}%; top:${l.y}%; width:${wPct}%; z-index:${l.zIndex || 1}; transform:translate(-50%,-50%) rotate(${l.rotation || 0}deg);" class="absolute h-auto pointer-events-none drop-shadow-sm rounded" />`
+                    ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" referrerpolicy="no-referrer" style="left:${l.x}%; top:${l.y}%; width:${wPct}%; z-index:${l.zIndex || 1}; transform:translate(-50%,-50%) rotate(${l.rotation || 0}deg);" class="absolute h-auto pointer-events-none rounded" />`
                     : '';
                 })
                 .join('');
@@ -2665,7 +2665,7 @@ function renderTryOnTabHtml(data, connected) {
         >
           ${
             displaySrc
-              ? `<img src="${escapeHtml(displaySrc)}" alt="${escapeHtml(item.name)}" draggable="false" referrerpolicy="no-referrer" class="w-full h-auto block pointer-events-none drop-shadow-md rounded-lg" />`
+              ? `<img src="${escapeHtml(displaySrc)}" alt="${escapeHtml(item.name)}" draggable="false" referrerpolicy="no-referrer" class="w-full h-auto block pointer-events-none rounded-lg" />`
               : `<div class="w-full aspect-[3/4] rounded-xl bg-pillbg/90 border border-borderline flex items-center justify-center p-2 pointer-events-none">${garmentFallbackSvg(item.category)}</div>`
           }
         </div>

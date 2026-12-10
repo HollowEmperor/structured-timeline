@@ -1264,8 +1264,8 @@ function renderFundsModalHtml(funds) {
   }
 
   return `
-    <div class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-3" data-funds-modal-backdrop>
-      <div class="w-full max-w-md bg-sheetbg border border-borderline rounded-2xl p-4 shadow-2xl">
+    <div class="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" data-funds-modal-backdrop>
+      <div class="w-full max-w-md bg-sheetbg border border-borderline rounded-2xl p-4">
         ${bodyHtml}
       </div>
     </div>

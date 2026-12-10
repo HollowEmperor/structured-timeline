@@ -679,7 +679,6 @@ async function locateCurrentUser() {
         dot.style.borderRadius = '9999px';
         dot.style.backgroundColor = '#4285F4';
         dot.style.border = '3px solid #FFFFFF';
-        dot.style.boxShadow = '0 0 0 5px rgba(66, 133, 244, 0.28)';
 
         userLocationMarker = new AdvancedMarkerElement({
           map,

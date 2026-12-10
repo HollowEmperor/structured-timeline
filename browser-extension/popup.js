@@ -1,12 +1,28 @@
 (function initStructuredPopup() {
-  const { extApi, classifyPageUrl } = globalThis.StructuredExtShared;
+  const { extApi, classifyPageUrl, sortCatalogByRecent, getExtensionSiteTheme } = globalThis.StructuredExtShared;
+
+  function applyPopupSiteTheme(url) {
+    const t = getExtensionSiteTheme(url);
+    if (!t) return;
+    const r = document.documentElement.style;
+    r.setProperty('--ext-accent', t.accent);
+    r.setProperty('--ext-accent-text', t.accentText);
+    r.setProperty('--ext-accent-soft', t.accentSoft);
+    r.setProperty('--ext-accent-border', t.accentBorder);
+    r.setProperty('--ext-bg', t.surface);
+    r.setProperty('--ext-card', t.surfaceAlt);
+    r.setProperty('--ext-input', t.surface);
+    r.setProperty('--ext-border', t.border);
+    r.setProperty('--ext-text', t.text);
+    r.setProperty('--ext-muted', t.muted);
+  }
 
   const ui = {
     mode: 'gatherer',
     hunterTarget: { topicKey: '', fullLabel: '' },
     catalog: [],
+    recentTopicKeys: [],
     selectedKeys: new Set(),
-    bucket: 'Media',
     meta: { url: '', title: '', items: [], playlistId: '', platform: 'web', resourceType: 'link' },
     search: '',
   };
@@ -36,18 +52,14 @@
     document.getElementById('hunter-panel').classList.toggle('hidden', !isHunter);
   }
 
-  function renderBuckets() {
-    document.querySelectorAll('#bucket-buttons .bucket-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-bucket') === ui.bucket);
-    });
-  }
-
   function renderCatalog() {
     const listEl = document.getElementById('topic-checklist');
     const selectEl = document.getElementById('hunter-topic-select');
     const q = ui.search.trim().toLowerCase();
+    const lastKey = String(ui.recentTopicKeys?.[0] || '');
+    const ordered = sortCatalogByRecent(ui.catalog, ui.recentTopicKeys);
 
-    const filtered = ui.catalog.filter(
+    const filtered = ordered.filter(
       (t) => !q || t.fullLabel.toLowerCase().includes(q) || t.lifeArea.toLowerCase().includes(q)
     );
     listEl.innerHTML = filtered
@@ -56,7 +68,7 @@
       <label class="topic-row">
         <input type="checkbox" value="${t.key}" ${ui.selectedKeys.has(t.key) ? 'checked' : ''} />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.depth > 0 ? '↳ ' : ''}${t.fullLabel}</span>
-        <span class="topic-area">${t.lifeArea}</span>
+        <span class="topic-area">${t.key === lastKey ? `Last · ${t.lifeArea}` : t.lifeArea}</span>
       </label>
     `
       )
@@ -68,12 +80,6 @@
         else ui.selectedKeys.delete(chk.value);
       });
     });
-
-    selectEl.innerHTML = ui.catalog
-      .map(
-        (t) => `<option value="${t.key}" ${t.key === ui.hunterTarget?.topicKey ? 'selected' : ''}>${t.fullLabel} (${t.lifeArea})</option>`
-      )
-      .join('');
   }
 
   function renderBridgeBadges(state) {
@@ -101,6 +107,7 @@
     const activeTab = Array.isArray(tabs) ? tabs[0] : null;
 
     if (activeTab?.id) {
+      applyPopupSiteTheme(activeTab.url || '');
       const scraped = await new Promise((resolve) => {
         try {
           extApi.tabs.sendMessage(activeTab.id, { type: 'EXTRACT_PAGE_META' }, (resp) => resolve(resp?.meta || null));
@@ -126,8 +133,6 @@
 
     document.getElementById('page-title-input').value = ui.meta.title || '';
     document.getElementById('page-url-preview').textContent = ui.meta.url || '';
-    ui.bucket = ui.meta.kind || 'Media';
-    renderBuckets();
 
     const plBanner = document.getElementById('playlist-banner');
     const plText = document.getElementById('playlist-banner-text');
@@ -142,10 +147,11 @@
     if (st?.ok) {
       ui.mode = st.mode || 'gatherer';
       ui.hunterTarget = st.hunterTarget || { topicKey: '', fullLabel: '' };
-      ui.catalog = st.catalog || st.topicsCatalog || [];
+      ui.recentTopicKeys = Array.isArray(st.recentTopicKeys) ? st.recentTopicKeys : [];
+      ui.catalog = sortCatalogByRecent(st.catalog || st.topicsCatalog || [], ui.recentTopicKeys);
       const defaultKey =
-        st.recentTopicKeys?.[0] && ui.catalog.some((t) => t.key === st.recentTopicKeys[0])
-          ? st.recentTopicKeys[0]
+        ui.recentTopicKeys[0] && ui.catalog.some((t) => t.key === ui.recentTopicKeys[0])
+          ? ui.recentTopicKeys[0]
           : ui.catalog[0]?.key;
       if (defaultKey) ui.selectedKeys.add(defaultKey);
       if (!ui.hunterTarget?.topicKey && defaultKey) {
@@ -162,38 +168,28 @@
   document.getElementById('mode-gatherer-btn').addEventListener('click', async () => {
     ui.mode = 'gatherer';
     renderModeUI();
-    const res = await sendBg({ type: 'SET_MODE', mode: 'gatherer', hunterTarget: ui.hunterTarget });
+    const res = await sendBg({ type: 'SET_MODE', mode: 'gatherer' });
     if (res?.ok) renderBridgeBadges(res);
   });
 
   document.getElementById('mode-hunter-btn').addEventListener('click', async () => {
     ui.mode = 'hunter';
-    const sel = document.getElementById('hunter-topic-select');
-    const chosen = ui.catalog.find((t) => t.key === sel.value) || ui.catalog[0];
-    if (chosen) ui.hunterTarget = { topicKey: chosen.key, fullLabel: chosen.fullLabel };
     renderModeUI();
-    const res = await sendBg({ type: 'SET_MODE', mode: 'hunter', hunterTarget: ui.hunterTarget });
+    const res = await sendBg({ type: 'SET_MODE', mode: 'hunter' });
     if (res?.ok) renderBridgeBadges(res);
   });
 
-  document.getElementById('hunter-topic-select').addEventListener('change', async (e) => {
-    const chosen = ui.catalog.find((t) => t.key === e.target.value);
-    if (!chosen) return;
-    ui.hunterTarget = { topicKey: chosen.key, fullLabel: chosen.fullLabel };
-    await sendBg({ type: 'SET_MODE', mode: ui.mode, hunterTarget: ui.hunterTarget });
-    setStatus(`Hunter target set: ${chosen.title}`);
+  document.getElementById('switch-to-gatherer-btn')?.addEventListener('click', async () => {
+    ui.mode = 'gatherer';
+    renderModeUI();
+    const res = await sendBg({ type: 'SET_MODE', mode: 'gatherer' });
+    if (res?.ok) renderBridgeBadges(res);
+    setStatus('Gatherer Mode ON — Open link in new tab will ask for Topic.');
   });
 
   document.getElementById('topic-search-input').addEventListener('input', (e) => {
     ui.search = e.target.value;
     renderCatalog();
-  });
-
-  document.querySelectorAll('#bucket-buttons .bucket-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      ui.bucket = btn.getAttribute('data-bucket') || 'Media';
-      renderBuckets();
-    });
   });
 
   async function submitSave(modeUsed) {
@@ -212,7 +208,7 @@
         createTopicTitle: modeUsed !== 'hunter' ? newTopicName : '',
         title: document.getElementById('page-title-input').value.trim() || ui.meta.title,
         url: ui.meta.url,
-        kind: ui.bucket,
+        kind: 'Media',
         note: document.getElementById('note-input')?.value.trim() || '',
         platform: ui.meta.platform,
         playlistId: ui.meta.playlistId,
@@ -222,6 +218,9 @@
       },
     });
     if (resp?.ok) {
+      ui.recentTopicKeys = Array.isArray(resp.recentTopicKeys) ? resp.recentTopicKeys : ui.recentTopicKeys;
+      ui.catalog = sortCatalogByRecent(resp.topicsCatalog || ui.catalog, ui.recentTopicKeys);
+      renderCatalog();
       renderBridgeBadges(resp);
       setStatus(
         resp.result?.status === 'queued'
@@ -234,7 +233,6 @@
   }
 
   document.getElementById('save-gatherer-btn').addEventListener('click', () => void submitSave('gatherer'));
-  document.getElementById('hunt-now-btn').addEventListener('click', () => void submitSave('hunter'));
 
   document.getElementById('drive-connect-btn').addEventListener('click', async () => {
     setStatus('Opening Google sign-in...');

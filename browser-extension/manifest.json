@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Structured Topic Hunter & Gatherer",
   "version": "1.0.0",
-  "description": "Save links, reels, and synced playlists from YouTube, Facebook, Instagram, and the web into Structured Timeline Topics using Gatherer or Hunter mode.",
+  "description": "Save resources from YouTube, Facebook, Instagram, Udemy, Skillshare, and Domestika into Structured Timeline Topics using Gatherer or Hunter mode.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -33,11 +33,15 @@
     "http://localhost:3000/*",
     "https://www.googleapis.com/*",
     "https://accounts.google.com/*",
-    "https://www.youtube.com/*",
+    "https://*.youtube.com/*",
     "https://youtu.be/*",
-    "https://www.instagram.com/*",
-    "https://www.facebook.com/*",
-    "https://fb.watch/*"
+    "https://*.instagram.com/*",
+    "https://instagr.am/*",
+    "https://*.facebook.com/*",
+    "https://fb.watch/*",
+    "https://*.udemy.com/*",
+    "https://*.skillshare.com/*",
+    "https://*.domestika.org/*"
   ],
   "commands": {
     "quick-save-topic": {
@@ -60,11 +64,16 @@
         "https://m.youtube.com/*",
         "https://youtu.be/*",
         "https://www.instagram.com/*",
+        "https://instagr.am/*",
         "https://www.facebook.com/*",
         "https://m.facebook.com/*",
         "https://fb.watch/*",
-        "http://*/*",
-        "https://*/*"
+        "https://www.udemy.com/*",
+        "https://*.udemy.com/*",
+        "https://www.skillshare.com/*",
+        "https://*.skillshare.com/*",
+        "https://www.domestika.org/*",
+        "https://*.domestika.org/*"
       ],
       "js": [
         "shared.js",

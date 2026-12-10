@@ -16,6 +16,113 @@
     { key: '2', id: '2', pathIds: ['2'], depth: 0, title: 'Android NDK & OpenGL', fullLabel: 'Android NDK & OpenGL', lifeArea: 'Portfolio', pinned: true },
   ];
 
+  const SITE_THEMES = {
+    youtube: {
+      id: 'youtube',
+      name: 'YouTube',
+      accent: '#FF0033',
+      accentText: '#FFFFFF',
+      accentSoft: 'rgba(255, 0, 51, 0.14)',
+      accentBorder: 'rgba(255, 0, 51, 0.45)',
+      surface: '#0F0F0F',
+      surfaceAlt: '#272727',
+      border: '#3F3F3F',
+      text: '#F1F1F1',
+      muted: '#AAAAAA',
+    },
+    facebook: {
+      id: 'facebook',
+      name: 'Facebook',
+      accent: '#0866FF',
+      accentText: '#FFFFFF',
+      accentSoft: 'rgba(8, 102, 255, 0.16)',
+      accentBorder: 'rgba(8, 102, 255, 0.48)',
+      surface: '#242526',
+      surfaceAlt: '#3A3B3C',
+      border: '#4E4F50',
+      text: '#E4E6EB',
+      muted: '#B0B3B8',
+    },
+    instagram: {
+      id: 'instagram',
+      name: 'Instagram',
+      accent: '#E1306C',
+      accentText: '#FFFFFF',
+      accentSoft: 'rgba(225, 48, 108, 0.15)',
+      accentBorder: 'rgba(225, 48, 108, 0.45)',
+      surface: '#121212',
+      surfaceAlt: '#262626',
+      border: '#363636',
+      text: '#FAFAFA',
+      muted: '#A8A8A8',
+    },
+    udemy: {
+      id: 'udemy',
+      name: 'Udemy',
+      accent: '#A435F0',
+      accentText: '#FFFFFF',
+      accentSoft: 'rgba(164, 53, 240, 0.16)',
+      accentBorder: 'rgba(164, 53, 240, 0.46)',
+      surface: '#1C1D1F',
+      surfaceAlt: '#2D2F31',
+      border: '#3E4143',
+      text: '#FFFFFF',
+      muted: '#C0C4C8',
+    },
+    skillshare: {
+      id: 'skillshare',
+      name: 'Skillshare',
+      accent: '#00FF84',
+      accentText: '#002333',
+      accentSoft: 'rgba(0, 255, 132, 0.14)',
+      accentBorder: 'rgba(0, 255, 132, 0.46)',
+      surface: '#002333',
+      surfaceAlt: '#0A3347',
+      border: '#194D66',
+      text: '#FFFFFF',
+      muted: '#9FB8C4',
+    },
+    domestika: {
+      id: 'domestika',
+      name: 'Domestika',
+      accent: '#F02D00',
+      accentText: '#FFFFFF',
+      accentSoft: 'rgba(240, 45, 0, 0.15)',
+      accentBorder: 'rgba(240, 45, 0, 0.46)',
+      surface: '#1A1A1D',
+      surfaceAlt: '#2A2A2E',
+      border: '#3D3D43',
+      text: '#F5F5F7',
+      muted: '#A1A1AA',
+    },
+  };
+
+  function getExtensionSiteId(rawUrl) {
+    const safeUrl = normalizeExtUrl(rawUrl);
+    if (!safeUrl) return null;
+    try {
+      const h = new URL(safeUrl).hostname.replace(/^www\./i, '').toLowerCase();
+      if (h === 'youtu.be' || h === 'youtube.com' || h.endsWith('.youtube.com')) return 'youtube';
+      if (h === 'facebook.com' || h.endsWith('.facebook.com') || h === 'fb.watch') return 'facebook';
+      if (h === 'instagram.com' || h.endsWith('.instagram.com') || h === 'instagr.am') return 'instagram';
+      if (h === 'udemy.com' || h.endsWith('.udemy.com')) return 'udemy';
+      if (h === 'skillshare.com' || h.endsWith('.skillshare.com')) return 'skillshare';
+      if (h === 'domestika.org' || h.endsWith('.domestika.org')) return 'domestika';
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getExtensionSiteTheme(rawUrl) {
+    const id = getExtensionSiteId(rawUrl);
+    return id ? SITE_THEMES[id] : null;
+  }
+
+  function isFocusedExtensionSite(rawUrl) {
+    return Boolean(getExtensionSiteId(rawUrl));
+  }
+
   function normalizeExtUrl(rawUrl) {
     const trimmed = String(rawUrl || '').trim();
     if (!trimmed) return '';
@@ -37,7 +144,7 @@
       return {
         url: '',
         platform: 'web',
-        suggestedKind: 'Documents',
+        suggestedKind: 'Media',
         resourceType: 'link',
         playlistId: '',
         videoId: '',
@@ -55,11 +162,10 @@
       const parts = u.pathname.split('/').filter(Boolean);
       const vid = host === 'youtu.be' ? parts[0] || '' : vParam || (['shorts', 'live'].includes(parts[0]) ? parts[1] || '' : '');
       const isPlaylist = Boolean(listId) && (path.startsWith('/playlist') || !vid || Boolean(options.preferPlaylist));
-      const isChannel = path.startsWith('/@') || path.startsWith('/channel/') || path.startsWith('/c/');
       return {
         url: safeUrl,
         platform: 'youtube',
-        suggestedKind: isChannel ? 'Mentors' : 'Media',
+        suggestedKind: 'Media',
         resourceType: isPlaylist ? 'playlist' : 'link',
         playlistId: listId ? `yt:${listId}` : '',
         videoId: vid,
@@ -71,11 +177,10 @@
       const segs = u.pathname.split('/').filter(Boolean);
       const isSavedCollection = segs.includes('saved');
       const isMedia = ['reel', 'reels', 'p', 'tv'].includes((segs[0] || '').toLowerCase());
-      const isProfile = segs.length === 1 && !isMedia && segs[0] !== 'explore';
       return {
         url: safeUrl,
         platform: 'instagram',
-        suggestedKind: isProfile ? 'Mentors' : 'Media',
+        suggestedKind: 'Media',
         resourceType: isSavedCollection ? 'playlist' : 'link',
         playlistId: isSavedCollection ? `ig:${segs.join('/')}` : '',
         videoId: isMedia ? segs[1] || '' : '',
@@ -85,12 +190,10 @@
 
     if (host.endsWith('facebook.com') || host === 'fb.watch' || host === 'm.facebook.com') {
       const isSaved = path.startsWith('/saved');
-      const isVideo = host === 'fb.watch' || path.startsWith('/reel') || path.startsWith('/watch') || path.includes('/videos');
-      const isPost = path.includes('/posts/') || path.includes('/permalink') || path.startsWith('/groups/');
       return {
         url: safeUrl,
         platform: 'facebook',
-        suggestedKind: isVideo ? 'Media' : isPost ? 'Documents' : 'Mentors',
+        suggestedKind: 'Media',
         resourceType: isSaved ? 'playlist' : 'link',
         playlistId: isSaved ? `fb:${u.pathname}` : '',
         videoId: '',
@@ -98,17 +201,35 @@
       };
     }
 
-    if (['github.com', 'gitlab.com', 'figma.com', 'codepen.io', 'replit.com', 'vercel.com', 'npmjs.com'].includes(host)) {
-      return { url: safeUrl, platform: 'web', suggestedKind: 'Apps', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
-    }
-    if (host === 'x.com' || host === 'twitter.com' || (host.endsWith('linkedin.com') && path.startsWith('/in/'))) {
-      return { url: safeUrl, platform: 'web', suggestedKind: 'Mentors', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
-    }
-    if (['vimeo.com', 'twitch.tv', 'open.spotify.com', 'spotify.com'].includes(host)) {
-      return { url: safeUrl, platform: 'web', suggestedKind: 'Media', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
+    if (host.endsWith('udemy.com') || host === 'udemy.com') {
+      return { url: safeUrl, platform: 'udemy', suggestedKind: 'Media', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
     }
 
-    return { url: safeUrl, platform: 'web', suggestedKind: 'Documents', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
+    if (host.endsWith('skillshare.com') || host === 'skillshare.com') {
+      return { url: safeUrl, platform: 'skillshare', suggestedKind: 'Media', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
+    }
+
+    if (host.endsWith('domestika.org') || host === 'domestika.org') {
+      return { url: safeUrl, platform: 'domestika', suggestedKind: 'Media', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
+    }
+
+    return { url: safeUrl, platform: 'web', suggestedKind: 'Media', resourceType: 'link', playlistId: '', videoId: '', hostname: host };
+  }
+
+  function sortCatalogByRecent(catalog, recentTopicKeys = []) {
+    const list = Array.isArray(catalog) ? catalog : [];
+    const recents = Array.isArray(recentTopicKeys) ? recentTopicKeys.map(String) : [];
+    if (recents.length === 0) return [...list];
+    const rankMap = new Map();
+    recents.forEach((k, idx) => {
+      if (!rankMap.has(k)) rankMap.set(k, idx);
+    });
+    return [...list].sort((a, b) => {
+      const ra = rankMap.has(String(a?.key)) ? rankMap.get(String(a.key)) : Number.MAX_SAFE_INTEGER;
+      const rb = rankMap.has(String(b?.key)) ? rankMap.get(String(b.key)) : Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
   }
 
   function storageGet(keys) {
@@ -138,8 +259,13 @@
     BRIDGE_BASES,
     GOOGLE_OAUTH_CLIENT_ID,
     DEFAULT_CATALOG,
+    SITE_THEMES,
+    getExtensionSiteId,
+    getExtensionSiteTheme,
+    isFocusedExtensionSite,
     normalizeExtUrl,
     classifyPageUrl,
+    sortCatalogByRecent,
     storageGet,
     storageSet,
   };
