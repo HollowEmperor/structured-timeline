@@ -243,10 +243,11 @@ test('Areas of Life linearly sum associated topics (no levels), include Karma, a
   ];
 
   const areas1 = computeAreasOfLifeProgress(topics, DEFAULT_LIFE_AREAS);
-  assert.equal(areas1.length, 7);
+  assert.equal(areas1.length, 8);
   const karma1 = areas1.find((a) => a.label === 'Karma');
   const aesthetic1 = areas1.find((a) => a.label === 'Aesthetic');
   const social1 = areas1.find((a) => a.label === 'Social');
+  const mental1 = areas1.find((a) => a.label === 'Mental');
 
   assert.equal(karma1.linearSum, 50);
   assert.equal(karma1.radarValue, 50);
@@ -254,6 +255,9 @@ test('Areas of Life linearly sum associated topics (no levels), include Karma, a
   assert.equal(aesthetic1.radarValue, 100);
   assert.equal(social1.linearSum, 0);
   assert.equal(social1.radarValue, 0);
+  assert.ok(mental1, 'Mental area should be present in default life areas');
+  assert.equal(mental1.linearSum, 0);
+  assert.equal(mental1.radarValue, 0);
 
   // Add a second Karma topic with 100% completion -> Karma linearly sums to 150!
   topics.push({

@@ -381,7 +381,7 @@ export function createObsidianForceSimulation(rawNodes = [], rawEdges = [], opti
 
   seedPositions(false);
 
-  const CANONICAL_AREA_ORDER = ['Karma', 'Social', 'Knowledge', 'Personality', 'Strength', 'Portfolio', 'Aesthetic'];
+  const CANONICAL_AREA_ORDER = ['Karma', 'Social', 'Knowledge', 'Personality', 'Strength', 'Portfolio', 'Aesthetic', 'Mental'];
 
   const state = {
     nodes,
@@ -1592,6 +1592,7 @@ export function mountObsidianCanvasGraph(containerEl, config = {}) {
       Social: pal.secondary3,
       Strength: pal.success,
       Karma: pal.secondaryText,
+      Mental: pal.secondary2,
     };
     return `rgb(${map[area] || pal.secondary1})`;
   }

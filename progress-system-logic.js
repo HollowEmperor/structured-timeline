@@ -36,6 +36,7 @@ export const DEFAULT_LIFE_AREAS = [
   'Strength',
   'Portfolio',
   'Aesthetic',
+  'Mental',
 ];
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1126,7 +1127,7 @@ export function ensureTopicTreeSchema(
 }
 
 /**
- * Computes linear Areas of Life progress across all 7 areas (including Karma)
+ * Computes linear Areas of Life progress across all 8 areas (including Karma and Mental)
  * with NO leveling curve. Each Area's progress is the linear sum of accumulated
  * progress (0..100 each) across all root topics assigned to that Area.
  */

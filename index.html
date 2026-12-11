@@ -2786,40 +2786,48 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div id="areas-layer-toggles" class="inline-flex items-center gap-1.5" role="group" aria-label="Toggle Areas of Life graph layers">
+              <div id="areas-layer-toggles" class="inline-flex items-center gap-1 p-1 rounded-2xl bg-pillbg/75 border border-borderline/70" role="tablist" aria-label="Switch Areas of Life view between Happiness circle and Progress octagon">
                 <button
                   id="toggle-area-layer-happiness"
                   type="button"
+                  role="tab"
                   onclick="toggleAreaChartLayer('happiness')"
-                  aria-pressed="true"
-                  class="tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0"
+                  aria-selected="false"
+                  aria-pressed="false"
+                  class="tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
                 >
-                  <span class="w-2.5 h-2.5 rounded-[3px] inline-block flex-shrink-0" style="background: rgba(148, 178, 152, 0.72); border: 1px solid rgba(182, 212, 186, 0.85);"></span>
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.65" />
+                    <circle cx="8" cy="8" r="2.6" fill="currentColor" opacity="0.35" />
+                  </svg>
                   <span>Happiness</span>
                 </button>
                 <button
                   id="toggle-area-layer-progress"
                   type="button"
+                  role="tab"
                   onclick="toggleAreaChartLayer('progress')"
+                  aria-selected="true"
                   aria-pressed="true"
-                  class="tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0"
+                  class="tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition whitespace-nowrap shrink-0"
                 >
-                  <span class="w-3 h-[2px] rounded-full inline-block flex-shrink-0 relative" style="background: rgb(var(--color-accent));">
-                    <span class="w-1.5 h-1.5 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style="background: rgb(var(--color-accent));"></span>
-                  </span>
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <polygon points="5.6,2.25 10.4,2.25 13.75,5.6 13.75,10.4 10.4,13.75 5.6,13.75 2.25,10.4 2.25,5.6" stroke="currentColor" stroke-width="1.65" stroke-linejoin="miter" />
+                    <polygon points="6.8,5.1 9.2,5.1 10.9,6.8 10.9,9.2 9.2,10.9 6.8,10.9 5.1,9.2 5.1,6.8" fill="currentColor" opacity="0.35" />
+                  </svg>
                   <span>Progress</span>
                 </button>
               </div>
-              <span class="text-[11px] text-mutedtext whitespace-nowrap">Tap an area to adjust</span>
+              <span id="areas-chart-hint" class="text-[11px] text-mutedtext whitespace-nowrap">Rings fill with topic progress</span>
             </div>
 
             <div class="flex items-center justify-center py-0.5">
-              <div id="karma-radar-container" class="w-full max-w-[340px] aspect-[340/316] flex items-center justify-center"></div>
+              <div id="karma-radar-container" class="w-full max-w-[360px] aspect-[360/328] flex items-center justify-center"></div>
             </div>
 
             <div id="area-happiness-editor" class="hidden rounded-2xl bg-cardbg border border-borderline/80 p-4 space-y-3 transition-all duration-200"></div>
 
-            <div id="karma-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5"></div>
+            <div id="karma-metrics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5"></div>
 
             <div class="border-t border-borderline/60 pt-5 space-y-3.5">
               <div class="flex items-baseline justify-between gap-2">
@@ -3083,6 +3091,7 @@
                     <option value="Strength">Strength</option>
                     <option value="Portfolio">Portfolio</option>
                     <option value="Aesthetic">Aesthetic</option>
+                    <option value="Mental">Mental</option>
                   </select>
                   <span id="topic-detail-subtopic-badge" class="hidden text-xs font-medium text-secondarytext">Skill</span>
                   <span aria-hidden="true" class="text-xs text-mutedtext">·</span>
@@ -7900,6 +7909,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         'Strength',
         'Portfolio',
         'Aesthetic',
+        'Mental',
       ];
 
       const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -10756,6 +10766,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       'Strength',
       'Portfolio',
       'Aesthetic',
+      'Mental',
     ];
 
     const _mkSvg = (inner, size = 'w-5 h-5', sw = '1.9') =>
@@ -11708,6 +11719,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         { label: 'Strength', value: 0 },
         { label: 'Portfolio', value: 0 },
         { label: 'Aesthetic', value: 0 },
+        { label: 'Mental', value: 0 },
       ],
       areaHappiness: {
         Karma: 5,
@@ -11717,10 +11729,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         Strength: 5,
         Portfolio: 5,
         Aesthetic: 5,
+        Mental: 5,
       },
       areaHappinessBaseline: {},
+      areaChartMode: 'progress',
       areaChartLayers: {
-        happiness: true,
+        happiness: false,
         progress: true,
       },
       selectedLifeArea: null,
@@ -11767,6 +11781,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           themePaletteVersion: state.themePaletteVersion,
           karmaAxes: state.karmaAxes,
           areaHappiness: state.areaHappiness,
+          areaChartMode: state.areaChartMode,
           areaChartLayers: state.areaChartLayers,
           dailyProgressLog: state.dailyProgressLog,
           lastAppOpenedDateKey: state.lastAppOpenedDateKey,
@@ -11965,12 +11980,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             });
             state.areaHappiness = nextHap;
           }
-          if (parsed.areaChartLayers && typeof parsed.areaChartLayers === 'object' && !Array.isArray(parsed.areaChartLayers)) {
-            state.areaChartLayers = {
-              happiness: parsed.areaChartLayers.happiness !== false,
-              progress: parsed.areaChartLayers.progress !== false,
-            };
+          if (parsed.areaChartMode === 'happiness' || parsed.areaChartMode === 'progress') {
+            state.areaChartMode = parsed.areaChartMode;
+          } else if (parsed.areaChartLayers && typeof parsed.areaChartLayers === 'object' && !Array.isArray(parsed.areaChartLayers)) {
+            state.areaChartMode = parsed.areaChartLayers.happiness && !parsed.areaChartLayers.progress ? 'happiness' : 'progress';
           }
+          state.areaChartLayers = {
+            happiness: state.areaChartMode === 'happiness',
+            progress: state.areaChartMode === 'progress',
+          };
           if (parsed.dailyProgressLog && typeof parsed.dailyProgressLog === 'object' && !Array.isArray(parsed.dailyProgressLog)) {
             state.dailyProgressLog = parsed.dailyProgressLog;
           }
@@ -26870,9 +26888,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const v = Number(state.areaHappiness[area]);
         state.areaHappiness[area] = Number.isFinite(v) ? Math.max(1, Math.min(10, Math.round(v))) : 5;
       });
-      if (!state.areaChartLayers || typeof state.areaChartLayers !== 'object') {
-        state.areaChartLayers = { happiness: true, progress: true };
+      if (state.areaChartMode !== 'happiness' && state.areaChartMode !== 'progress') {
+        state.areaChartMode =
+          state.areaChartLayers && state.areaChartLayers.happiness && !state.areaChartLayers.progress
+            ? 'happiness'
+            : 'progress';
       }
+      state.areaChartLayers = {
+        happiness: state.areaChartMode === 'happiness',
+        progress: state.areaChartMode === 'progress',
+      };
       if (!state.areaHappinessBaseline || typeof state.areaHappinessBaseline !== 'object') {
         state.areaHappinessBaseline = {};
       }
@@ -26882,10 +26907,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     function toggleAreaChartLayer(layerKey) {
       ensureAreaHappinessMap();
       if (layerKey !== 'happiness' && layerKey !== 'progress') return;
-      state.areaChartLayers[layerKey] = !state.areaChartLayers[layerKey];
+      if (state.areaChartMode === layerKey) return;
+      state.areaChartMode = layerKey;
+      state.areaChartLayers = {
+        happiness: layerKey === 'happiness',
+        progress: layerKey === 'progress',
+      };
       playSfx('tick');
       saveState();
-      renderProfileRadar();
+      renderProfileRadar({ animate: true });
     }
 
     function selectLifeAreaForHappiness(areaLabel) {
@@ -26921,11 +26951,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const clamped = Math.max(1, Math.min(10, Math.round(Number(nextValue) || 1)));
       if (state.areaHappiness[target] === clamped) return;
       state.areaHappiness[target] = clamped;
-      if (!state.areaChartLayers.happiness) {
-        state.areaChartLayers.happiness = true;
+      const switchedMode = state.areaChartMode !== 'happiness';
+      if (switchedMode) {
+        state.areaChartMode = 'happiness';
+        state.areaChartLayers = { happiness: true, progress: false };
       }
       saveState();
-      renderProfileRadar();
+      renderProfileRadar({ animate: switchedMode });
     }
 
     function stepLifeAreaHappiness(areaLabel, delta) {
@@ -26937,18 +26969,23 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function syncAreaLayerToggleButtons() {
-      const layers = state.areaChartLayers || { happiness: true, progress: true };
+      const mode = state.areaChartMode === 'happiness' ? 'happiness' : 'progress';
       const hapBtn = document.getElementById('toggle-area-layer-happiness');
       const progBtn = document.getElementById('toggle-area-layer-progress');
+      const hintEl = document.getElementById('areas-chart-hint');
       const applyStyle = (btn, active) => {
         if (!btn) return;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border border-borderline bg-cardbg text-primarytext text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0'
-          : 'tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border border-borderline/50 bg-transparent text-mutedtext text-xs font-medium inline-flex items-center gap-2 transition opacity-65 hover:opacity-90 whitespace-nowrap shrink-0';
+          ? 'tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl bg-cardbg text-coral border border-borderline/80 text-xs font-semibold inline-flex items-center gap-1.5 transition whitespace-nowrap shrink-0 shadow-sm'
+          : 'tactile-btn min-h-[40px] px-3.5 py-2 rounded-xl bg-transparent text-secondarytext border border-transparent hover:text-primarytext text-xs font-medium inline-flex items-center gap-1.5 transition whitespace-nowrap shrink-0';
       };
-      applyStyle(hapBtn, Boolean(layers.happiness));
-      applyStyle(progBtn, Boolean(layers.progress));
+      applyStyle(hapBtn, mode === 'happiness');
+      applyStyle(progBtn, mode === 'progress');
+      if (hintEl) {
+        hintEl.textContent = mode === 'happiness' ? 'Tap a slice to rate 1–10' : 'Rings fill with topic progress';
+      }
     }
 
     function renderLifeAreaHappinessEditor(axes, hapMap) {
@@ -27039,28 +27076,33 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       `;
     }
 
-    function renderProfileRadar() {
+    const _areaRadarMorphState = {
+      rafId: null,
+      morphT: null,
+      radii: null,
+    };
+
+    function renderProfileRadar(options = {}) {
       const container = document.getElementById('karma-radar-container');
       const grid = document.getElementById('karma-metrics-grid');
       const yesterdayPill = document.getElementById('areas-yesterday-delta-pill');
       if (!container) return;
 
       const hapMap = ensureAreaHappinessMap();
-      const layers = state.areaChartLayers;
-      const showHappiness = Boolean(layers.happiness);
-      const showProgress = Boolean(layers.progress);
+      const mode = state.areaChartMode === 'happiness' ? 'happiness' : 'progress';
+      const isProgressMode = mode === 'progress';
       syncAreaLayerToggleButtons();
 
       const axes = syncAreasOfLifeState();
       const n = axes.length;
-      const cx = 170;
-      const cy = 158;
+      const cx = 180;
+      const cy = 164;
       const maxR = 96;
       const ringCount = 10;
       const sliceAngle = (2 * Math.PI) / n;
-      const startOffset = -Math.PI / 2;
-      const activeAccentPal = getActiveAccentPalette(state.themeId, state.accentKey);
-      const accentHex = activeAccentPal.hex;
+      // Flat-top octagon orientation so all 8 compass labels align symmetrically (12:00, 1:30, 3:00, ...)
+      const startOffset = -Math.PI / 2 - sliceAngle / 2;
+      const kappaUnit = (4 / 3) * Math.tan(sliceAngle / 4);
 
       if (yesterdayPill) {
         const todayKey = CalLogic.formatDateKey(new Date());
@@ -27068,193 +27110,323 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         yesterdayPill.textContent = yest.label;
         yesterdayPill.className = `text-xs font-medium tabular-nums whitespace-nowrap ${
           yest.deltaPct > 0
-            ? 'text-lime'
+            ? 'text-coral'
             : yest.deltaPct < 0
-              ? 'text-coral'
-              : 'text-secondarytext'
+              ? 'text-secondarytext'
+              : 'text-mutedtext'
         }`;
       }
 
-      const buildSectorPath = (radius, a0, a1) => {
-        if (radius <= 0.5) return '';
-        const x0 = cx + radius * Math.cos(a0);
-        const y0 = cy + radius * Math.sin(a0);
-        const x1 = cx + radius * Math.cos(a1);
-        const y1 = cy + radius * Math.sin(a1);
-        const largeArc = a1 - a0 > Math.PI ? 1 : 0;
-        return `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      const targetMorphT = isProgressMode ? 1 : 0; // 0 = Circle (Happiness), 1 = Octagon (Progress)
+      const targetRadii = axes.map((axis) => {
+        if (isProgressMode) {
+          const pct = Math.max(0, Math.min(100, Number(axis.value) || 0));
+          return pct <= 0 ? 0 : Math.max(maxR * 0.08, (pct / 100) * maxR);
+        }
+        const hapVal = hapMap[axis.label] || 5;
+        return (hapVal / ringCount) * maxR;
+      });
+
+      const getMorphSeg = (radius, a0, a1, curv) => {
+        const cos0 = Math.cos(a0);
+        const sin0 = Math.sin(a0);
+        const cos1 = Math.cos(a1);
+        const sin1 = Math.sin(a1);
+        const x0 = cx + radius * cos0;
+        const y0 = cy + radius * sin0;
+        const x1 = cx + radius * cos1;
+        const y1 = cy + radius * sin1;
+        const k = radius * kappaUnit * curv;
+        return {
+          x0,
+          y0,
+          x1,
+          y1,
+          c0x: x0 + k * -sin0,
+          c0y: y0 + k * cos0,
+          c1x: x1 - k * -sin1,
+          c1y: y1 - k * cos1,
+        };
       };
 
-      const buildArcPath = (radius, a0, a1) => {
+      const buildMorphRingPath = (radius, curv) => {
         if (radius <= 0.5) return '';
-        const x0 = cx + radius * Math.cos(a0);
-        const y0 = cy + radius * Math.sin(a0);
-        const x1 = cx + radius * Math.cos(a1);
-        const y1 = cy + radius * Math.sin(a1);
-        const largeArc = a1 - a0 > Math.PI ? 1 : 0;
-        return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+        let d = '';
+        for (let i = 0; i < n; i++) {
+          const a0 = startOffset + i * sliceAngle;
+          const a1 = a0 + sliceAngle;
+          const s = getMorphSeg(radius, a0, a1, curv);
+          if (i === 0) {
+            d += `M ${s.x0.toFixed(2)} ${s.y0.toFixed(2)}`;
+          }
+          d += ` C ${s.c0x.toFixed(2)} ${s.c0y.toFixed(2)} ${s.c1x.toFixed(2)} ${s.c1y.toFixed(2)} ${s.x1.toFixed(2)} ${s.y1.toFixed(2)}`;
+        }
+        return `${d} Z`;
       };
 
-      let svg = `<svg class="w-full h-full overflow-visible select-none" viewBox="0 0 340 316" role="img" aria-label="Areas of Life 10-ring Happiness and Progress wheel">`;
+      const buildMorphSectorPath = (radius, a0, a1, curv) => {
+        if (radius <= 0.5) return '';
+        const s = getMorphSeg(radius, a0, a1, curv);
+        return `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${s.x0.toFixed(2)} ${s.y0.toFixed(2)} C ${s.c0x.toFixed(2)} ${s.c0y.toFixed(2)} ${s.c1x.toFixed(2)} ${s.c1y.toFixed(2)} ${s.x1.toFixed(2)} ${s.y1.toFixed(2)} Z`;
+      };
 
-      // Base circular dial surface
-      svg += `<circle cx="${cx}" cy="${cy}" r="${maxR}" fill="rgb(var(--color-cardbg))" />`;
+      const buildMorphEdgePath = (radius, a0, a1, curv) => {
+        if (radius <= 0.5) return '';
+        const s = getMorphSeg(radius, a0, a1, curv);
+        return `M ${s.x0.toFixed(2)} ${s.y0.toFixed(2)} C ${s.c0x.toFixed(2)} ${s.c0y.toFixed(2)} ${s.c1x.toFixed(2)} ${s.c1y.toFixed(2)} ${s.x1.toFixed(2)} ${s.y1.toFixed(2)}`;
+      };
 
-      // Layer 1 (under gridlines): Translucent Happiness wheel wedges (1..10 rings)
-      if (showHappiness) {
+      const drawFrame = (morphT, radii) => {
+        const curv = Math.max(0, Math.min(1, 1 - morphT));
+        const ariaShape = morphT >= 0.5 ? 'octagon progress' : 'circle happiness';
+
+        let svg = `<svg class="w-full h-full overflow-visible select-none" viewBox="0 0 360 328" role="img" aria-label="Areas of Life 8-area ${ariaShape} ring chart">`;
+        svg += `
+          <defs>
+            <radialGradient id="area-ring-fill-grad" cx="${cx}" cy="${cy}" r="${maxR}" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.14" />
+              <stop offset="58%" stop-color="rgb(var(--color-accent))" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="rgb(var(--color-accent))" stop-opacity="0.50" />
+            </radialGradient>
+            <radialGradient id="area-ring-fill-selected" cx="${cx}" cy="${cy}" r="${maxR}" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.24" />
+              <stop offset="58%" stop-color="rgb(var(--color-accent))" stop-opacity="0.46" />
+              <stop offset="100%" stop-color="rgb(var(--color-accent))" stop-opacity="0.66" />
+            </radialGradient>
+          </defs>
+        `;
+
+        // Base dial surface morphing smoothly between Circle (Happiness) and sharp Octagon (Progress)
+        svg += `<path d="${buildMorphRingPath(maxR, curv)}" fill="rgb(var(--color-cardbg))" stroke-linejoin="miter" />`;
+
+        // Theme-accent ring fills per area (fills the rings directly to show progress or happiness — zero clashing green)
+        axes.forEach((axis, i) => {
+          const rVal = radii[i] || 0;
+          if (rVal <= 0.5) return;
+          const a0 = startOffset + i * sliceAngle;
+          const a1 = a0 + sliceAngle;
+          const isSelected = state.selectedLifeArea === axis.label;
+          svg += `<path d="${buildMorphSectorPath(rVal, a0, a1, curv)}" fill="url(#${isSelected ? 'area-ring-fill-selected' : 'area-ring-fill-grad'})" />`;
+        });
+
+        // 10 Concentric morphing rings (muted monochrome matte base grid)
+        for (let step = 1; step <= ringCount; step++) {
+          const r = (step / ringCount) * maxR;
+          const isOuter = step === ringCount;
+          const isMid = step === 5;
+          const strokeColor = isOuter
+            ? 'rgb(var(--color-borderline))'
+            : isMid
+              ? 'rgb(var(--color-borderline) / 0.70)'
+              : 'rgb(var(--color-borderline) / 0.42)';
+          const outerWidth = (1.4 + 0.35 * morphT).toFixed(2);
+          svg += `<path d="${buildMorphRingPath(r, curv)}" fill="none" stroke="${strokeColor}" stroke-width="${isOuter ? outerWidth : isMid ? '1.05' : '0.8'}" stroke-linejoin="miter" />`;
+        }
+
+        // Illuminated accent ring bands inside each area's filled progress/happiness range
+        axes.forEach((axis, i) => {
+          const rVal = radii[i] || 0;
+          if (rVal <= 0.5) return;
+          const a0 = startOffset + i * sliceAngle;
+          const a1 = a0 + sliceAngle;
+          const isSelected = state.selectedLifeArea === axis.label;
+          for (let step = 1; step <= ringCount; step++) {
+            const r = (step / ringCount) * maxR;
+            if (r > rVal - 0.8) break;
+            svg += `<path d="${buildMorphEdgePath(r, a0, a1, curv)}" fill="none" stroke="rgb(var(--color-accent) / ${isSelected ? '0.68' : '0.46'})" stroke-width="1" />`;
+          }
+          // Crisp accent frontier edge showing the exact ring progress level
+          svg += `<path d="${buildMorphEdgePath(rVal, a0, a1, curv)}" fill="none" stroke="rgb(var(--color-accent))" stroke-width="${isSelected ? '2.5' : '2.05'}" stroke-linecap="round" />`;
+        });
+
+        // 8 Radial sector dividers landing directly on the 8 octagon vertices
+        axes.forEach((_, i) => {
+          const a0 = startOffset + i * sliceAngle;
+          const xEnd = cx + maxR * Math.cos(a0);
+          const yEnd = cy + maxR * Math.sin(a0);
+          svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(2)}" y2="${yEnd.toFixed(2)}" stroke="rgb(var(--color-borderline) / 0.62)" stroke-width="0.95" />`;
+        });
+
+        // Sharp Octagon corner accents + outer faceted progress rim (fades in smoothly in Progress Octagon mode)
+        if (morphT > 0.04) {
+          const trackR = maxR + 5.5;
+          const rimOpacity = morphT.toFixed(3);
+          svg += `<g opacity="${rimOpacity}">`;
+          axes.forEach((axis, i) => {
+            const a0 = startOffset + i * sliceAngle;
+            const a1 = a0 + sliceAngle;
+            const s = getMorphSeg(trackR, a0, a1, curv);
+            // Subtle outer octagon facet track
+            svg += `<path d="M ${s.x0.toFixed(2)} ${s.y0.toFixed(2)} C ${s.c0x.toFixed(2)} ${s.c0y.toFixed(2)} ${s.c1x.toFixed(2)} ${s.c1y.toFixed(2)} ${s.x1.toFixed(2)} ${s.y1.toFixed(2)}" fill="none" stroke="rgb(var(--color-borderline) / 0.36)" stroke-width="2.2" stroke-linecap="round" />`;
+            // Crisp octagon vertex dot at each of the 8 outer corners to accentuate sharp octagonal geometry
+            const vx = cx + maxR * Math.cos(a0);
+            const vy = cy + maxR * Math.sin(a0);
+            svg += `<circle cx="${vx.toFixed(2)}" cy="${vy.toFixed(2)}" r="2" fill="rgb(var(--color-cardbg))" stroke="rgb(var(--color-accent) / 0.72)" stroke-width="1.2" />`;
+
+            // Active progress segment centered along each outer octagon facet
+            const pct = Math.max(0, Math.min(100, Number(axis.value) || 0));
+            if (pct > 0) {
+              const frac = Math.max(0.14, pct / 100);
+              const halfSpan = ((a1 - a0) * frac) / 2;
+              const midA = (a0 + a1) / 2;
+              const sub0 = midA - halfSpan;
+              const sub1 = midA + halfSpan;
+              const px0 = cx + trackR * Math.cos(sub0);
+              const py0 = cy + trackR * Math.sin(sub0);
+              const px1 = cx + trackR * Math.cos(sub1);
+              const py1 = cy + trackR * Math.sin(sub1);
+              const t0 = 0.5 - frac / 2;
+              const t1 = 0.5 + frac / 2;
+              const lx0 = s.x0 + (s.x1 - s.x0) * t0;
+              const ly0 = s.y0 + (s.y1 - s.y0) * t0;
+              const lx1 = s.x0 + (s.x1 - s.x0) * t1;
+              const ly1 = s.y0 + (s.y1 - s.y0) * t1;
+              const fx0 = px0 * curv + lx0 * morphT;
+              const fy0 = py0 * curv + ly0 * morphT;
+              const fx1 = px1 * curv + lx1 * morphT;
+              const fy1 = py1 * curv + ly1 * morphT;
+              svg += `<line x1="${fx0.toFixed(2)}" y1="${fy0.toFixed(2)}" x2="${fx1.toFixed(2)}" y2="${fy1.toFixed(2)}" stroke="rgb(var(--color-accent))" stroke-width="2.4" stroke-linecap="round" />`;
+            }
+          });
+          svg += `</g>`;
+        }
+
+        // Subtle center hub
+        svg += `<circle cx="${cx}" cy="${cy}" r="2.7" fill="rgb(var(--color-cardbg))" stroke="rgb(var(--color-accent) / 0.78)" stroke-width="1.4" />`;
+
+        // Selected sector highlight frame
+        if (state.selectedLifeArea) {
+          const selIdx = axes.findIndex((a) => a.label === state.selectedLifeArea);
+          if (selIdx >= 0) {
+            const a0 = startOffset + selIdx * sliceAngle;
+            const a1 = a0 + sliceAngle;
+            svg += `<path d="${buildMorphSectorPath(maxR, a0, a1, curv)}" fill="rgb(var(--color-accent) / 0.08)" stroke="rgb(var(--color-accent) / 0.85)" stroke-width="1.4" />`;
+          }
+        }
+
+        // Clickable sector hit zones + crisp 8-compass perimeter labels
         axes.forEach((axis, i) => {
           const a0 = startOffset + i * sliceAngle;
           const a1 = a0 + sliceAngle;
-          const hapVal = hapMap[axis.label] || 5;
-          const rHap = (hapVal / ringCount) * maxR;
+          const midA = a0 + sliceAngle / 2;
+          const cosA = Math.cos(midA);
+          const sinA = Math.sin(midA);
+          const isHorizontal = Math.abs(cosA) > 0.9;
+          const isVertical = Math.abs(sinA) > 0.9;
+          const labelR = maxR + (isVertical ? 26 : isHorizontal ? 19 : 23);
+          const lx = cx + labelR * cosA;
+          const ly = cy + labelR * sinA;
+          const textAnchor = cosA > 0.3 ? 'start' : cosA < -0.3 ? 'end' : 'middle';
           const isSelected = state.selectedLifeArea === axis.label;
-          const wedgeFill = isSelected
-            ? 'rgb(var(--color-accent) / 0.44)'
-            : 'rgba(148, 178, 152, 0.36)';
-          const arcStroke = isSelected
-            ? 'rgb(var(--color-accent))'
-            : 'rgba(176, 206, 180, 0.65)';
-          svg += `<path d="${buildSectorPath(rHap, a0, a1)}" fill="${wedgeFill}" class="transition-all duration-200" />`;
-          svg += `<path d="${buildArcPath(rHap, a0, a1)}" fill="none" stroke="${arcStroke}" stroke-width="${isSelected ? '2' : '1.25'}" class="transition-all duration-200" />`;
+          const hapVal = hapMap[axis.label] || 5;
+          const baseVal = state.areaHappinessBaseline[axis.label];
+          const hasSessionChange = typeof baseVal === 'number' && baseVal !== hapVal;
+          const safeArg = escapeHtml(axis.label).replace(/'/g, "\\'");
+
+          let scoreText = '';
+          let scoreFill = 'rgb(var(--color-secondarytext))';
+          if (!isProgressMode) {
+            scoreText = hasSessionChange ? `${baseVal} → ${hapVal}` : `${hapVal}/10`;
+            scoreFill = isSelected || hasSessionChange ? 'rgb(var(--color-accent))' : 'rgb(var(--color-primarytext))';
+          } else {
+            scoreText = `${axis.linearSum}%`;
+            scoreFill = (axis.linearSum || 0) > 0 || isSelected ? 'rgb(var(--color-accent))' : 'rgb(var(--color-mutedtext))';
+          }
+
+          // Interactive full-sector hit target
+          svg += `
+            <path
+              d="${buildMorphSectorPath(maxR, a0, a1, curv)}"
+              fill="transparent"
+              class="cursor-pointer focus:outline-none"
+              role="button"
+              tabindex="0"
+              aria-label="${escapeHtml(axis.label)} — Happiness ${hapVal} of 10, Progress ${axis.linearSum}%. Activate to adjust."
+              onclick="selectLifeAreaForHappiness('${safeArg}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectLifeAreaForHappiness('${safeArg}');}"
+            />
+          `;
+
+          // Clickable perimeter label + score
+          svg += `
+            <g
+              class="cursor-pointer"
+              onclick="selectLifeAreaForHappiness('${safeArg}')"
+              role="button"
+              aria-label="Adjust ${escapeHtml(axis.label)}"
+            >
+              <text
+                x="${lx.toFixed(1)}"
+                y="${(ly - 5).toFixed(1)}"
+                text-anchor="${textAnchor}"
+                dominant-baseline="middle"
+                fill="${isSelected ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
+                font-size="10.8"
+                font-weight="${isSelected ? '700' : '600'}"
+              >${escapeHtml(axis.label)}</text>
+              <text
+                x="${lx.toFixed(1)}"
+                y="${(ly + 8.5).toFixed(1)}"
+                text-anchor="${textAnchor}"
+                dominant-baseline="middle"
+                fill="${scoreFill}"
+                font-size="11"
+                font-weight="700"
+                style="font-variant-numeric: tabular-nums;"
+              >${escapeHtml(scoreText)}</text>
+            </g>
+          `;
         });
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+      };
+
+      if (_areaRadarMorphState.rafId) {
+        cancelAnimationFrame(_areaRadarMorphState.rafId);
+        _areaRadarMorphState.rafId = null;
       }
 
-      // 10 Concentric Rings (1 through 10 bars) in live theme accent color
-      for (let step = 1; step <= ringCount; step++) {
-        const r = (step / ringCount) * maxR;
-        const isOuter = step === ringCount;
-        const isMid = step === 5;
-        const strokeColor = isOuter
-          ? 'rgb(var(--color-accent))'
-          : isMid
-            ? 'rgb(var(--color-accent) / 0.58)'
-            : 'rgb(var(--color-accent) / 0.30)';
-        svg += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="none" stroke="${strokeColor}" stroke-width="${isOuter ? '1.45' : isMid ? '1.05' : '0.85'}" />`;
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const canAnimate =
+        Boolean(options && options.animate) &&
+        !prefersReducedMotion &&
+        typeof _areaRadarMorphState.morphT === 'number' &&
+        Array.isArray(_areaRadarMorphState.radii) &&
+        _areaRadarMorphState.radii.length === n;
+
+      if (canAnimate) {
+        const fromMorphT = _areaRadarMorphState.morphT;
+        const fromRadii = _areaRadarMorphState.radii.slice();
+        const duration = 320;
+        const startTs = performance.now();
+
+        const stepAnim = (now) => {
+          const rawT = Math.min(1, Math.max(0, (now - startTs) / duration));
+          const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+          const curMorphT = fromMorphT + (targetMorphT - fromMorphT) * eased;
+          const curRadii = targetRadii.map((tr, idx) => fromRadii[idx] + (tr - fromRadii[idx]) * eased);
+          _areaRadarMorphState.morphT = curMorphT;
+          _areaRadarMorphState.radii = curRadii;
+          drawFrame(curMorphT, curRadii);
+          if (rawT < 1) {
+            _areaRadarMorphState.rafId = requestAnimationFrame(stepAnim);
+          } else {
+            _areaRadarMorphState.rafId = null;
+            _areaRadarMorphState.morphT = targetMorphT;
+            _areaRadarMorphState.radii = targetRadii.slice();
+          }
+        };
+        _areaRadarMorphState.rafId = requestAnimationFrame(stepAnim);
+      } else {
+        _areaRadarMorphState.morphT = targetMorphT;
+        _areaRadarMorphState.radii = targetRadii.slice();
+        drawFrame(targetMorphT, targetRadii);
       }
-
-      // 7 Radial sector divider lines
-      axes.forEach((_, i) => {
-        const a0 = startOffset + i * sliceAngle;
-        const xEnd = cx + maxR * Math.cos(a0);
-        const yEnd = cy + maxR * Math.sin(a0);
-        svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(2)}" y2="${yEnd.toFixed(2)}" stroke="rgb(var(--color-accent) / 0.42)" stroke-width="1" />`;
-      });
-
-      // Subtle selected sector full-ring frame so active selection stays obvious even if Happiness is hidden
-      if (state.selectedLifeArea) {
-        const selIdx = axes.findIndex((a) => a.label === state.selectedLifeArea);
-        if (selIdx >= 0) {
-          const a0 = startOffset + selIdx * sliceAngle;
-          const a1 = a0 + sliceAngle;
-          svg += `<path d="${buildSectorPath(maxR, a0, a1)}" fill="rgb(var(--color-accent) / 0.08)" stroke="rgb(var(--color-accent) / 0.85)" stroke-width="1.35" />`;
-        }
-      }
-
-      // Layer 2: Crisp Progress overlay polygon (from existing computeAreasOfLifeProgress algorithm)
-      if (showProgress) {
-        const progressPts = axes.map((axis, i) => {
-          const midA = startOffset + (i + 0.5) * sliceAngle;
-          const pct = Math.max(0, Math.min(100, Number(axis.value) || 0));
-          const rProg = pct <= 0 ? 4 : Math.max(7, (pct / 100) * maxR);
-          return {
-            x: cx + rProg * Math.cos(midA),
-            y: cy + rProg * Math.sin(midA),
-            hasProgress: (axis.linearSum || 0) > 0,
-            pct,
-          };
-        });
-        const polyStr = progressPts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
-        const fillOpacity = showHappiness ? '0.13' : '0.24';
-        svg += `<polygon points="${polyStr}" fill="rgb(var(--color-accent) / ${fillOpacity})" stroke="${accentHex}" stroke-width="2.15" stroke-linejoin="round" />`;
-        progressPts.forEach((p, i) => {
-          const isSelected = state.selectedLifeArea === axes[i].label;
-          svg += `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${isSelected ? '4.6' : p.hasProgress ? '3.6' : '2.4'}" fill="${p.hasProgress || isSelected ? accentHex : 'rgb(var(--color-secondarytext))'}" stroke="rgb(var(--color-sheetbg))" stroke-width="1.4" />`;
-        });
-      }
-
-      // Empty state message if both toggles are turned off
-      if (!showHappiness && !showProgress) {
-        svg += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="rgb(var(--color-mutedtext))" font-size="11" font-weight="600">Enable a layer above</text>`;
-      }
-
-      // Clickable sector hit zones + crisp perimeter labels with numeric score / session delta
-      axes.forEach((axis, i) => {
-        const a0 = startOffset + i * sliceAngle;
-        const a1 = a0 + sliceAngle;
-        const midA = a0 + sliceAngle / 2;
-        const cosA = Math.cos(midA);
-        const sinA = Math.sin(midA);
-        const labelR = maxR + (Math.abs(cosA) > 0.72 ? 22 : 25);
-        const lx = cx + labelR * cosA;
-        const ly = cy + labelR * sinA;
-        const textAnchor = cosA > 0.3 ? 'start' : cosA < -0.3 ? 'end' : 'middle';
-        const isSelected = state.selectedLifeArea === axis.label;
-        const hapVal = hapMap[axis.label] || 5;
-        const baseVal = state.areaHappinessBaseline[axis.label];
-        const hasSessionChange = typeof baseVal === 'number' && baseVal !== hapVal;
-        const safeArg = escapeHtml(axis.label).replace(/'/g, "\\'");
-
-        let scoreText = '';
-        let scoreFill = 'rgb(var(--color-secondarytext))';
-        if (showHappiness) {
-          scoreText = hasSessionChange ? `${baseVal} → ${hapVal}` : `${hapVal}`;
-          scoreFill = isSelected || hasSessionChange ? 'rgb(var(--color-accent))' : 'rgb(var(--color-primarytext))';
-        } else if (showProgress) {
-          scoreText = `${axis.linearSum}%`;
-          scoreFill = (axis.linearSum || 0) > 0 || isSelected ? 'rgb(var(--color-accent))' : 'rgb(var(--color-mutedtext))';
-        }
-
-        // Interactive full-sector hit target
-        svg += `
-          <path
-            d="${buildSectorPath(maxR, a0, a1)}"
-            fill="transparent"
-            class="cursor-pointer focus:outline-none"
-            role="button"
-            tabindex="0"
-            aria-label="${escapeHtml(axis.label)} — Happiness ${hapVal} of 10, Progress ${axis.linearSum}%. Activate to adjust happiness."
-            onclick="selectLifeAreaForHappiness('${safeArg}')"
-            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectLifeAreaForHappiness('${safeArg}');}"
-          />
-        `;
-
-        // Clickable perimeter label + score
-        svg += `
-          <g
-            class="cursor-pointer"
-            onclick="selectLifeAreaForHappiness('${safeArg}')"
-            role="button"
-            aria-label="Adjust ${escapeHtml(axis.label)}"
-          >
-            <text
-              x="${lx.toFixed(1)}"
-              y="${(ly - 5).toFixed(1)}"
-              text-anchor="${textAnchor}"
-              dominant-baseline="middle"
-              fill="${isSelected ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
-              font-size="11"
-              font-weight="${isSelected ? '700' : '600'}"
-            >${escapeHtml(axis.label)}</text>
-            ${
-              scoreText
-                ? `<text
-                    x="${lx.toFixed(1)}"
-                    y="${(ly + 9).toFixed(1)}"
-                    text-anchor="${textAnchor}"
-                    dominant-baseline="middle"
-                    fill="${scoreFill}"
-                    font-size="11.5"
-                    font-weight="700"
-                    style="font-variant-numeric: tabular-nums;"
-                  >${escapeHtml(scoreText)}</text>`
-                : ''
-            }
-          </g>
-        `;
-      });
-
-      svg += `</svg>`;
-      container.innerHTML = svg;
 
       renderLifeAreaHappinessEditor(axes, hapMap);
 
@@ -27265,6 +27437,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             const hapPct = Math.round((hapVal / 10) * 100);
             const isSelected = state.selectedLifeArea === a.label;
             const safeArg = escapeHtml(a.label).replace(/'/g, "\\'");
+            const primaryPct = isProgressMode ? a.barPct : hapPct;
+            const secondaryPct = isProgressMode ? hapPct : a.barPct;
+            const primaryTitle = isProgressMode ? `Progress ${a.linearSum}%` : `Happiness ${hapVal}/10`;
+            const secondaryTitle = isProgressMode ? `Happiness ${hapVal}/10` : `Progress ${a.linearSum}%`;
             return `
               <button
                 type="button"
@@ -27279,17 +27455,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <div class="flex items-center justify-between gap-1.5">
                   <span class="text-xs font-semibold ${isSelected ? 'text-primarytext' : 'text-secondarytext'} truncate">${escapeHtml(a.label)}</span>
                   <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                    <span class="${isSelected ? 'text-coral' : 'text-primarytext'}">${hapVal}/10</span>
-                    <span class="text-mutedtext mx-0.5">&middot;</span>
-                    <span class="${a.linearSum > 0 ? 'text-secondarytext' : 'text-mutedtext'}">${a.linearSum}%</span>
+                    ${
+                      isProgressMode
+                        ? `<span class="${a.linearSum > 0 || isSelected ? 'text-coral' : 'text-mutedtext'}">${a.linearSum}%</span><span class="text-mutedtext mx-0.5">&middot;</span><span class="text-secondarytext">${hapVal}/10</span>`
+                        : `<span class="${isSelected ? 'text-coral' : 'text-primarytext'}">${hapVal}/10</span><span class="text-mutedtext mx-0.5">&middot;</span><span class="${a.linearSum > 0 ? 'text-secondarytext' : 'text-mutedtext'}">${a.linearSum}%</span>`
+                    }
                   </span>
                 </div>
                 <div class="space-y-1">
-                  <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden" title="Happiness ${hapVal}/10">
-                    <div class="h-full rounded-full transition-all duration-200" style="width: ${hapPct}%; background-color: ${isSelected ? 'rgb(var(--color-accent))' : 'rgba(148, 178, 152, 0.72)'};"></div>
+                  <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden" title="${primaryTitle}">
+                    <div class="h-full rounded-full transition-all duration-200" style="width: ${primaryPct}%; background-color: rgb(var(--color-accent));"></div>
                   </div>
-                  <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden" title="Progress ${a.linearSum}%">
-                    <div class="h-full rounded-full transition-all duration-200" style="width: ${a.barPct}%; background-color: rgb(var(--color-accent));"></div>
+                  <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden" title="${secondaryTitle}">
+                    <div class="h-full rounded-full transition-all duration-200" style="width: ${secondaryPct}%; background-color: rgb(var(--color-primarytext) / 0.28);"></div>
                   </div>
                 </div>
               </button>
@@ -32936,7 +33114,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         bucketSelect.value = classified.kind || 'Media';
       }
       if (areaSelect) {
-        const areas = Array.isArray(LIFE_AREAS) ? LIFE_AREAS : ['Knowledge', 'Karma', 'Social', 'Personality', 'Strength', 'Portfolio', 'Aesthetic'];
+        const areas = Array.isArray(LIFE_AREAS) ? LIFE_AREAS : ['Knowledge', 'Karma', 'Social', 'Personality', 'Strength', 'Portfolio', 'Aesthetic', 'Mental'];
         areaSelect.innerHTML = areas
           .map((a) => {
             const label = typeof a === 'string' ? a : (a?.label || a?.key || 'Knowledge');
