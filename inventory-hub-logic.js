@@ -1870,7 +1870,7 @@ function renderHubModal() {
       <div class="flex items-center justify-between gap-2 pt-1">
         ${
           m.editingId
-            ? `<button type="button" id="hub-delete-item-btn" class="tactile-btn min-h-[42px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline hover:border-red-500/70 text-xs font-semibold text-red-400 whitespace-nowrap">Delete</button>`
+            ? `<button type="button" id="hub-delete-item-btn" class="tactile-btn min-h-[42px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline hover:border-primarytext/70 text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap">Delete</button>`
             : '<span></span>'
         }
         <div class="flex items-center gap-2">

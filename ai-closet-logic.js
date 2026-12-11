@@ -1874,7 +1874,7 @@ function renderGarmentDetailModal() {
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" id="detail-delete-btn" class="tactile-btn min-h-[42px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline hover:border-red-500/70 text-xs font-semibold text-red-400 whitespace-nowrap">Delete Piece</button>
+          <button type="button" id="detail-delete-btn" class="tactile-btn min-h-[42px] px-3.5 py-2 rounded-xl bg-pillbg border border-borderline hover:border-primarytext/70 text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap">Delete Piece</button>
           <button type="submit" class="tactile-btn min-h-[42px] px-5 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold whitespace-nowrap">Save Changes</button>
         </div>
       </form>
@@ -2136,7 +2136,7 @@ function renderOutfitsTabHtml(data) {
                       <button type="button" data-lookbook-edit="${escapeHtml(outfit.id)}" class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg bg-pillbg hover:border-coral border border-borderline text-[11px] font-semibold text-primarytext whitespace-nowrap">Canvas</button>
                       <button type="button" data-lookbook-tryon="${escapeHtml(outfit.id)}" class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg bg-coral text-onaccent text-[11px] font-semibold whitespace-nowrap">Try On</button>
                       <button type="button" data-lookbook-wear="${escapeHtml(outfit.id)}" class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg bg-pillbg border border-borderline text-[11px] font-semibold text-primarytext whitespace-nowrap">+1 Wear</button>
-                      <button type="button" data-lookbook-delete="${escapeHtml(outfit.id)}" class="tactile-btn min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-medium text-secondarytext hover:text-red-400 ml-auto whitespace-nowrap">Delete</button>
+                      <button type="button" data-lookbook-delete="${escapeHtml(outfit.id)}" class="tactile-btn min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-medium text-secondarytext hover:text-primarytext ml-auto whitespace-nowrap">Delete</button>
                     </div>
                   </div>
                 </article>
@@ -2180,7 +2180,7 @@ function renderOutfitsTabHtml(data) {
                     <button type="button" data-canvas-ctrl="rotate-right" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext" title="Rotate right">+15°</button>
                     <button type="button" data-canvas-ctrl="back" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext">Back</button>
                     <button type="button" data-canvas-ctrl="front" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext">Front</button>
-                    <button type="button" data-canvas-ctrl="remove" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-red-400">Remove</button>
+                    <button type="button" data-canvas-ctrl="remove" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-secondarytext hover:text-primarytext">Remove</button>
                   </div>
                 </div>
                 <div class="flex items-center gap-2.5">
@@ -2765,7 +2765,7 @@ function renderTryOnTabHtml(data, connected) {
                       <p class="text-xs font-semibold text-primarytext truncate">${escapeHtml(entry.outfitName)}</p>
                       <p class="text-[10.5px] text-secondarytext">${escapeHtml(dateLabel)} · Drive</p>
                     </div>
-                    <button type="button" data-tryon-delete-history="${escapeHtml(entry.id)}" class="tactile-btn p-1.5 rounded-lg text-secondarytext hover:text-red-400 flex-shrink-0" title="Delete from Drive">
+                    <button type="button" data-tryon-delete-history="${escapeHtml(entry.id)}" class="tactile-btn p-1.5 rounded-lg text-secondarytext hover:text-primarytext flex-shrink-0" title="Delete from Drive">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                   </div>
@@ -2833,7 +2833,7 @@ function renderTryOnTabHtml(data, connected) {
                     <button type="button" data-tryon-ctrl="rotate-left" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext">-10°</button>
                     <button type="button" data-tryon-ctrl="rotate-right" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext">+10°</button>
                     <button type="button" data-tryon-ctrl="front" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-primarytext">Front</button>
-                    <button type="button" data-tryon-ctrl="remove" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-red-400">Remove</button>
+                    <button type="button" data-tryon-ctrl="remove" class="tactile-btn min-h-[32px] px-2 rounded-lg bg-cardbg border border-borderline text-[11px] font-semibold text-secondarytext hover:text-primarytext">Remove</button>
                   </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3300,7 +3300,7 @@ function renderTryOnLightboxModal() {
               ? `<a href="${escapeHtml(entry.webViewLink)}" target="_blank" rel="noopener noreferrer" class="tactile-btn min-h-[38px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-coral text-xs font-semibold text-primarytext inline-flex items-center whitespace-nowrap">Open in Drive</a>`
               : ''
           }
-          <button type="button" id="lightbox-delete-btn" class="tactile-btn min-h-[38px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-red-500/70 text-xs font-semibold text-red-400 whitespace-nowrap">Delete</button>
+          <button type="button" id="lightbox-delete-btn" class="tactile-btn min-h-[38px] px-3 py-1.5 rounded-xl bg-pillbg border border-borderline hover:border-primarytext/70 text-xs font-semibold text-secondarytext hover:text-primarytext whitespace-nowrap">Delete</button>
         </div>
       </div>
     </div>

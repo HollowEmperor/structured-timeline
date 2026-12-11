@@ -292,9 +292,9 @@ async function placeSelectionPin(placeData) {
   }
 
   const pin = new PinElement({
-    background: '#EA7E7E',
-    borderColor: '#1B1B1B',
-    glyphColor: '#111111',
+    background: '#FFFFFF',
+    borderColor: '#000000',
+    glyphColor: '#000000',
     glyphText: '★',
     scale: 1.15,
   });
@@ -350,7 +350,7 @@ async function renderTaskPinsOnMap(focusTaskId = null) {
             class="tactile-btn w-full text-left bg-cardbg border border-borderline hover:border-coral/70 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition"
           >
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold flex-shrink-0" style="background-color:${escapeHtmlSafe(t.colorHex || '#EA7E7E')}24; color:${escapeHtmlSafe(t.colorHex || '#EA7E7E')};">${idx + 1}</span>
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold flex-shrink-0" style="background-color:${escapeHtmlSafe(t.colorHex || '#FFFFFF')}24; color:${escapeHtmlSafe(t.colorHex || '#FFFFFF')};">${idx + 1}</span>
               <div class="min-w-0">
                 <p class="text-xs font-semibold text-primarytext truncate">${escapeHtmlSafe(t.title)}</p>
                 <p class="text-[11px] text-secondarytext truncate">${escapeHtmlSafe(t.timeLabel || '')} • ${escapeHtmlSafe(t.location)}</p>
@@ -398,9 +398,9 @@ async function renderTaskPinsOnMap(focusTaskId = null) {
     if (!Number.isFinite(pos.lat) || !Number.isFinite(pos.lng)) return;
 
     const pin = new PinElement({
-      background: task.colorHex || '#EA7E7E',
-      borderColor: '#1B1B1B',
-      glyphColor: '#111111',
+      background: task.colorHex || '#FFFFFF',
+      borderColor: '#000000',
+      glyphColor: '#000000',
       glyphText: String(idx + 1),
       scale: 1.05,
     });
@@ -601,7 +601,7 @@ async function computeAndDrawRoute() {
       polylineOptions: {
         map,
         zIndex: 2,
-        strokeColor: '#EA7E7E',
+        strokeColor: '#FFFFFF',
         strokeOpacity: 0.92,
         strokeWeight: 5,
       },
@@ -677,7 +677,7 @@ async function locateCurrentUser() {
         dot.style.width = '16px';
         dot.style.height = '16px';
         dot.style.borderRadius = '9999px';
-        dot.style.backgroundColor = '#4285F4';
+        dot.style.backgroundColor = '#000000';
         dot.style.border = '3px solid #FFFFFF';
 
         userLocationMarker = new AdvancedMarkerElement({
@@ -1239,9 +1239,9 @@ function openDriveConfirmModal({ title, description, confirmLabel, tone = 'coral
   titleEl.textContent = title;
   descEl.textContent = description;
   confirmBtn.textContent = confirmLabel || 'Confirm';
-  confirmBtn.classList.remove('bg-coral', 'text-onaccent', 'bg-red-500', 'text-white');
+  confirmBtn.classList.remove('bg-coral', 'text-onaccent', 'bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
   if (tone === 'danger') {
-    confirmBtn.classList.add('bg-red-500', 'text-white');
+    confirmBtn.classList.add('bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
   } else {
     confirmBtn.classList.add('bg-coral', 'text-onaccent');
   }
@@ -1354,7 +1354,7 @@ function renderDriveBackupsList() {
           <button
             type="button"
             data-drive-delete="${escapeHtmlSafe(file.id)}"
-            class="tactile-btn px-2 py-1.5 rounded-lg bg-pillbg border border-borderline hover:border-red-500/60 text-[11px] font-semibold text-red-400"
+            class="tactile-btn px-2 py-1.5 rounded-lg bg-pillbg border border-borderline hover:border-primarytext/60 text-[11px] font-semibold text-secondarytext hover:text-primarytext"
             title="Delete backup from Google Drive"
           >
             Delete

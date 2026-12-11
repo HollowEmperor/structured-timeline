@@ -9,12 +9,12 @@ function clamp(v, min, max) {
 }
 
 function hexToRgb(hex) {
-  const clean = String(hex || '#F28B82').replace('#', '');
+  const clean = String(hex || '#D4D4D4').replace('#', '');
   const full = clean.length === 3
     ? clean.split('').map((ch) => ch + ch).join('')
     : clean;
   const num = parseInt(full, 16);
-  if (Number.isNaN(num)) return { r: 242, g: 139, b: 130 };
+  if (Number.isNaN(num)) return { r: 212, g: 212, b: 212 };
   return {
     r: (num >> 16) & 255,
     g: (num >> 8) & 255,
@@ -43,18 +43,18 @@ function blendHex(hexA, hexB, t) {
  * so every sheet reads as thick opaque stationery paper.
  */
 export function buildPaperPalette(taskHex) {
-  const paperStock = '#FAF5EC';
-  const warmUmber = '#3A2E2A';
+  const paperStock = '#F4F4F4';
+  const charcoalInk = '#1C1C1C';
 
-  // Solid bright matte pastel cardstock (like stacked colored square memo notes)
+  // Solid bright matte monochrome cardstock
   const face = blendHex(taskHex, paperStock, 0.36);
   const highlight = blendHex(face, '#FFFFFF', 0.22);
-  const midShade = blendHex(face, warmUmber, 0.09);
-  const deepShade = blendHex(face, warmUmber, 0.19);
+  const midShade = blendHex(face, charcoalInk, 0.09);
+  const deepShade = blendHex(face, charcoalInk, 0.19);
   const cutEdge = blendHex(face, '#FFFFFF', 0.56);
-  const edgeOutline = blendHex(face, warmUmber, 0.34);
-  const underside = blendHex(face, warmUmber, 0.32);
-  const ink = blendHex(taskHex, '#241E1C', 0.68);
+  const edgeOutline = blendHex(face, charcoalInk, 0.34);
+  const underside = blendHex(face, charcoalInk, 0.32);
+  const ink = blendHex(taskHex, '#111111', 0.68);
 
   return {
     face,
@@ -454,7 +454,7 @@ export function computeMemoSpikeLayout(completedTasks, options = {}) {
         y2: fmt(backMid.sy),
       },
       dropDistance,
-      colors: buildPaperPalette(task.hex || '#F28B82'),
+      colors: buildPaperPalette(task.hex || '#D4D4D4'),
     };
   });
 

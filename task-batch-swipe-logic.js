@@ -16,7 +16,7 @@ export const BATCH_DIRECTIONS = {
     shortLabel: 'Route',
     hint: 'Group errands & place-based tasks together',
     colorKey: 'coral',
-    hex: '#F28B82',
+    hex: '#FFFFFF',
   },
   down: {
     key: 'time',
@@ -25,7 +25,7 @@ export const BATCH_DIRECTIONS = {
     shortLabel: 'Time',
     hint: 'Keep anchored to specific clock windows',
     colorKey: 'sky',
-    hex: '#6EA8D8',
+    hex: '#D4D4D4',
   },
   up: {
     key: 'urgency',
@@ -34,7 +34,7 @@ export const BATCH_DIRECTIONS = {
     shortLabel: 'Urgent',
     hint: 'Front-load critical tasks first in the day',
     colorKey: 'amber',
-    hex: '#F6C244',
+    hex: '#A3A3A3',
   },
   left: {
     key: 'energy',
@@ -43,7 +43,7 @@ export const BATCH_DIRECTIONS = {
     shortLabel: 'Energy',
     hint: 'Cluster deep-focus & low-energy blocks',
     colorKey: 'lime',
-    hex: '#81C953',
+    hex: '#737373',
   },
 };
 

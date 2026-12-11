@@ -33,7 +33,7 @@ export const CARROM_POCKETS = [
     corner: 'tl',
     label: 'Schedule',
     shortLabel: 'SCHEDULE',
-    color: '#F28B82',
+    color: '#FFFFFF',
     x: PLAY_MIN + POCKET_INSET,
     y: PLAY_MIN + POCKET_INSET,
   },
@@ -42,7 +42,7 @@ export const CARROM_POCKETS = [
     corner: 'tr',
     label: 'Notes',
     shortLabel: 'NOTES',
-    color: '#6EA8D8',
+    color: '#D4D4D4',
     x: PLAY_MAX - POCKET_INSET,
     y: PLAY_MIN + POCKET_INSET,
   },
@@ -51,7 +51,7 @@ export const CARROM_POCKETS = [
     corner: 'bl',
     label: 'Journal',
     shortLabel: 'JOURNAL',
-    color: '#81C953',
+    color: '#A3A3A3',
     x: PLAY_MIN + POCKET_INSET,
     y: PLAY_MAX - POCKET_INSET,
   },
@@ -60,16 +60,16 @@ export const CARROM_POCKETS = [
     corner: 'br',
     label: 'Archive',
     shortLabel: 'ARCHIVE',
-    color: '#9A9AA0',
+    color: '#737373',
     x: PLAY_MAX - POCKET_INSET,
     y: PLAY_MAX - POCKET_INSET,
   },
 ];
 
 const COIN_TONES = [
-  { fill: '#F7E7CE', ring: '#C9A875', text: '#2B1F14' },
-  { fill: '#3A322C', ring: '#7D6A58', text: '#F5EDE0' },
-  { fill: '#D95D5D', ring: '#F4A6A6', text: '#FFF8F6' },
+  { fill: '#FFFFFF', ring: '#9E9E9E', text: '#000000' },
+  { fill: '#1F1F1F', ring: '#737373', text: '#FFFFFF' },
+  { fill: '#D4D4D4', ring: '#FFFFFF', text: '#000000' },
 ];
 
 export function createInitialStriker(x = PLAY_CENTER) {

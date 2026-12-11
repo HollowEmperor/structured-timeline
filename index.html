@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#052B47" />
+  <meta name="theme-color" content="#000000" />
   <title>Structured • Visual Day Timeline</title>
   <meta name="description" content="A clean, tactile visual day planner and timeline application with conflict detection, energy tagging, daily progress rings, and backlog scheduling." />
   <meta property="og:title" content="Structured • Visual Day Timeline" />
@@ -57,45 +57,45 @@
   <style>
     :root {
       color-scheme: dark;
-      --color-outerbg: 3 27 46;
-      --color-appbg: 5 43 71;
-      --color-sheetbg: 8 52 84;
-      --color-cardbg: 13 64 99;
-      --color-pillbg: 19 77 115;
-      --color-borderline: 30 96 135;
-      --color-primarytext: 243 245 247;
-      --color-secondarytext: 180 202 219;
-      --color-mutedtext: 120 152 176;
-      --color-cal-hill-far: 30 96 135;
-      --color-cal-hill-near: 82 154 166;
-      --color-accent: 30 128 142;
+      --color-outerbg: 0 0 0;
+      --color-appbg: 6 6 6;
+      --color-sheetbg: 13 13 13;
+      --color-cardbg: 20 20 20;
+      --color-pillbg: 30 30 30;
+      --color-borderline: 48 48 48;
+      --color-primarytext: 255 255 255;
+      --color-secondarytext: 184 184 184;
+      --color-mutedtext: 128 128 128;
+      --color-cal-hill-far: 38 38 38;
+      --color-cal-hill-near: 92 92 92;
+      --color-accent: 230 28 56;
       --color-on-accent: 255 255 255;
-      --color-accent-hex: #1E808E;
-      --color-success: 38 153 168;
-      --color-success-hex: #2699A8;
-      --color-warning: 212 149 42;
-      --color-warning-hex: #D4952A;
-      --color-danger: 217 78 85;
-      --color-danger-hex: #D94E55;
-      --color-secondary-1: 20 97 114;
-      --color-secondary-1-hex: #146172;
-      --color-secondary-1-fg: 255 255 255;
-      --color-secondary-2: 82 154 166;
-      --color-secondary-2-hex: #529AA6;
-      --color-secondary-2-fg: 255 255 255;
-      --color-secondary-3: 52 85 108;
-      --color-secondary-3-hex: #34556C;
+      --color-accent-hex: #E61C38;
+      --color-success: 235 235 235;
+      --color-success-hex: #EBEBEB;
+      --color-warning: 196 196 196;
+      --color-warning-hex: #C4C4C4;
+      --color-danger: 230 28 56;
+      --color-danger-hex: #E61C38;
+      --color-secondary-1: 224 224 224;
+      --color-secondary-1-hex: #E0E0E0;
+      --color-secondary-1-fg: 0 0 0;
+      --color-secondary-2: 160 160 160;
+      --color-secondary-2-hex: #A0A0A0;
+      --color-secondary-2-fg: 0 0 0;
+      --color-secondary-3: 92 92 92;
+      --color-secondary-3-hex: #5C5C5C;
       --color-secondary-3-fg: 255 255 255;
-      --color-ring-physical: #529AA6;
-      --color-ring-physical-soft: #34556C;
-      --color-ring-mental: #1E808E;
-      --color-ring-mental-soft: #146172;
-      --color-ring-gained: #2699A8;
-      --color-ring-gained-soft: #1E808E;
-      --color-pocket-schedule: #1E808E;
-      --color-pocket-notes: #529AA6;
-      --color-pocket-journal: #34556C;
-      --color-pocket-archive: #7898B0;
+      --color-ring-physical: #E61C38;
+      --color-ring-physical-soft: #3D1219;
+      --color-ring-mental: #C8C8C8;
+      --color-ring-mental-soft: #333333;
+      --color-ring-gained: #8C8C8C;
+      --color-ring-gained-soft: #262626;
+      --color-pocket-schedule: #E61C38;
+      --color-pocket-notes: #CCCCCC;
+      --color-pocket-journal: #888888;
+      --color-pocket-archive: #555555;
     }
 
     body {
@@ -352,29 +352,29 @@
       will-change: clip-path, opacity;
     }
 
-    /* Tactile Dark Wisdom Surface Tokens (Zero White Glows), Notched Nav & Library Shelf */
+    /* Tactile Monochrome Black & White Surface Tokens, Notched Nav & Library Shelf */
     :root {
-      --punch-hole-shadow-top: rgba(2, 14, 24, 0.45);
-      --punch-hole-shadow-mid: rgba(2, 14, 24, 0.28);
-      --punch-hole-rim-light: rgba(82, 154, 166, 0.14);
-      --punch-overlay-scrim: rgba(2, 14, 24, 0.65);
-      --modal-scrim: rgba(2, 14, 24, 0.58);
-      /* Clean dark depth shadows with zero white outer/inner glow */
-      --neu-card-shadow: 0 8px 20px -4px rgba(2, 14, 24, 0.38);
-      --neu-card-hover-shadow: 0 10px 24px -4px rgba(2, 14, 24, 0.46);
-      --neu-pill-shadow: 0 4px 10px -2px rgba(2, 14, 24, 0.30);
-      --neu-pill-active-shadow: inset 0 2px 5px rgba(2, 14, 24, 0.44);
-      --neu-accent-shadow: 0 4px 12px -2px rgba(2, 14, 24, 0.36);
-      --neu-accent-active-shadow: inset 0 2px 6px rgba(2, 14, 24, 0.42);
-      --neu-sheet-shadow: 0 -8px 24px -6px rgba(2, 14, 24, 0.44);
-      --neu-well-shadow: inset 0 2px 5px rgba(2, 14, 24, 0.40);
-      --neu-stage-inset-shadow: inset 0 3px 8px rgba(2, 14, 24, 0.42);
-      --neu-capsule-shadow: 0 4px 12px -2px rgba(2, 14, 24, 0.34);
-      --fab-shadow: 0 6px 16px -3px rgba(2, 14, 24, 0.45);
-      --popover-shadow: 0 14px 32px -6px rgba(2, 14, 24, 0.54);
+      --punch-hole-shadow-top: rgba(0, 0, 0, 0.62);
+      --punch-hole-shadow-mid: rgba(0, 0, 0, 0.42);
+      --punch-hole-rim-light: rgba(255, 255, 255, 0.12);
+      --punch-overlay-scrim: rgba(0, 0, 0, 0.78);
+      --modal-scrim: rgba(0, 0, 0, 0.72);
+      /* Clean pure-black depth shadows */
+      --neu-card-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55);
+      --neu-card-hover-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.68);
+      --neu-pill-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+      --neu-pill-active-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.62);
+      --neu-accent-shadow: 0 6px 16px -3px rgba(0, 0, 0, 0.65);
+      --neu-accent-active-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
+      --neu-sheet-shadow: 0 -8px 24px -6px rgba(0, 0, 0, 0.65);
+      --neu-well-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.58);
+      --neu-stage-inset-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.60);
+      --neu-capsule-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.50);
+      --fab-shadow: 0 10px 26px -4px rgba(0, 0, 0, 0.78);
+      --popover-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.75);
       --surface-shadow-sm: var(--neu-pill-shadow);
       --surface-shadow-md: var(--neu-card-shadow);
-      --speed-dial-scrim: rgba(2, 14, 24, 0.64);
+      --speed-dial-scrim: rgba(0, 0, 0, 0.78);
       --speed-dial-circle-bg: rgb(var(--color-cardbg));
       --speed-dial-circle-hover-bg: rgb(var(--color-pillbg));
       --speed-dial-circle-color: rgb(var(--color-accent));
@@ -389,84 +389,102 @@
       color: rgb(var(--color-primarytext));
     }
 
-    /* Floating-Circle Notched Navigation Bar (5 Tabs) */
+    /* Floating Pill Accent-Wave Navigation Bar (5 Tabs, Habits Centered) */
     .notched-nav-shell {
       --active-nav-idx: 1;
       position: relative;
-      height: 64px;
-      border-radius: 22px;
-      background-color: rgb(var(--color-cardbg));
-      border: 1px solid rgb(var(--color-borderline) / 0.78);
-      box-shadow: 0 10px 26px -6px rgba(2, 14, 24, 0.48);
-      overflow: visible;
-    }
-    .notched-nav-cradle {
-      position: absolute;
-      top: -1px;
-      left: calc((var(--active-nav-idx, 1) * 20%) + 10%);
-      width: 84px;
-      height: 36px;
-      transform: translateX(-50%);
-      pointer-events: none;
-      transition: left 300ms cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 2;
-    }
-    .notched-nav-floating-disc {
-      position: absolute;
-      top: -21px;
-      left: calc((var(--active-nav-idx, 1) * 20%) + 10%);
-      width: 48px;
-      height: 48px;
+      height: 66px;
       border-radius: 9999px;
-      transform: translateX(-50%);
-      background-color: rgb(var(--color-cardbg));
-      border: 1.5px solid rgb(var(--color-accent) / 0.75);
-      box-shadow: 0 6px 16px -2px rgba(2, 14, 24, 0.52);
+      background: linear-gradient(180deg, #1b1b1e 0%, #131316 100%);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow:
+        0 14px 32px -6px rgba(0, 0, 0, 0.88),
+        0 2px 10px -2px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.075);
+      overflow: hidden;
+      padding: 0 10px;
+      isolation: isolate;
+    }
+    .nav-wave-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      transition: left 300ms cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
+      z-index: 1;
+      display: block;
     }
     .notched-nav-tab {
       position: relative;
-      z-index: 4;
+      z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 8px;
+      justify-content: center;
       height: 100%;
-      color: rgb(var(--color-secondarytext));
-      transition: color 180ms ease;
+      padding: 7px 2px 6px;
+      color: rgba(255, 255, 255, 0.56);
+      transition: color 200ms ease;
     }
     .notched-nav-tab:hover {
-      color: rgb(var(--color-primarytext));
+      color: rgba(255, 255, 255, 0.88);
     }
     .notched-nav-tab .notched-nav-icon-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      margin-bottom: 3px;
-      transform: translateY(0px) scale(1);
+      width: 24px;
+      height: 24px;
+      transform: translateY(1px) scale(0.96);
       transition:
-        transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
-        color 180ms ease;
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 200ms ease,
+        filter 220ms ease;
+    }
+    .notched-nav-tab .notched-nav-icon-wrap svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      transition: fill 220ms ease, stroke-width 200ms ease;
     }
     .notched-nav-tab.is-active .notched-nav-icon-wrap {
-      transform: translateY(-22px) scale(1.08);
+      transform: translateY(-2px) scale(1.06);
       color: rgb(var(--color-accent));
+      filter: drop-shadow(0 0 8px rgb(var(--color-accent) / 0.45));
+    }
+    .notched-nav-tab.is-active .notched-nav-icon-wrap svg {
+      fill: rgb(var(--color-accent) / 0.22);
+      stroke-width: 2.15;
+    }
+    .notched-nav-dot {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 9999px;
+      margin: 2px 0 3px;
+      background-color: rgb(var(--color-accent));
+      box-shadow: 0 0 8px rgb(var(--color-accent) / 0.85);
+      opacity: 0;
+      transform: scale(0);
+      transition:
+        opacity 220ms ease,
+        transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .notched-nav-tab.is-active .notched-nav-dot {
+      opacity: 1;
+      transform: scale(1);
     }
     .notched-nav-tab .notched-nav-label {
-      font-size: 10.5px;
-      line-height: 1.1;
+      font-size: 10px;
+      line-height: 1.05;
       font-weight: 500;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      transition: color 180ms ease, font-weight 180ms ease;
+      color: rgba(255, 255, 255, 0.52);
+      transition: color 200ms ease, font-weight 200ms ease, transform 220ms ease;
     }
     .notched-nav-tab.is-active .notched-nav-label {
-      color: rgb(var(--color-primarytext));
+      color: #ffffff;
       font-weight: 700;
     }
 
@@ -482,6 +500,12 @@
     }
     .theme-fab-shadow {
       box-shadow: var(--fab-shadow);
+    }
+    .fab-teardrop {
+      border-radius: 50% 50% 8px 50% !important;
+    }
+    .fab-teardrop-sm {
+      border-radius: 50% 50% 6px 50% !important;
     }
     .theme-popover-shadow {
       box-shadow: var(--popover-shadow);
@@ -1272,9 +1296,9 @@
     }
     #spatial-dismiss-target.over-target {
       transform: translateX(-50%) translateY(-4px) scale(1.18);
-      background: #DC2626;
-      border-color: rgb(var(--color-accent));
-      color: #F5F5F7;
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #000000;
     }
 
     #spatial-bubble-wrap.dismissing {
@@ -1286,7 +1310,7 @@
       transform: scale(0.35);
     }
     .spatial-bubble-core.over-dismiss {
-      border-color: #DC2626;
+      border-color: #FFFFFF;
       box-shadow: var(--surface-shadow-sm);
     }
 
@@ -1671,8 +1695,8 @@
     }
     #app-shell {
       box-shadow:
-        0 20px 50px -12px rgba(4, 7, 12, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        0 20px 50px -12px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     #calendar-header-zone {
       background-image: none;
@@ -1925,14 +1949,14 @@
 <body class="min-h-screen flex flex-col items-center justify-center sm:py-4 lg:py-0 selection:bg-coral/25 selection:text-primarytext">
 
   <!-- Non-intrusive Top Quota Banner (Case A: Auto-Provisioned Demo Key) -->
-  <div id="gmp-quota-banner" class="hidden w-full bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+  <div id="gmp-quota-banner" class="hidden w-full bg-cardbg border-b border-borderline text-primarytext px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
     <span>
       Google Maps Platform quota reached. If you are the app owner, visit
       <a
         href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
         target="_blank"
         rel="noopener noreferrer"
-        class="underline font-semibold text-amber-950 hover:text-amber-800"
+        class="underline font-semibold text-primarytext hover:text-secondarytext"
       >maps developer site</a>
       for instructions to update your account.
     </span>
@@ -2104,13 +2128,6 @@
       onwheel="handleCalendarHeaderWheel(event)"
       class="relative z-0 overflow-hidden px-5 lg:px-8 pt-2 lg:pt-4 pb-8 -mb-7 lg:pb-1.5 lg:mb-0 flex-shrink-0 select-none cursor-grab active:cursor-grabbing"
     >
-      <!-- Theme-Matched Celestial & Horizon Silhouette Backdrop (Calendar Header) -->
-      <div
-        id="calendar-ambient-backdrop"
-        aria-hidden="true"
-        class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-200"
-      ></div>
-
       <div class="relative z-10 min-h-[38px] flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0 text-left">
           <h1
@@ -2162,7 +2179,7 @@
             onclick="handleFabAction()"
             title="Quick Add"
             aria-label="Quick Add"
-            class="hidden lg:inline-flex tactile-btn w-9 h-9 rounded-full bg-coral text-onaccent hover:opacity-90 items-center justify-center flex-shrink-0 transition"
+            class="hidden lg:inline-flex tactile-btn fab-teardrop-sm w-9 h-9 bg-coral text-onaccent hover:opacity-90 items-center justify-center flex-shrink-0 transition"
           >
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -2204,13 +2221,6 @@
 
     <!-- Main Rounded Dark Sheet Container -->
     <div style="isolation: isolate; transform: translateZ(0); backface-visibility: hidden;" class="flex-1 bg-sheetbg rounded-t-[30px] lg:rounded-none border-t border-borderline/70 flex flex-col min-h-0 relative z-10 overflow-hidden">
-
-      <!-- Theme-Matched Full-Bleed Time-of-Day Silhouette Backdrop (Daily Tasks Timeline) -->
-      <div
-        id="timeline-ambient-backdrop"
-        aria-hidden="true"
-        class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-300"
-      ></div>
 
       <!-- Compartment Filter Bar (Sticky Completed + Scrollable Editorial Underline Tabs) -->
       <div id="compartment-bar" class="relative z-10 px-5 lg:px-8 pt-3 pb-0 border-b border-borderline/60 flex items-center justify-between gap-2 flex-shrink-0">
@@ -2572,104 +2582,104 @@
                 <svg id="hero-mascot-svg" class="w-32 h-32 overflow-visible" viewBox="0 0 64 54" fill="none">
                   <defs>
                     <linearGradient id="butterfly-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#7CC6D0" />
-                      <stop offset="55%" stop-color="#2A93A2" />
-                      <stop offset="100%" stop-color="#114F65" />
+                      <stop offset="0%" stop-color="#FFFFFF" />
+                      <stop offset="55%" stop-color="#A8A8A8" />
+                      <stop offset="100%" stop-color="#404040" />
                     </linearGradient>
                   </defs>
 
-                  <path id="m-trail-2" d="" fill="#2A93A2" fill-opacity="0" stroke="none" pointer-events="none" />
-                  <path id="m-trail-1" d="" fill="#2A93A2" fill-opacity="0" stroke="none" pointer-events="none" />
+                  <path id="m-trail-2" d="" fill="#B8B8B8" fill-opacity="0" stroke="none" pointer-events="none" />
+                  <path id="m-trail-1" d="" fill="#B8B8B8" fill-opacity="0" stroke="none" pointer-events="none" />
 
                   <g id="m-creature">
                     <g id="m-squash-group">
                       <!-- 1. Butterfly Swallowtail Wings -->
                       <g id="m-butterfly-wings" style="transform-origin: 32px 27px; transform: scale(0); opacity: 0;">
                         <g class="bot-wing-butterfly">
-                          <path d="M 27 23 C 16 10, 4 13, 6 24 C 7 29, 15 30, 26 28 Z" fill="url(#butterfly-wing-grad)" stroke="#041D31" stroke-width="1.3" stroke-linejoin="round" />
-                          <path d="M 26 28 C 14 29, 7 35, 11 42 C 13 45, 16 47, 17 44 C 19 41, 23 36, 27 32 Z" fill="url(#butterfly-wing-grad)" stroke="#041D31" stroke-width="1.3" stroke-linejoin="round" />
-                          <circle cx="11" cy="20" r="1.9" fill="#F3F5F7" fill-opacity="0.88" />
-                          <circle cx="13" cy="36" r="1.4" fill="#F3F5F7" fill-opacity="0.75" />
-                          <path d="M 37 23 C 48 10, 60 13, 58 24 C 57 29, 49 30, 38 28 Z" fill="url(#butterfly-wing-grad)" stroke="#041D31" stroke-width="1.3" stroke-linejoin="round" />
-                          <path d="M 38 28 C 50 29, 57 35, 53 42 C 51 45, 48 47, 47 44 C 45 41, 41 36, 37 32 Z" fill="url(#butterfly-wing-grad)" stroke="#041D31" stroke-width="1.3" stroke-linejoin="round" />
-                          <circle cx="53" cy="20" r="1.9" fill="#F3F5F7" fill-opacity="0.88" />
-                          <circle cx="51" cy="36" r="1.4" fill="#F3F5F7" fill-opacity="0.75" />
+                          <path d="M 27 23 C 16 10, 4 13, 6 24 C 7 29, 15 30, 26 28 Z" fill="url(#butterfly-wing-grad)" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" />
+                          <path d="M 26 28 C 14 29, 7 35, 11 42 C 13 45, 16 47, 17 44 C 19 41, 23 36, 27 32 Z" fill="url(#butterfly-wing-grad)" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" />
+                          <circle cx="11" cy="20" r="1.9" fill="#FFFFFF" fill-opacity="0.88" />
+                          <circle cx="13" cy="36" r="1.4" fill="#FFFFFF" fill-opacity="0.75" />
+                          <path d="M 37 23 C 48 10, 60 13, 58 24 C 57 29, 49 30, 38 28 Z" fill="url(#butterfly-wing-grad)" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" />
+                          <path d="M 38 28 C 50 29, 57 35, 53 42 C 51 45, 48 47, 47 44 C 45 41, 41 36, 37 32 Z" fill="url(#butterfly-wing-grad)" stroke="#000000" stroke-width="1.3" stroke-linejoin="round" />
+                          <circle cx="53" cy="20" r="1.9" fill="#FFFFFF" fill-opacity="0.88" />
+                          <circle cx="51" cy="36" r="1.4" fill="#FFFFFF" fill-opacity="0.75" />
                         </g>
                       </g>
 
                       <!-- 2. Bee Wings -->
                       <g id="m-bee-wings" style="transform-origin: 32px 25px; transform: scale(0); opacity: 0;">
                         <g class="bot-wing-bee">
-                          <ellipse cx="13" cy="23" rx="8" ry="4.4" transform="rotate(-24 13 23)" fill="#F3F5F7" fill-opacity="0.88" stroke="#041D31" stroke-width="1.2" />
-                          <ellipse cx="51" cy="23" rx="8" ry="4.4" transform="rotate(24 51 23)" fill="#F3F5F7" fill-opacity="0.88" stroke="#041D31" stroke-width="1.2" />
+                          <ellipse cx="13" cy="23" rx="8" ry="4.4" transform="rotate(-24 13 23)" fill="#FFFFFF" fill-opacity="0.88" stroke="#000000" stroke-width="1.2" />
+                          <ellipse cx="51" cy="23" rx="8" ry="4.4" transform="rotate(24 51 23)" fill="#FFFFFF" fill-opacity="0.88" stroke="#000000" stroke-width="1.2" />
                         </g>
                       </g>
 
                       <!-- 3. Side-Profile Ant Far-Side Legs -->
                       <g id="m-ant-legs-back" style="transform-origin: 32px 30px; transform: scale(0); opacity: 0;">
-                        <path id="m-ant-leg-fr" d="M 24 27 L 20 34 L 16 45" stroke="#7898B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-leg-mr" d="M 28 28 L 28 36 L 26 45" stroke="#7898B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-leg-br" d="M 33 27 L 39 20 L 44 45" stroke="#7898B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-leg-fr" d="M 24 27 L 20 34 L 16 45" stroke="#888888" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-leg-mr" d="M 28 28 L 28 36 L 26 45" stroke="#888888" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-leg-br" d="M 33 27 L 39 20 L 44 45" stroke="#888888" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
                       </g>
 
                       <!-- 4. Bee Stinger -->
                       <g id="m-bee-stinger" style="transform-origin: 32px 42px; transform: scaleY(0); opacity: 0;">
-                        <polygon points="29,41.5 35,41.5 32,48" fill="#041D31" />
+                        <polygon points="29,41.5 35,41.5 32,48" fill="#000000" />
                       </g>
 
                       <!-- 5. Original Ghost Top Antenna Pin -->
                       <g id="m-single-antenna" style="transform-origin: 32px 15px;">
                         <g class="bot-antenna-original">
-                          <line x1="32" y1="15" x2="32" y2="8.5" stroke="#F3F5F7" stroke-width="2.1" stroke-linecap="round" />
-                          <circle id="m-single-orb" cx="32" cy="6.5" r="3.4" fill="#2A93A2" stroke="#041D31" stroke-width="1.2" />
+                          <line x1="32" y1="15" x2="32" y2="8.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
+                          <circle id="m-single-orb" cx="32" cy="6.5" r="3.4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
                         </g>
                       </g>
 
                       <!-- 6. Dual Feelers -->
                       <g id="m-dual-antennae" style="transform-origin: 15px 16.5px; transform: scale(0); opacity: 0;">
-                        <path id="m-ant-left" d="M 27 15 C 24 10, 20 8, 16 9" stroke="#F3F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-right" d="M 37 15 C 40 10, 44 8, 48 9" stroke="#F3F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <circle id="m-ant-tip-l" cx="16" cy="9" r="1.5" fill="#7CC6D0" />
-                        <circle id="m-ant-tip-r" cx="48" cy="9" r="1.5" fill="#7CC6D0" />
+                        <path id="m-ant-left" d="M 27 15 C 24 10, 20 8, 16 9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-right" d="M 37 15 C 40 10, 44 8, 48 9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <circle id="m-ant-tip-l" cx="16" cy="9" r="1.5" fill="#FFFFFF" />
+                        <circle id="m-ant-tip-r" cx="48" cy="9" r="1.5" fill="#FFFFFF" />
                       </g>
 
                       <!-- 7. Continuous Morphing Main Body Silhouette -->
                       <path
                         id="m-body-path"
                         d=""
-                        fill="#F3F5F7"
-                        stroke="#041D31"
+                        fill="#FFFFFF"
+                        stroke="#000000"
                         stroke-width="1.6"
                         stroke-linejoin="round"
                       />
 
                       <!-- Bee Body Stripe -->
-                      <path id="m-bee-stripe" d="M 18 37.5 H 46" stroke="#041D31" stroke-width="3" stroke-linecap="round" style="opacity: 0;" />
+                      <path id="m-bee-stripe" d="M 18 37.5 H 46" stroke="#000000" stroke-width="3" stroke-linecap="round" style="opacity: 0;" />
 
                       <!-- 9. Side-Profile Ant Near-Side Legs & Mandibles -->
                       <g id="m-ant-limbs" style="transform-origin: 32px 30px; transform: scale(0); opacity: 0;">
-                        <path d="M 10.5 24 L 6.5 22.8 L 9.5 25.6 Z" fill="#F3F5F7" stroke="#041D31" stroke-width="1.1" stroke-linejoin="round" />
-                        <path d="M 11.2 26.2 L 7.5 27.2 L 10.8 27.6 Z" fill="#F3F5F7" stroke="#041D31" stroke-width="1.1" stroke-linejoin="round" />
-                        <path id="m-ant-leg-fl" d="M 23 27.5 L 18 35 L 13 46" stroke="#F3F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-leg-ml" d="M 27.5 28.5 L 26 37 L 23 46" stroke="#F3F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-leg-bl" d="M 33.5 27.5 L 41 18.5 L 48 46" stroke="#F3F5F7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path d="M 10.5 24 L 6.5 22.8 L 9.5 25.6 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1" stroke-linejoin="round" />
+                        <path d="M 11.2 26.2 L 7.5 27.2 L 10.8 27.6 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1" stroke-linejoin="round" />
+                        <path id="m-ant-leg-fl" d="M 23 27.5 L 18 35 L 13 46" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-leg-ml" d="M 27.5 28.5 L 26 37 L 23 46" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-leg-bl" d="M 33.5 27.5 L 41 18.5 L 48 46" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" />
                       </g>
 
                       <!-- 10. Parallax Layer: Visor Screen -->
                       <g id="m-visor-layer">
-                        <rect id="m-visor" x="20.5" y="21.5" width="23" height="14.5" rx="7" fill="#041D31" />
+                        <rect id="m-visor" x="20.5" y="21.5" width="23" height="14.5" rx="7" fill="#000000" />
                         <g id="m-owl-face" style="transform-origin: 32px 35px; transform: scale(0.4); opacity: 0;">
-                          <polygon points="29.0,32.5 35.0,32.5 32,39.5" fill="#7CC6D0" stroke="#041D31" stroke-width="1.2" stroke-linejoin="round" />
+                          <polygon points="29.0,32.5 35.0,32.5 32,39.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" />
                         </g>
                       </g>
 
                       <!-- 11. Parallax Layer: Expressive L-Shaped Eyes -->
                       <g id="m-eyes">
                         <g id="m-eye-l-wrap">
-                          <path id="m-eye-l" class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#7CC6D0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                          <path id="m-eye-l" class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                         </g>
                         <g id="m-eye-r-wrap">
-                          <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#7CC6D0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                          <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                         </g>
                       </g>
 
@@ -2681,7 +2691,7 @@
 
             <!-- Active Phase Title & Mode -->
             <div class="text-center space-y-0.5">
-              <h3 id="phase-title" class="font-display text-xl font-bold tracking-tight" style="color: #7CC6D0;">
+              <h3 id="phase-title" class="font-display text-xl font-bold tracking-tight" style="color: #FFFFFF;">
                 Original
               </h3>
               <p id="phase-mode" class="text-[11px] font-semibold uppercase tracking-widest text-secondarytext">
@@ -3247,6 +3257,21 @@
             </div>
           </div>
 
+          <!-- Group 0: Appearance & Accent Color -->
+          <div class="space-y-1.5">
+            <p class="text-xs font-medium text-mutedtext px-1">Appearance</p>
+            <div class="bg-cardbg/90 border border-borderline/75 rounded-2xl px-4 py-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[13px] font-semibold text-primarytext">Accent Color</p>
+                  <p id="settings-accent-label" class="text-[11.5px] text-secondarytext">Crimson Red</p>
+                </div>
+                <span id="settings-accent-preview-dot" class="w-4 h-4 rounded-full border border-white/20" style="background-color: rgb(var(--color-accent));"></span>
+              </div>
+              <div id="settings-accent-swatches" class="flex items-center gap-2.5 flex-wrap"></div>
+            </div>
+          </div>
+
           <!-- Group 1: Schedule -->
           <div class="space-y-1.5">
             <p class="text-xs font-medium text-mutedtext px-1">Schedule</p>
@@ -3586,7 +3611,7 @@
         type="button"
         onclick="if (!state.topicDragDidMove) openNewTopicModal()"
         title="New Skill Tree Topic"
-        class="hidden tactile-btn absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] rounded-full bg-coral text-onaccent theme-fab-shadow flex items-center justify-center transition-all duration-200"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center transition-all duration-200"
       >
         <svg id="topics-list-fab-plus-icon" class="w-6 h-6 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3602,7 +3627,7 @@
         type="button"
         onclick="openInventoryAddModal()"
         title="Add Inventory Item"
-        class="hidden tactile-btn absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] rounded-full bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3615,7 +3640,7 @@
         type="button"
         onclick="openTopicAddModal()"
         title="Add to Skill Tree"
-        class="hidden tactile-btn absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] rounded-full bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3628,7 +3653,7 @@
         type="button"
         onclick="handleRoutinesFabClick()"
         title="Add Sticky Note or Automation"
-        class="hidden tactile-btn absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] rounded-full bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3641,7 +3666,7 @@
         type="button"
         onclick="openPromptAddModal()"
         title="Add Prompt"
-        class="hidden tactile-btn absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] rounded-full bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3947,60 +3972,78 @@
         </div>
       </div>
 
-      <!-- Floating-Circle Notched Navigation Bar (Visible on Mobile & Desktop) -->
-      <div class="px-3 pb-2.5 pt-5 bg-sheetbg flex-shrink-0 z-20">
-        <nav id="primary-notched-nav" style="--active-nav-idx: 1;" class="notched-nav-shell h-[62px] grid grid-cols-5 items-stretch" aria-label="Primary Navigation">
-          <!-- Concave U-Notch Cradle SVG -->
-          <div class="notched-nav-cradle" aria-hidden="true">
-            <svg class="w-full h-full overflow-visible" viewBox="0 0 84 36" fill="none">
-              <path d="M0 0 C14 0, 17 31, 42 31 C67 31, 70 0, 84 0 Z" fill="rgb(var(--color-sheetbg))"/>
-              <path d="M0 0.5 C14 0.5, 17 31, 42 31 C67 31, 70 0.5, 84 0.5" stroke="rgb(var(--color-borderline))" stroke-width="1.35" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <!-- Raised Floating Circle Disc inside the Notch -->
-          <div class="notched-nav-floating-disc" aria-hidden="true"></div>
+      <!-- Floating Pill Accent-Wave Navigation Bar (Habits Centered) -->
+      <div class="px-3 pb-3 pt-2 bg-sheetbg flex-shrink-0 z-20">
+        <nav id="primary-notched-nav" style="--active-nav-idx: 1;" class="notched-nav-shell grid grid-cols-5 items-stretch" aria-label="Primary Navigation">
+          <!-- Continuous Accent Wave & Active Arch SVG -->
+          <svg id="nav-wave-svg" class="nav-wave-svg" style="color: rgb(var(--color-accent));" aria-hidden="true" fill="none">
+            <defs>
+              <linearGradient id="nav-wave-stroke-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
+                <stop offset="3.5%" stop-color="currentColor" stop-opacity="0.96" />
+                <stop offset="96.5%" stop-color="currentColor" stop-opacity="0.96" />
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="nav-wave-fill-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.15" />
+                <stop offset="65%" stop-color="currentColor" stop-opacity="0.04" />
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+              </linearGradient>
+              <filter id="nav-wave-glow-filter" x="-10%" y="-30%" width="120%" height="160%">
+                <feGaussianBlur stdDeviation="2.6" />
+              </filter>
+            </defs>
+            <path id="nav-wave-fill" d="" fill="url(#nav-wave-fill-grad)" />
+            <path id="nav-wave-glow" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.34" filter="url(#nav-wave-glow-filter)" />
+            <path id="nav-wave-stroke" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
 
           <button onclick="switchBottomTab('inbox')" id="nav-inbox" title="Brain Dump" aria-label="Brain Dump" class="notched-nav-tab tactile-btn">
             <span id="nav-pill-inbox" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
-              <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
             </span>
+            <span class="notched-nav-dot" aria-hidden="true"></span>
             <span class="notched-nav-label">Brain Dump</span>
           </button>
 
           <button onclick="handleTimelineNavTap()" id="nav-timeline" title="Timeline (Tap to jump to today)" aria-label="Timeline" class="notched-nav-tab is-active tactile-btn">
             <span id="nav-pill-timeline" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
-              <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+              <svg fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
             </span>
+            <span class="notched-nav-dot" aria-hidden="true"></span>
             <span class="notched-nav-label">Timeline</span>
           </button>
 
           <button onclick="switchBottomTab('habit')" id="nav-habit" title="Habits" aria-label="Habits" class="notched-nav-tab tactile-btn">
             <span id="nav-pill-habit" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
-              <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <svg fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </span>
+            <span class="notched-nav-dot" aria-hidden="true"></span>
             <span class="notched-nav-label">Habits</span>
           </button>
 
           <button onclick="switchBottomTab('journal')" id="nav-journal" title="Journal" aria-label="Journal" class="notched-nav-tab tactile-btn">
             <span id="nav-pill-journal" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
-              <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5l6.74-6.76z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 8L2 22"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.5 15H9"/>
               </svg>
             </span>
+            <span class="notched-nav-dot" aria-hidden="true"></span>
             <span class="notched-nav-label">Journal</span>
           </button>
 
           <button onclick="switchBottomTab('profile')" id="nav-profile" title="Profile" aria-label="Profile" class="notched-nav-tab tactile-btn">
             <span id="nav-pill-profile" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
-              <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.95" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
             </span>
+            <span class="notched-nav-dot" aria-hidden="true"></span>
             <span class="notched-nav-label">Profile</span>
           </button>
         </nav>
@@ -4192,7 +4235,7 @@
       title="New Task or Project"
       aria-haspopup="menu"
       aria-expanded="false"
-      class="tactile-btn absolute right-5 lg:right-7 bottom-[78px] lg:bottom-6 z-20 w-14 h-14 rounded-full bg-coral text-onaccent flex items-center justify-center theme-fab-shadow transition-all duration-150"
+      class="tactile-btn fab-teardrop absolute right-5 lg:right-7 bottom-[88px] lg:bottom-6 z-20 w-14 h-14 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow transition-all duration-150"
     >
       <svg id="fab-plus-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -4981,7 +5024,7 @@
           type="button"
           id="modal-delete-btn"
           onclick="handleDeleteCurrentTask()"
-          class="hidden tactile-btn w-full py-2.5 rounded-xl border border-red-500/40 text-red-400 hover:bg-red-500/10 font-semibold text-xs transition"
+          class="hidden tactile-btn w-full py-2.5 rounded-xl border border-borderline text-secondarytext hover:text-primarytext hover:bg-pillbg font-semibold text-xs transition"
         >
           Delete Task
         </button>
@@ -5089,7 +5132,7 @@
           type="button"
           id="project-delete-btn"
           onclick="handleDeleteCurrentProject()"
-          class="hidden tactile-btn w-full py-2.5 rounded-xl border border-red-500/40 text-red-400 hover:bg-red-500/10 font-semibold text-xs transition"
+          class="hidden tactile-btn w-full py-2.5 rounded-xl border border-borderline text-secondarytext hover:text-primarytext hover:bg-pillbg font-semibold text-xs transition"
         >
           Delete Project
         </button>
@@ -5531,7 +5574,7 @@
             type="button"
             id="automation-delete-btn"
             onclick="handleDeleteCurrentAutomation()"
-            class="hidden tactile-btn px-2.5 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-red-500/60 text-[11px] font-semibold text-red-400"
+            class="hidden tactile-btn px-2.5 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-primarytext text-[11px] font-semibold text-secondarytext hover:text-primarytext"
           >
             Delete
           </button>
@@ -6236,13 +6279,8 @@
         </div>
       </header>
 
-      <!-- Matching Matte Rounded Sheet with Atmospheric Multi-Ridge Horizon Backdrop -->
+      <!-- Matching Matte Rounded Sheet -->
       <div class="flex-1 bg-sheetbg rounded-t-[30px] lg:rounded-none border-t border-borderline/70 flex flex-col min-h-0 relative z-10 overflow-hidden">
-        <div
-          id="horizon-ambient-backdrop"
-          aria-hidden="true"
-          class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-300"
-        ></div>
 
         <!-- Scrollable Calendar Horizon Rows (Pure Date / Period Rows — Zero Timestamps) -->
         <section id="horizon-rows-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 py-2 divide-y divide-borderline/60 lg:max-w-[740px] lg:w-full lg:mx-auto"></section>
@@ -6287,33 +6325,33 @@
 
       <!-- Grouped Capture Capsule (Screenshot, Screen Record & Voice Memo Together) -->
       <div class="spatial-capture-group">
-        <button type="button" data-spatial-tool="screenshot" class="spatial-rail-btn text-[#169859]" aria-label="Screenshot">
+        <button type="button" data-spatial-tool="screenshot" class="spatial-rail-btn text-primarytext" aria-label="Screenshot">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
           <span class="spatial-rail-tooltip">Screenshot</span>
         </button>
 
-        <button type="button" data-spatial-tool="record" class="spatial-rail-btn text-[#E05246]" aria-label="Screen Record">
+        <button type="button" data-spatial-tool="record" class="spatial-rail-btn text-primarytext" aria-label="Screen Record">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l5-3v10l-5-3"/></svg>
           <span class="spatial-rail-tooltip">Screen Record</span>
         </button>
 
-        <button type="button" data-spatial-tool="audio" class="spatial-rail-btn text-[#9E4F73]" aria-label="Voice Memo">
+        <button type="button" data-spatial-tool="audio" class="spatial-rail-btn text-primarytext" aria-label="Voice Memo">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
           <span class="spatial-rail-tooltip">Voice Memo</span>
         </button>
       </div>
 
-      <button type="button" data-spatial-tool="inbox" class="spatial-rail-btn text-[#169859]" aria-label="Add to Inbox">
+      <button type="button" data-spatial-tool="inbox" class="spatial-rail-btn text-primarytext" aria-label="Add to Inbox">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
         <span class="spatial-rail-tooltip">Add to Inbox</span>
       </button>
 
-      <button type="button" data-spatial-tool="note" class="spatial-rail-btn text-[#2B6CB0]" aria-label="Quick Note">
+      <button type="button" data-spatial-tool="note" class="spatial-rail-btn text-primarytext" aria-label="Quick Note">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
         <span class="spatial-rail-tooltip">Quick Note</span>
       </button>
 
-      <button type="button" data-spatial-tool="sketch" class="spatial-rail-btn text-[#B7791F]" aria-label="Draw on Screen">
+      <button type="button" data-spatial-tool="sketch" class="spatial-rail-btn text-primarytext" aria-label="Draw on Screen">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
         <span class="spatial-rail-tooltip">Draw on Screen</span>
       </button>
@@ -6444,11 +6482,11 @@
     <canvas id="spatial-screen-sketch-canvas" class="w-full h-full block"></canvas>
     <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[calc(100vw-24px)] spatial-glass-panel rounded-full px-3.5 py-2 flex items-center gap-2 border border-borderline">
       <div id="spatial-ss-colors" class="flex items-center gap-1.5">
-        <button type="button" data-color="#F28B82" class="w-5 h-5 rounded-full border-2 border-primarytext scale-110 transition cursor-pointer" style="background:rgb(var(--color-accent))"></button>
-        <button type="button" data-color="#F5F5F7" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#F5F5F7"></button>
-        <button type="button" data-color="#A1A1AA" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#A1A1AA"></button>
-        <button type="button" data-color="#52525B" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#52525B"></button>
-        <button type="button" data-color="#18181B" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#18181B"></button>
+        <button type="button" data-color="#FFFFFF" class="w-5 h-5 rounded-full border-2 border-primarytext scale-110 transition cursor-pointer" style="background:#FFFFFF"></button>
+        <button type="button" data-color="#D4D4D4" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#D4D4D4"></button>
+        <button type="button" data-color="#9E9E9E" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#9E9E9E"></button>
+        <button type="button" data-color="#525252" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#525252"></button>
+        <button type="button" data-color="#141414" class="w-5 h-5 rounded-full border border-borderline transition cursor-pointer" style="background:#141414"></button>
       </div>
       <div class="w-px h-5 bg-borderline mx-0.5"></div>
       <button type="button" id="spatial-ss-undo" class="p-1.5 rounded-full bg-pillbg hover:bg-borderline text-secondarytext hover:text-primarytext border border-borderline transition cursor-pointer" title="Undo">
@@ -6473,29 +6511,29 @@
         <path d="M 126 38.57 A 64 64 0 0 1 126 149.43" stroke="rgb(var(--color-sheetbg))" stroke-width="45" stroke-linecap="round" />
       </svg>
 
-      <button type="button" data-spatial-tool="screenshot" class="spatial-radial-cluster-item text-[#169859]" style="left: 126px; top: 38.57px;" title="Screenshot" aria-label="Screenshot">
+      <button type="button" data-spatial-tool="screenshot" class="spatial-radial-cluster-item text-primarytext" style="left: 126px; top: 38.57px;" title="Screenshot" aria-label="Screenshot">
         <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
       </button>
 
-      <button type="button" data-spatial-tool="record" class="spatial-radial-cluster-item text-[#E05246]" style="left: 158px; top: 94px;" title="Screen Record" aria-label="Screen Record">
+      <button type="button" data-spatial-tool="record" class="spatial-radial-cluster-item text-primarytext" style="left: 158px; top: 94px;" title="Screen Record" aria-label="Screen Record">
         <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 10l5-3v10l-5-3"/></svg>
       </button>
 
-      <button type="button" data-spatial-tool="audio" class="spatial-radial-cluster-item text-[#9E4F73]" style="left: 126px; top: 149.43px;" title="Voice Memo" aria-label="Voice Memo">
+      <button type="button" data-spatial-tool="audio" class="spatial-radial-cluster-item text-primarytext" style="left: 126px; top: 149.43px;" title="Voice Memo" aria-label="Voice Memo">
         <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
       </button>
     </div>
 
     <!-- Circular Satellites Completing the Left Arc (Add to Inbox, Quick Note, Draw on Screen) -->
-    <button type="button" data-spatial-tool="inbox" class="spatial-radial-btn text-[#169859]" style="--tx: -32px; --ty: -55.43px;" title="Add to Inbox" aria-label="Add to Inbox">
+    <button type="button" data-spatial-tool="inbox" class="spatial-radial-btn text-primarytext" style="--tx: -32px; --ty: -55.43px;" title="Add to Inbox" aria-label="Add to Inbox">
       <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
     </button>
 
-    <button type="button" data-spatial-tool="note" class="spatial-radial-btn text-[#2B6CB0]" style="--tx: -64px; --ty: 0px;" title="Quick Note" aria-label="Quick Note">
+    <button type="button" data-spatial-tool="note" class="spatial-radial-btn text-primarytext" style="--tx: -64px; --ty: 0px;" title="Quick Note" aria-label="Quick Note">
       <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
     </button>
 
-    <button type="button" data-spatial-tool="sketch" class="spatial-radial-btn text-[#B7791F]" style="--tx: -32px; --ty: 55.43px;" title="Draw on Screen" aria-label="Draw on Screen">
+    <button type="button" data-spatial-tool="sketch" class="spatial-radial-btn text-primarytext" style="--tx: -32px; --ty: 55.43px;" title="Draw on Screen" aria-label="Draw on Screen">
       <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
     </button>
 
@@ -6614,12 +6652,12 @@ function clamp(v, min, max) {
 }
 
 function hexToRgb(hex) {
-  const clean = String(hex || '#F28B82').replace('#', '');
+  const clean = String(hex || '#D4D4D4').replace('#', '');
   const full = clean.length === 3
     ? clean.split('').map((ch) => ch + ch).join('')
     : clean;
   const num = parseInt(full, 16);
-  if (Number.isNaN(num)) return { r: 242, g: 139, b: 130 };
+  if (Number.isNaN(num)) return { r: 212, g: 212, b: 212 };
   return {
     r: (num >> 16) & 255,
     g: (num >> 8) & 255,
@@ -6643,23 +6681,20 @@ function blendHex(hexA, hexB, t) {
 }
 
 /**
- * Produces a 100% solid, opaque matte cardstock paper palette from a task color.
- * Keeps shadows rich in the paper's own hue (never blending toward dark grey/transparent)
- * so every sheet reads as thick opaque stationery paper.
+ * Produces a 100% solid, opaque matte monochrome cardstock paper palette.
  */
 function buildPaperPalette(taskHex) {
-  const paperStock = '#FAF5EC';
-  const warmUmber = '#3A2E2A';
+  const paperStock = '#F4F4F4';
+  const charcoalInk = '#1C1C1C';
 
-  // Solid bright matte pastel cardstock (like stacked colored square memo notes)
   const face = blendHex(taskHex, paperStock, 0.36);
   const highlight = blendHex(face, '#FFFFFF', 0.22);
-  const midShade = blendHex(face, warmUmber, 0.09);
-  const deepShade = blendHex(face, warmUmber, 0.19);
+  const midShade = blendHex(face, charcoalInk, 0.09);
+  const deepShade = blendHex(face, charcoalInk, 0.19);
   const cutEdge = blendHex(face, '#FFFFFF', 0.56);
-  const edgeOutline = blendHex(face, warmUmber, 0.34);
-  const underside = blendHex(face, warmUmber, 0.32);
-  const ink = blendHex(taskHex, '#241E1C', 0.68);
+  const edgeOutline = blendHex(face, charcoalInk, 0.34);
+  const underside = blendHex(face, charcoalInk, 0.32);
+  const ink = blendHex(taskHex, '#111111', 0.68);
 
   return {
     face,
@@ -7059,7 +7094,7 @@ function computeMemoSpikeLayout(completedTasks, options = {}) {
         y2: fmt(backMid.sy),
       },
       dropDistance,
-      colors: buildPaperPalette(task.hex || '#F28B82'),
+      colors: buildPaperPalette(task.hex || '#D4D4D4'),
     };
   });
 
@@ -10583,19 +10618,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     ];
 
     const CAPSULE_COLORS = {
-      secondary1: { label: 'Deep Teal', hex: '#114F65', text: '#FFFFFF', isHarmony: true },
-      secondary2: { label: 'Soft Teal', hex: '#529AA6', text: '#FFFFFF', isHarmony: true },
-      secondary3: { label: 'Slate Navy', hex: '#34556C', text: '#FFFFFF', isHarmony: true },
-      coral: { label: 'Wisdom Teal', hex: '#1E808E', text: '#FFFFFF' },
-      terracotta: { label: 'Deep Teal', hex: '#114F65', text: '#FFFFFF' },
-      amber: { label: 'Soft Teal', hex: '#529AA6', text: '#FFFFFF' },
-      lime: { label: 'Slate Navy', hex: '#34556C', text: '#FFFFFF' },
-      emerald: { label: 'Wisdom Navy', hex: '#052B47', text: '#FFFFFF' },
-      teal: { label: 'Mist Slate', hex: '#7A99A6', text: '#FFFFFF' },
-      sky: { label: 'Mist Slate', hex: '#7A99A6', text: '#FFFFFF' },
-      indigo: { label: 'Deep Teal', hex: '#114F65', text: '#FFFFFF' },
-      plum: { label: 'Wisdom Navy', hex: '#052B47', text: '#FFFFFF' },
-      rose: { label: 'Soft Teal', hex: '#529AA6', text: '#FFFFFF' },
+      secondary1: { label: 'Silver', hex: '#D4D4D4', text: '#000000', isHarmony: true },
+      secondary2: { label: 'Ash Gray', hex: '#9E9E9E', text: '#000000', isHarmony: true },
+      secondary3: { label: 'Graphite', hex: '#5C5C5C', text: '#FFFFFF', isHarmony: true },
+      coral: { label: 'Crimson Red', hex: '#E61C38', text: '#FFFFFF' },
+      terracotta: { label: 'Silver', hex: '#D4D4D4', text: '#000000' },
+      amber: { label: 'Ash Gray', hex: '#9E9E9E', text: '#000000' },
+      lime: { label: 'Graphite', hex: '#5C5C5C', text: '#FFFFFF' },
+      emerald: { label: 'Charcoal', hex: '#333333', text: '#FFFFFF' },
+      teal: { label: 'Mist Gray', hex: '#B8B8B8', text: '#000000' },
+      sky: { label: 'Mist Gray', hex: '#B8B8B8', text: '#000000' },
+      indigo: { label: 'Silver', hex: '#D4D4D4', text: '#000000' },
+      plum: { label: 'Charcoal', hex: '#333333', text: '#FFFFFF' },
+      rose: { label: 'Ash Gray', hex: '#9E9E9E', text: '#000000' },
     };
 
     function pickRandomSecondaryColorKey() {
@@ -11565,8 +11600,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         },
       ],
       themeId: 'wisdom',
-      accentKey: 'teal',
-      themePaletteVersion: 3,
+      accentKey: 'crimson',
+      themePaletteVersion: 4,
       karmaAxes: [
         { label: 'Karma', value: 0 },
         { label: 'Social', value: 0 },
@@ -11799,8 +11834,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             state.dayEnergyOverrides = parsed.dayEnergyOverrides;
           }
           state.themeId = 'wisdom';
-          state.accentKey = 'teal';
-          state.themePaletteVersion = 3;
+          const savedPaletteVer = Number(parsed.themePaletteVersion || 0);
+          if (savedPaletteVer >= 4 && typeof parsed.accentKey === 'string' && ACCENT_RGB[parsed.accentKey]) {
+            state.accentKey = parsed.accentKey;
+          } else {
+            state.accentKey = 'crimson';
+          }
+          state.themePaletteVersion = 4;
           if (Array.isArray(parsed.karmaAxes)) state.karmaAxes = parsed.karmaAxes;
           if (parsed.dailyProgressLog && typeof parsed.dailyProgressLog === 'object' && !Array.isArray(parsed.dailyProgressLog)) {
             state.dailyProgressLog = parsed.dailyProgressLog;
@@ -11908,63 +11948,106 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     // =========================================================================
-    // THEME & RING PALETTE DEFINITIONS (SINGLE WISDOM TEAL PALETTE)
+    // THEME & RING PALETTE DEFINITIONS (MONOCHROME BLACK & WHITE)
     // =========================================================================
     const THEMES = {
       wisdom: {
-        name: 'Wisdom Dark Navy-Teal',
+        name: 'Obsidian Black & White',
         mode: 'dark',
         defaultAccent: 'teal',
-        preview: ['#052B47', '#083454', '#0D4063', '#1E808E'],
+        preview: ['#000000', '#0D0D0D', '#1A1A1A', '#FFFFFF'],
         vars: {
-          '--color-outerbg': '3 27 46',
-          '--color-appbg': '5 43 71',
-          '--color-sheetbg': '8 52 84',
-          '--color-cardbg': '13 64 99',
-          '--color-pillbg': '19 77 115',
-          '--color-borderline': '30 96 135',
-          '--color-primarytext': '243 245 247',
-          '--color-secondarytext': '180 202 219',
-          '--color-mutedtext': '120 152 176',
-          '--color-cal-hill-far': '30 96 135',
-          '--color-cal-hill-near': '82 154 166',
-          '--color-ring-physical': '#529AA6',
-          '--color-ring-mental': '#1E808E',
-          '--color-ring-gained': '#2699A8',
-          '--color-pocket-notes': '#529AA6',
-          '--color-pocket-journal': '#34556C',
-          '--color-pocket-archive': '#7898B0',
+          '--color-outerbg': '0 0 0',
+          '--color-appbg': '6 6 6',
+          '--color-sheetbg': '13 13 13',
+          '--color-cardbg': '20 20 20',
+          '--color-pillbg': '30 30 30',
+          '--color-borderline': '48 48 48',
+          '--color-primarytext': '255 255 255',
+          '--color-secondarytext': '184 184 184',
+          '--color-mutedtext': '128 128 128',
+          '--color-cal-hill-far': '38 38 38',
+          '--color-cal-hill-near': '92 92 92',
+          '--color-ring-physical': '#FFFFFF',
+          '--color-ring-mental': '#C8C8C8',
+          '--color-ring-gained': '#8C8C8C',
+          '--color-pocket-notes': '#CCCCCC',
+          '--color-pocket-journal': '#888888',
+          '--color-pocket-archive': '#555555',
         },
       },
     };
 
     const ACCENT_RGB = {
-      teal: {
-        label: 'Wisdom Teal',
-        rgb: '30 128 142',
-        hex: '#1E808E',
+      crimson: {
+        label: 'Crimson Red',
+        rgb: '230 28 56',
+        hex: '#E61C38',
         fg: '255 255 255',
-        lightRgb: '30 128 142',
-        lightHex: '#1E808E',
-        lightFg: '255 255 255',
+      },
+      coral: {
+        label: 'Warm Coral',
+        rgb: '244 93 72',
+        hex: '#F45D48',
+        fg: '255 255 255',
+      },
+      amber: {
+        label: 'Amber Gold',
+        rgb: '245 158 11',
+        hex: '#F59E0B',
+        fg: '0 0 0',
+      },
+      emerald: {
+        label: 'Emerald',
+        rgb: '16 185 129',
+        hex: '#10B981',
+        fg: '0 0 0',
+      },
+      sky: {
+        label: 'Electric Blue',
+        rgb: '56 189 248',
+        hex: '#38BDF8',
+        fg: '0 0 0',
+      },
+      violet: {
+        label: 'Royal Violet',
+        rgb: '168 85 247',
+        hex: '#A855F7',
+        fg: '255 255 255',
+      },
+      mono: {
+        label: 'Pure White',
+        rgb: '255 255 255',
+        hex: '#FFFFFF',
+        fg: '0 0 0',
       },
     };
 
-    function getActiveAccentPalette() {
+    const ACCENT_PICKER_ORDER = ['crimson', 'coral', 'amber', 'emerald', 'sky', 'violet', 'mono'];
+
+    function getActiveAccentPalette(_themeId, accentKey) {
+      const key = accentKey || state.accentKey || 'crimson';
+      const entry = ACCENT_RGB[key] || ACCENT_RGB.crimson;
       return {
-        label: 'Wisdom Teal',
-        rgb: '30 128 142',
-        hex: '#1E808E',
-        fg: '255 255 255',
+        label: entry.label,
+        rgb: entry.rgb,
+        hex: entry.hex,
+        fg: entry.fg,
       };
     }
 
+    function selectAccentColor(accentKey) {
+      const nextKey = ACCENT_RGB[accentKey] ? accentKey : 'crimson';
+      applyThemeAndAccent('wisdom', nextKey);
+      renderSettingsThemeControls();
+    }
+
     function selectThemeWithPairedAccent() {
-      applyThemeAndAccent('wisdom', 'teal');
+      applyThemeAndAccent('wisdom', state.accentKey || 'crimson');
     }
 
     function hexToHsl(hex) {
-      const clean = String(hex || '#1E808E').replace('#', '');
+      const clean = String(hex || '#FFFFFF').replace('#', '');
       const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
       const r = parseInt(full.slice(0, 2), 16) / 255;
       const g = parseInt(full.slice(2, 4), 16) / 255;
@@ -11986,72 +12069,60 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function hslToColorTokens(h, s, l) {
-      const hue = ((h % 360) + 360) % 360;
-      const sat = Math.max(12, Math.min(82, s)) / 100;
-      const lig = Math.max(18, Math.min(82, l)) / 100;
-      const c = (1 - Math.abs(2 * lig - 1)) * sat;
-      const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
-      const m = lig - c / 2;
-      let r1 = 0, g1 = 0, b1 = 0;
-      if (hue < 60) [r1, g1, b1] = [c, x, 0];
-      else if (hue < 120) [r1, g1, b1] = [x, c, 0];
-      else if (hue < 180) [r1, g1, b1] = [0, c, x];
-      else if (hue < 240) [r1, g1, b1] = [0, x, c];
-      else if (hue < 300) [r1, g1, b1] = [x, 0, c];
-      else [r1, g1, b1] = [c, 0, x];
-      const r = Math.round((r1 + m) * 255);
-      const g = Math.round((g1 + m) * 255);
-      const b = Math.round((b1 + m) * 255);
-      const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
-      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const lig = Math.max(8, Math.min(96, l)) / 100;
+      const v = Math.round(lig * 255);
+      const hex = `#${[v, v, v].map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
       return {
-        rgb: `${r} ${g} ${b}`,
+        rgb: `${v} ${v} ${v}`,
         hex,
-        fg: lum > 0.56 ? '5 43 71' : '255 255 255',
+        fg: lig > 0.54 ? '0 0 0' : '255 255 255',
       };
     }
 
     function deriveAccentHarmony() {
       return {
-        secondary1: { rgb: '20 97 114', hex: '#146172', fg: '255 255 255' },
-        secondary2: { rgb: '82 154 166', hex: '#529AA6', fg: '255 255 255' },
-        secondary3: { rgb: '52 85 108', hex: '#34556C', fg: '255 255 255' },
-        graphite: { rgb: '17 79 101', hex: '#114F65', fg: '255 255 255' },
-        stone: { rgb: '120 152 176', hex: '#7898B0', fg: '255 255 255' },
+        secondary1: { rgb: '212 212 212', hex: '#D4D4D4', fg: '0 0 0' },
+        secondary2: { rgb: '158 158 158', hex: '#9E9E9E', fg: '0 0 0' },
+        secondary3: { rgb: '92 92 92', hex: '#5C5C5C', fg: '255 255 255' },
+        graphite: { rgb: '51 51 51', hex: '#333333', fg: '255 255 255' },
+        stone: { rgb: '184 184 184', hex: '#B8B8B8', fg: '0 0 0' },
       };
     }
 
     function getHarmonyTonalScale(baseHex, steps = 6, isLightTheme = false) {
-      const { h, s, l } = hexToHsl(baseHex || '#1E808E');
       const count = Math.max(2, steps);
       const shades = [];
       for (let i = 0; i < count; i++) {
         const t = i / (count - 1);
         const shadeL = isLightTheme
-          ? Math.max(24, Math.min(70, l + 20 - t * 28))
-          : Math.max(30, Math.min(76, l - 18 + t * 26));
-        const shadeS = Math.max(18, Math.min(74, s * (0.60 + t * 0.40)));
-        shades.push(hslToColorTokens(h, shadeS, shadeL).hex);
+          ? Math.max(18, Math.min(82, 74 - t * 50))
+          : Math.max(22, Math.min(92, 26 + t * 64));
+        shades.push(hslToColorTokens(0, 0, shadeL).hex);
       }
       return shades;
     }
 
     function getContrastTextForHex(hex) {
-      const clean = String(hex || '#1E808E').replace('#', '');
-      if (clean.length !== 6) return '#FFFFFF';
+      const clean = String(hex || '#FFFFFF').replace('#', '');
+      if (clean.length !== 6) return '#000000';
       const r = parseInt(clean.slice(0, 2), 16);
       const g = parseInt(clean.slice(2, 4), 16);
       const b = parseInt(clean.slice(4, 6), 16);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      return lum > 0.62 ? '#052B47' : '#FFFFFF';
+      return lum > 0.56 ? '#000000' : '#FFFFFF';
     }
 
-    function applyThemeAndAccent() {
+    function applyThemeAndAccent(_themeId = 'wisdom', accentKey = null) {
       state.themeId = 'wisdom';
-      state.accentKey = 'teal';
+      const resolvedAccentKey = accentKey && ACCENT_RGB[accentKey]
+        ? accentKey
+        : ACCENT_RGB[state.accentKey]
+          ? state.accentKey
+          : 'crimson';
+      state.accentKey = resolvedAccentKey;
 
       const theme = THEMES.wisdom;
-      const accent = getActiveAccentPalette();
+      const accent = getActiveAccentPalette('wisdom', resolvedAccentKey);
       const harmony = deriveAccentHarmony();
       const root = document.documentElement;
       root.dataset.theme = 'wisdom';
@@ -12061,7 +12132,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#052B47');
+        themeColorMeta.setAttribute('content', '#000000');
       }
 
       Object.entries(theme.vars).forEach(([k, v]) => {
@@ -12071,12 +12142,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       root.style.setProperty('--color-on-accent', accent.fg);
       root.style.setProperty('--color-accent-hex', accent.hex);
 
-      root.style.setProperty('--color-success', '38 153 168');
-      root.style.setProperty('--color-success-hex', '#2699A8');
-      root.style.setProperty('--color-warning', '212 149 42');
-      root.style.setProperty('--color-warning-hex', '#D4952A');
-      root.style.setProperty('--color-danger', '217 78 85');
-      root.style.setProperty('--color-danger-hex', '#D94E55');
+      root.style.setProperty('--color-success', '235 235 235');
+      root.style.setProperty('--color-success-hex', '#EBEBEB');
+      root.style.setProperty('--color-warning', '196 196 196');
+      root.style.setProperty('--color-warning-hex', '#C4C4C4');
+      root.style.setProperty('--color-danger', accent.rgb);
+      root.style.setProperty('--color-danger-hex', accent.hex);
 
       root.style.setProperty('--color-secondary-1', harmony.secondary1.rgb);
       root.style.setProperty('--color-secondary-1-hex', harmony.secondary1.hex);
@@ -12089,19 +12160,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       root.style.setProperty('--color-secondary-3-fg', harmony.secondary3.fg);
 
       const tonalMap = {
-        coral: { label: 'Wisdom Teal', hex: accent.hex },
-        secondary1: { label: 'Deep Teal', hex: harmony.secondary1.hex },
-        secondary2: { label: 'Soft Teal', hex: harmony.secondary2.hex },
-        secondary3: { label: 'Slate Navy', hex: harmony.secondary3.hex },
-        plum: { label: 'Wisdom Navy', hex: harmony.graphite.hex },
-        sky: { label: 'Mist Slate', hex: harmony.stone.hex },
-        terracotta: { label: 'Deep Teal', hex: harmony.secondary1.hex },
-        amber: { label: 'Soft Teal', hex: harmony.secondary2.hex },
-        lime: { label: 'Slate Navy', hex: harmony.secondary3.hex },
-        emerald: { label: 'Wisdom Navy', hex: harmony.graphite.hex },
-        teal: { label: 'Mist Slate', hex: harmony.stone.hex },
-        indigo: { label: 'Deep Teal', hex: harmony.secondary1.hex },
-        rose: { label: 'Soft Teal', hex: harmony.secondary2.hex },
+        coral: { label: accent.label, hex: accent.hex },
+        secondary1: { label: 'Silver', hex: harmony.secondary1.hex },
+        secondary2: { label: 'Ash Gray', hex: harmony.secondary2.hex },
+        secondary3: { label: 'Graphite', hex: harmony.secondary3.hex },
+        plum: { label: 'Charcoal', hex: harmony.graphite.hex },
+        sky: { label: 'Mist Gray', hex: harmony.stone.hex },
+        terracotta: { label: 'Silver', hex: harmony.secondary1.hex },
+        amber: { label: 'Ash Gray', hex: harmony.secondary2.hex },
+        lime: { label: 'Graphite', hex: harmony.secondary3.hex },
+        emerald: { label: 'Charcoal', hex: harmony.graphite.hex },
+        teal: { label: 'Mist Gray', hex: harmony.stone.hex },
+        indigo: { label: 'Silver', hex: harmony.secondary1.hex },
+        rose: { label: 'Ash Gray', hex: harmony.secondary2.hex },
       };
       Object.entries(tonalMap).forEach(([key, entry]) => {
         if (CAPSULE_COLORS[key]) {
@@ -12115,16 +12186,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         }
       });
 
-      root.style.setProperty('--color-ring-physical', '#529AA6');
-      root.style.setProperty('--color-ring-physical-soft', '#34556C');
-      root.style.setProperty('--color-ring-mental', '#1E808E');
-      root.style.setProperty('--color-ring-mental-soft', '#146172');
-      root.style.setProperty('--color-ring-gained', '#2699A8');
-      root.style.setProperty('--color-ring-gained-soft', '#1E808E');
-      root.style.setProperty('--color-pocket-schedule', '#1E808E');
-      root.style.setProperty('--color-pocket-notes', '#529AA6');
-      root.style.setProperty('--color-pocket-journal', '#34556C');
-      root.style.setProperty('--color-pocket-archive', '#7898B0');
+      root.style.setProperty('--color-ring-physical', accent.hex);
+      root.style.setProperty('--color-ring-physical-soft', `color-mix(in srgb, ${accent.hex} 26%, #141416)`);
+      root.style.setProperty('--color-ring-mental', '#C8C8C8');
+      root.style.setProperty('--color-ring-mental-soft', '#333333');
+      root.style.setProperty('--color-ring-gained', '#8C8C8C');
+      root.style.setProperty('--color-ring-gained-soft', '#262626');
+      root.style.setProperty('--color-pocket-schedule', accent.hex);
+      root.style.setProperty('--color-pocket-notes', '#CCCCCC');
+      root.style.setProperty('--color-pocket-journal', '#888888');
+      root.style.setProperty('--color-pocket-archive', '#555555');
 
       renderUnifiedCalendar();
       renderTimeline();
@@ -12151,6 +12222,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (!document.getElementById('journal-mood-modal')?.classList.contains('hidden')) renderJournalMoodModal();
       if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
       if (typeof renderInboxDeck === 'function' && state.activeTab === 'inbox') renderInboxDeck();
+      if (typeof renderSettingsThemeControls === 'function') renderSettingsThemeControls();
       saveState();
     }
 
@@ -12168,7 +12240,39 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
     }
 
-    function renderSettingsThemeControls() {}
+    function renderSettingsThemeControls() {
+      const container = document.getElementById('settings-accent-swatches');
+      const labelEl = document.getElementById('settings-accent-label');
+      const previewDot = document.getElementById('settings-accent-preview-dot');
+      const activeKey = ACCENT_RGB[state.accentKey] ? state.accentKey : 'crimson';
+      const activeAccent = ACCENT_RGB[activeKey];
+      if (labelEl) labelEl.textContent = activeAccent.label;
+      if (previewDot) previewDot.style.backgroundColor = activeAccent.hex;
+      if (!container) return;
+      container.innerHTML = ACCENT_PICKER_ORDER.map((key) => {
+        const entry = ACCENT_RGB[key];
+        const isSelected = key === activeKey;
+        return `
+          <button
+            type="button"
+            onclick="selectAccentColor('${key}')"
+            title="${entry.label}"
+            aria-label="${entry.label}"
+            aria-pressed="${isSelected ? 'true' : 'false'}"
+            style="background-color: ${entry.hex};"
+            class="tactile-btn w-8 h-8 rounded-full border border-white/15 flex items-center justify-center transition ${
+              isSelected ? 'ring-2 ring-primarytext ring-offset-2 ring-offset-cardbg scale-110' : 'opacity-80 hover:opacity-100'
+            }"
+          >
+            ${
+              isSelected
+                ? `<svg class="w-3.5 h-3.5" style="color: rgb(${entry.fg});" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+                : ''
+            }
+          </button>
+        `;
+      }).join('');
+    }
 
     function isElectronDesktopApp() {
       if (typeof window === 'undefined') return false;
@@ -14558,10 +14662,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function hexToRgbTriplet(hex) {
-      const clean = String(hex || '#F28B82').replace('#', '').trim();
+      const clean = String(hex || '#FFFFFF').replace('#', '').trim();
       const full = clean.length === 3 ? clean.split('').map((ch) => ch + ch).join('') : clean;
       const num = parseInt(full, 16);
-      if (Number.isNaN(num)) return '242, 139, 130';
+      if (Number.isNaN(num)) return '255, 255, 255';
       return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
     }
 
@@ -15144,27 +15248,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return `
           <g data-companion-animal="ant" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <!-- Antennae originating cleanly at head crown -->
-            <path d="M 14.6 16.4 L 12.0 10.2 L 7.2 7.4" stroke="#529AA6" stroke-width="1.55" />
-            <path d="M 17.2 16.5 L 20.0 10.6 L 25.4 9.4" stroke="#529AA6" stroke-width="1.55" />
+            <path d="M 14.6 16.4 L 12.0 10.2 L 7.2 7.4" stroke="#B8B8B8" stroke-width="1.55" />
+            <path d="M 17.2 16.5 L 20.0 10.6 L 25.4 9.4" stroke="#B8B8B8" stroke-width="1.55" />
             <!-- Mandibles projecting forward from head contour -->
-            <path d="M 10.4 23.2 L 6.6 22.2 L 9.8 25.0" stroke="#529AA6" stroke-width="1.35" />
-            <path d="M 10.8 25.8 L 7.4 26.8 L 10.9 27.2" stroke="#529AA6" stroke-width="1.35" />
+            <path d="M 10.4 23.2 L 6.6 22.2 L 9.8 25.0" stroke="#B8B8B8" stroke-width="1.35" />
+            <path d="M 10.8 25.8 L 7.4 26.8 L 10.9 27.2" stroke="#B8B8B8" stroke-width="1.35" />
             <!-- Continuous Head-Thorax-Abdomen Silhouette -->
             <path
               d="M 10.50 22.50 C 10.50 17.20, 15.00 15.80, 19.20 17.50 C 21.50 18.60, 22.20 21.80, 25.00 21.50 C 28.50 21.20, 31.50 22.50, 33.20 25.20 C 35.00 26.20, 36.80 25.50, 39.20 23.80 C 44.50 21.20, 53.50 23.20, 54.50 28.80 C 55.00 33.80, 47.50 36.50, 40.50 32.80 C 37.20 30.80, 35.00 28.50, 32.20 28.80 C 26.50 30.20, 19.50 29.80, 10.50 22.50 Z"
-              stroke="#529AA6"
+              stroke="#FFFFFF"
               stroke-width="1.7"
             />
             <!-- Grounded Legs originating strictly from ventral thorax rim (y=29.6) without crossing body -->
-            <path d="M 21.5 29.4 L 16.5 36.5 L 12.5 45.5" stroke="#1E808E" stroke-width="1.65" />
-            <path d="M 27.2 29.8 L 25.5 37.5 L 22.5 45.5" stroke="#1E808E" stroke-width="1.65" />
-            <path d="M 32.5 29.2 L 37.5 37.0 L 42.5 45.5" stroke="#1E808E" stroke-width="1.65" />
-            <path d="M 24.0 29.6 L 19.5 36.5 L 16.5 44.5" stroke="#529AA6" stroke-width="1.4" opacity="0.72" />
-            <path d="M 29.8 29.6 L 29.2 37.2 L 27.8 44.5" stroke="#529AA6" stroke-width="1.4" opacity="0.72" />
+            <path d="M 21.5 29.4 L 16.5 36.5 L 12.5 45.5" stroke="#9E9E9E" stroke-width="1.65" />
+            <path d="M 27.2 29.8 L 25.5 37.5 L 22.5 45.5" stroke="#9E9E9E" stroke-width="1.65" />
+            <path d="M 32.5 29.2 L 37.5 37.0 L 42.5 45.5" stroke="#9E9E9E" stroke-width="1.65" />
+            <path d="M 24.0 29.6 L 19.5 36.5 L 16.5 44.5" stroke="#B8B8B8" stroke-width="1.4" opacity="0.72" />
+            <path d="M 29.8 29.6 L 29.2 37.2 L 27.8 44.5" stroke="#B8B8B8" stroke-width="1.4" opacity="0.72" />
             <!-- Side-Profile Visor & Expressive L-Eye -->
-            <rect x="11.8" y="18.2" width="7.4" height="7.2" rx="3.6" stroke="#1E808E" stroke-width="1.4" />
+            <rect x="11.8" y="18.2" width="7.4" height="7.2" rx="3.6" stroke="#FFFFFF" stroke-width="1.4" />
             <g transform="translate(14.87, 21.80) scale(0.58, 0.58) translate(-28.2, -28.5)">
-              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#F3F5F7" stroke-width="2.2" />
+              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
             </g>
           </g>
         `;
@@ -15175,32 +15279,32 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <g data-companion-animal="butterfly" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <!-- Swallowtail Wings anchored strictly to outer thorax walls (x=26.2 and x=37.8) -->
             <g class="bot-wing-butterfly">
-              <path d="M 26.2 21.5 C 15.5 9.5, 4.0 13.0, 6.0 24.0 C 7.0 28.8, 15.5 29.5, 26.8 27.5" stroke="#529AA6" stroke-width="1.6" />
-              <path d="M 26.8 27.8 C 14.5 29.0, 7.2 35.0, 11.0 42.0 C 13.0 45.2, 16.2 46.8, 17.5 43.8 C 19.5 40.5, 23.2 35.8, 27.2 32.0" stroke="#529AA6" stroke-width="1.6" />
-              <circle cx="12.0" cy="20.2" r="2.1" stroke="#1E808E" stroke-width="1.35" />
-              <circle cx="14.0" cy="36.0" r="1.6" stroke="#1E808E" stroke-width="1.25" />
-              <path d="M 37.8 21.5 C 48.5 9.5, 60.0 13.0, 58.0 24.0 C 57.0 28.8, 48.5 29.5, 37.2 27.5" stroke="#529AA6" stroke-width="1.6" />
-              <path d="M 37.2 27.8 C 49.5 29.0, 56.8 35.0, 53.0 42.0 C 51.0 45.2, 47.8 46.8, 46.5 43.8 C 44.5 40.5, 40.8 35.8, 36.8 32.0" stroke="#529AA6" stroke-width="1.6" />
-              <circle cx="52.0" cy="20.2" r="2.1" stroke="#1E808E" stroke-width="1.35" />
-              <circle cx="50.0" cy="36.0" r="1.6" stroke="#1E808E" stroke-width="1.25" />
+              <path d="M 26.2 21.5 C 15.5 9.5, 4.0 13.0, 6.0 24.0 C 7.0 28.8, 15.5 29.5, 26.8 27.5" stroke="#B8B8B8" stroke-width="1.6" />
+              <path d="M 26.8 27.8 C 14.5 29.0, 7.2 35.0, 11.0 42.0 C 13.0 45.2, 16.2 46.8, 17.5 43.8 C 19.5 40.5, 23.2 35.8, 27.2 32.0" stroke="#B8B8B8" stroke-width="1.6" />
+              <circle cx="12.0" cy="20.2" r="2.1" stroke="#FFFFFF" stroke-width="1.35" />
+              <circle cx="14.0" cy="36.0" r="1.6" stroke="#FFFFFF" stroke-width="1.25" />
+              <path d="M 37.8 21.5 C 48.5 9.5, 60.0 13.0, 58.0 24.0 C 57.0 28.8, 48.5 29.5, 37.2 27.5" stroke="#B8B8B8" stroke-width="1.6" />
+              <path d="M 37.2 27.8 C 49.5 29.0, 56.8 35.0, 53.0 42.0 C 51.0 45.2, 47.8 46.8, 46.5 43.8 C 44.5 40.5, 40.8 35.8, 36.8 32.0" stroke="#B8B8B8" stroke-width="1.6" />
+              <circle cx="52.0" cy="20.2" r="2.1" stroke="#FFFFFF" stroke-width="1.35" />
+              <circle cx="50.0" cy="36.0" r="1.6" stroke="#FFFFFF" stroke-width="1.25" />
             </g>
             <!-- Curled Feelers & Tips -->
-            <path d="M 29.5 11.4 C 27.5 6.8, 23.8 5.4, 22.8 7.0" stroke="#529AA6" stroke-width="1.55" />
-            <path d="M 34.5 11.4 C 36.5 6.8, 40.2 5.4, 41.2 7.0" stroke="#529AA6" stroke-width="1.55" />
-            <circle cx="22.2" cy="7.8" r="1.5" stroke="#1E808E" stroke-width="1.4" />
-            <circle cx="41.8" cy="7.8" r="1.5" stroke="#1E808E" stroke-width="1.4" />
+            <path d="M 29.5 11.4 C 27.5 6.8, 23.8 5.4, 22.8 7.0" stroke="#B8B8B8" stroke-width="1.55" />
+            <path d="M 34.5 11.4 C 36.5 6.8, 40.2 5.4, 41.2 7.0" stroke="#B8B8B8" stroke-width="1.55" />
+            <circle cx="22.2" cy="7.8" r="1.5" stroke="#FFFFFF" stroke-width="1.4" />
+            <circle cx="41.8" cy="7.8" r="1.5" stroke="#FFFFFF" stroke-width="1.4" />
             <!-- Slender Center Body -->
             <path
               d="M 26.00 18.00 C 26.00 12.80, 28.60 11.20, 32.00 11.20 C 35.40 11.20, 38.00 12.80, 38.00 18.00 C 38.00 20.50, 36.00 22.00, 36.50 24.50 C 37.20 28.50, 36.20 34.50, 34.50 39.50 C 33.80 41.20, 33.00 42.20, 32.00 42.20 C 31.00 42.20, 30.20 41.20, 29.50 39.50 C 27.80 34.50, 26.80 28.50, 27.50 24.50 C 28.00 22.00, 26.00 20.50, 26.00 18.00 Z"
-              stroke="#1E808E"
+              stroke="#FFFFFF"
               stroke-width="1.7"
             />
-            <rect x="27.2" y="13.6" width="9.6" height="7.0" rx="3.5" stroke="#529AA6" stroke-width="1.35" />
+            <rect x="27.2" y="13.6" width="9.6" height="7.0" rx="3.5" stroke="#B8B8B8" stroke-width="1.35" />
             <g transform="translate(29.75, 17.10) scale(0.62, 0.54) translate(-28.2, -28.5)">
-              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#F3F5F7" stroke-width="2.2" />
+              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
             </g>
             <g transform="translate(34.25, 17.10) scale(0.62, 0.54) translate(-36.6, -28.5)">
-              <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#F3F5F7" stroke-width="2.2" />
+              <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
             </g>
           </g>
         `;
@@ -15211,27 +15315,27 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <g data-companion-animal="bee" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <!-- Forewings anchored cleanly outside the torso walls (x=16.5 and x=47.5) -->
             <g class="bot-wing-bee">
-              <path d="M 16.6 22.0 C 8.5 16.5, 2.5 19.5, 4.2 25.0 C 5.8 29.5, 12.2 28.5, 16.5 26.2" stroke="#529AA6" stroke-width="1.55" />
-              <path d="M 47.4 22.0 C 55.5 16.5, 61.5 19.5, 59.8 25.0 C 58.2 29.5, 51.8 28.5, 47.5 26.2" stroke="#529AA6" stroke-width="1.55" />
+              <path d="M 16.6 22.0 C 8.5 16.5, 2.5 19.5, 4.2 25.0 C 5.8 29.5, 12.2 28.5, 16.5 26.2" stroke="#B8B8B8" stroke-width="1.55" />
+              <path d="M 47.4 22.0 C 55.5 16.5, 61.5 19.5, 59.8 25.0 C 58.2 29.5, 51.8 28.5, 47.5 26.2" stroke="#B8B8B8" stroke-width="1.55" />
             </g>
             <!-- Stinger anchored strictly to lower abdomen rim (y=42.0) -->
-            <path d="M 29.2 42.0 L 32.0 48.0 L 34.8 42.0" stroke="#1E808E" stroke-width="1.55" />
+            <path d="M 29.2 42.0 L 32.0 48.0 L 34.8 42.0" stroke="#FFFFFF" stroke-width="1.55" />
             <!-- Antennae -->
-            <path d="M 27.0 15.0 Q 24.0 8.2 19.8 8.2" stroke="#529AA6" stroke-width="1.6" />
-            <path d="M 37.0 15.0 Q 40.0 8.2 44.2 8.2" stroke="#529AA6" stroke-width="1.6" />
+            <path d="M 27.0 15.0 Q 24.0 8.2 19.8 8.2" stroke="#B8B8B8" stroke-width="1.6" />
+            <path d="M 37.0 15.0 Q 40.0 8.2 44.2 8.2" stroke="#B8B8B8" stroke-width="1.6" />
             <!-- Rounded Bee Torso -->
             <path
               d="M 16.50 24.00 C 16.50 17.50, 22.50 15.00, 32.00 15.00 C 41.50 15.00, 47.50 17.50, 47.50 24.00 C 47.50 27.00, 47.50 30.00, 47.50 33.00 C 47.50 39.50, 41.50 42.00, 36.50 42.00 C 35.00 42.00, 33.50 42.00, 32.00 42.00 C 30.50 42.00, 29.00 42.00, 27.50 42.00 C 22.50 42.00, 16.50 39.50, 16.50 33.00 C 16.50 30.00, 16.50 27.00, 16.50 24.00 Z"
-              stroke="#1E808E"
+              stroke="#FFFFFF"
               stroke-width="1.7"
             />
             <!-- Dual Honeybee Stripes cleanly bounded inside torso -->
-            <path d="M 17.2 35.8 H 46.8" stroke="#529AA6" stroke-width="1.6" />
-            <path d="M 19.2 39.0 H 44.8" stroke="#529AA6" stroke-width="1.6" />
+            <path d="M 17.2 35.8 H 46.8" stroke="#B8B8B8" stroke-width="1.6" />
+            <path d="M 19.2 39.0 H 44.8" stroke="#B8B8B8" stroke-width="1.6" />
             <!-- Visor & Eyes -->
-            <rect x="20.5" y="19.5" width="23" height="13.5" rx="6.75" stroke="#529AA6" stroke-width="1.4" />
-            <path class="bot-eye" d="M 26.8 23.8 V 29.8 H 29.6" stroke="#F3F5F7" stroke-width="2.2" />
-            <path class="bot-eye" d="M 35.2 23.8 V 29.8 H 38.0" stroke="#F3F5F7" stroke-width="2.2" />
+            <rect x="20.5" y="19.5" width="23" height="13.5" rx="6.75" stroke="#B8B8B8" stroke-width="1.4" />
+            <path class="bot-eye" d="M 26.8 23.8 V 29.8 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
+            <path class="bot-eye" d="M 35.2 23.8 V 29.8 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
           </g>
         `;
       }
@@ -15241,23 +15345,23 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <!-- Sculpted Owl Silhouette with Ear Tufts -->
           <path
             d="M 16.00 24.00 L 14.50 13.50 L 21.50 15.80 C 24.80 14.50, 39.20 14.50, 42.50 15.80 L 49.50 13.50 L 48.00 24.00 C 48.00 28.00, 48.00 32.00, 48.00 34.00 C 48.00 40.20, 42.00 42.80, 32.00 42.80 C 22.00 42.80, 16.00 40.20, 16.00 34.00 Z"
-            stroke="#529AA6"
+            stroke="#FFFFFF"
             stroke-width="1.7"
           />
           <!-- Folded Side-Wing Feather Contours -->
-          <path d="M 16.2 27.5 C 18.8 31.5, 19.2 36.8, 18.2 40.5" stroke="#529AA6" stroke-width="1.35" opacity="0.78" />
-          <path d="M 47.8 27.5 C 45.2 31.5, 44.8 36.8, 45.8 40.5" stroke="#529AA6" stroke-width="1.35" opacity="0.78" />
+          <path d="M 16.2 27.5 C 18.8 31.5, 19.2 36.8, 18.2 40.5" stroke="#B8B8B8" stroke-width="1.35" opacity="0.78" />
+          <path d="M 47.8 27.5 C 45.2 31.5, 44.8 36.8, 45.8 40.5" stroke="#B8B8B8" stroke-width="1.35" opacity="0.78" />
           <!-- Visor placed cleanly above beak so borders never intersect -->
-          <rect x="19.5" y="19.5" width="25" height="14.2" rx="7.1" stroke="#1E808E" stroke-width="1.5" />
+          <rect x="19.5" y="19.5" width="25" height="14.2" rx="7.1" stroke="#B8B8B8" stroke-width="1.5" />
           <!-- Diamond Owl Beak below visor rim -->
-          <polygon points="29.5,35.2 34.5,35.2 32.0,40.4" stroke="#529AA6" stroke-width="1.5" />
+          <polygon points="29.5,35.2 34.5,35.2 32.0,40.4" stroke="#B8B8B8" stroke-width="1.5" />
           <!-- Perched Talons -->
-          <path d="M 26.5 42.8 V 45.2 M 24.8 44.8 H 28.2 M 37.5 42.8 V 45.2 M 35.8 44.8 H 39.2" stroke="#1E808E" stroke-width="1.45" />
+          <path d="M 26.5 42.8 V 45.2 M 24.8 44.8 H 28.2 M 37.5 42.8 V 45.2 M 35.8 44.8 H 39.2" stroke="#FFFFFF" stroke-width="1.45" />
           <g transform="translate(27.20, 26.60) scale(1, 0.88) translate(-28.2, -28.5)">
-            <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#F3F5F7" stroke-width="2.2" />
+            <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
           </g>
           <g transform="translate(36.80, 26.60) scale(1, 0.88) translate(-36.6, -28.5)">
-            <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#F3F5F7" stroke-width="2.2" />
+            <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
           </g>
         </g>
       `;
@@ -15834,56 +15938,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       `;
     }
 
-    function syncTimelineAmbientBackdrop(force = false) {
-      const sceneKey = resolveTimelineHorizonSceneKey(state.compartmentFilter || 'all');
-      const activeTab = state.activeTab || 'timeline';
-
-      const calBackdrop = document.getElementById('calendar-ambient-backdrop');
-      if (calBackdrop) {
-        const showCal = activeTab !== 'profile';
-        calBackdrop.classList.toggle('hidden', !showCal);
-        if (showCal && (force || calBackdrop.dataset.sceneKey !== sceneKey)) {
-          calBackdrop.dataset.sceneKey = sceneKey;
-          calBackdrop.innerHTML = getCalendarSilhouetteSceneSvg(sceneKey);
+    function syncTimelineAmbientBackdrop() {
+      ['calendar-ambient-backdrop', 'timeline-ambient-backdrop', 'horizon-ambient-backdrop'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = '';
+          el.classList.add('hidden');
         }
-      }
-
-      const tlBackdrop = document.getElementById('timeline-ambient-backdrop');
-      if (tlBackdrop) {
-        let backdropKey = `timeline:${sceneKey}`;
-        let backdropHtml = '';
-        if (activeTab === 'timeline' && state.timelineViewMode !== 'projects') {
-          backdropKey = `timeline:${sceneKey}`;
-          backdropHtml = getTimelineSilhouetteSceneSvg(sceneKey);
-        } else if (activeTab === 'timeline' && state.timelineViewMode === 'projects') {
-          backdropKey = `projects:${sceneKey}`;
-          backdropHtml = getAppViewAmbientSceneSvg('projects', sceneKey);
-        } else if (activeTab === 'inbox') {
-          backdropKey = `inbox:${sceneKey}`;
-          backdropHtml = getAppViewAmbientSceneSvg('inbox', sceneKey);
-        } else if (activeTab === 'habit') {
-          backdropKey = `habit:${sceneKey}`;
-          backdropHtml = getAppViewAmbientSceneSvg('habit', sceneKey);
-        } else if (activeTab === 'journal') {
-          backdropKey = `journal:${sceneKey}`;
-          backdropHtml = getAppViewAmbientSceneSvg('journal', sceneKey);
-        } else if (activeTab === 'profile') {
-          backdropKey = `profile:${sceneKey}`;
-          backdropHtml = getAppViewAmbientSceneSvg('profile', sceneKey);
-        }
-
-        tlBackdrop.classList.remove('hidden');
-        if (force || tlBackdrop.dataset.sceneKey !== backdropKey) {
-          tlBackdrop.dataset.sceneKey = backdropKey;
-          tlBackdrop.innerHTML = backdropHtml;
-        }
-      }
-
-      const horizonAmbientBackdrop = document.getElementById('horizon-ambient-backdrop');
-      if (horizonAmbientBackdrop && (force || horizonAmbientBackdrop.dataset.sceneKey !== `horizon:${sceneKey}`)) {
-        horizonAmbientBackdrop.dataset.sceneKey = `horizon:${sceneKey}`;
-        horizonAmbientBackdrop.innerHTML = getAppViewAmbientSceneSvg('horizon', sceneKey);
-      }
+      });
       window.syncMascotPhaseFromContext?.();
     }
 
@@ -16026,7 +16088,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                           <button
                             type="button"
                             onclick="dismissQueueTask(${q.id})"
-                            class="tactile-btn p-1 rounded-lg text-mutedtext hover:text-red-400 hover:bg-pillbg transition"
+                            class="tactile-btn p-1 rounded-lg text-mutedtext hover:text-primarytext hover:bg-pillbg transition"
                             title="Dismiss task"
                           >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -16137,7 +16199,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       const projectById = new Map((state.projects || []).map((p) => [p.id, p]));
       const habitById = new Map((state.habits || []).map((h) => [String(h.id), h]));
-      const accentHex = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.teal).hex;
+      const accentHex = getActiveAccentPalette().hex;
       const mutedDashBg = `repeating-linear-gradient(to bottom, rgb(var(--color-mutedtext) / 0.42) 0px, rgb(var(--color-mutedtext) / 0.42) 5px, transparent 5px, transparent 10px)`;
 
       // Live "Now" lead-in if viewing today before the first scheduled block
@@ -16445,7 +16507,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   }
                   ${
                     task.scheduleBatch
-                      ? `<span class="inline-flex items-center gap-1 font-semibold" style="color:${(window.TaskBatchSwipeLogic?.BATCH_META_BY_KEY?.[task.scheduleBatch]?.hex) || '#F28B82'};"><span>·</span><span>${escapeHtml((window.TaskBatchSwipeLogic?.BATCH_META_BY_KEY?.[task.scheduleBatch]?.shortLabel || task.scheduleBatch) + ' batch')}</span></span>`
+                      ? `<span class="inline-flex items-center gap-1 font-semibold" style="color:${(window.TaskBatchSwipeLogic?.BATCH_META_BY_KEY?.[task.scheduleBatch]?.hex) || '#FFFFFF'};"><span>·</span><span>${escapeHtml((window.TaskBatchSwipeLogic?.BATCH_META_BY_KEY?.[task.scheduleBatch]?.shortLabel || task.scheduleBatch) + ' batch')}</span></span>`
                       : ''
                   }
                   ${typeof buildTaskLocationVerifyBadgeHtml === 'function' ? buildTaskLocationVerifyBadgeHtml(task, taskDone) : ''}
@@ -16622,13 +16684,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           closeAllFabMenus({ silent: true });
         }
         fab.classList.remove('bg-coral', 'text-onaccent');
-        fab.classList.add('bg-[#DC2626]', 'text-white');
+        fab.classList.add('bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
         fab.style.transform = isOver ? 'scale(1.16)' : 'scale(1.04)';
         plusIcon.classList.add('hidden');
         trashIcon.classList.remove('hidden');
       } else {
         fab.classList.add('bg-coral', 'text-onaccent');
-        fab.classList.remove('bg-[#DC2626]', 'text-white');
+        fab.classList.remove('bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
         fab.style.transform = '';
         plusIcon.classList.remove('hidden');
         trashIcon.classList.add('hidden');
@@ -18710,7 +18772,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <button
                 type="button"
                 onclick="removeProjectModalCheckpoint(${idx})"
-                class="tactile-btn p-1.5 rounded-lg text-mutedtext hover:text-red-400 hover:bg-pillbg transition flex-shrink-0"
+                class="tactile-btn p-1.5 rounded-lg text-mutedtext hover:text-primarytext hover:bg-pillbg transition flex-shrink-0"
                 title="Remove checkpoint"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -22605,8 +22667,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const accentHex =
           (typeof getComputedStyle === 'function' &&
             getComputedStyle(document.documentElement).getPropertyValue('--color-accent-hex').trim()) ||
-          '#F28B82';
-        const palette = [accentHex, CAPSULE_COLORS.secondary1.hex, CAPSULE_COLORS.secondary2.hex, '#F5F5F7', '#A1A1AA'];
+          '#FFFFFF';
+        const palette = [accentHex, CAPSULE_COLORS.secondary1.hex, CAPSULE_COLORS.secondary2.hex, '#FFFFFF', '#A3A3A3'];
         const count = 34;
 
         for (let i = 0; i < count; i++) {
@@ -24043,7 +24105,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const isConfirming = state.pendingDeleteHabitId !== null && String(state.pendingDeleteHabitId) === String(habit.id);
       if (isConfirming) {
         return `
-          <div class="rounded-2xl bg-cardbg border border-red-500/45 p-3.5 space-y-2.5">
+          <div class="rounded-2xl bg-cardbg border border-primarytext/45 p-3.5 space-y-2.5">
             <p class="text-xs font-semibold text-primarytext">Delete "${escapeHtml(habit.title)}"?</p>
             <p class="text-[11px] text-secondarytext leading-snug">This removes the habit and its punch history. Any linked timeline tasks will remain unlinked.</p>
             <div class="flex items-center gap-2 pt-0.5">
@@ -24057,7 +24119,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <button
                 type="button"
                 onclick="confirmDeleteHabit(${habit.id})"
-                class="tactile-btn min-h-[38px] flex-1 py-2 px-3 rounded-xl bg-red-500 text-white text-xs font-semibold hover:bg-red-600 transition"
+                class="tactile-btn min-h-[38px] flex-1 py-2 px-3 rounded-xl bg-coral text-onaccent text-xs font-semibold hover:opacity-90 transition"
               >
                 Confirm Delete
               </button>
@@ -24069,7 +24131,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         <button
           type="button"
           onclick="requestDeleteHabit(${habit.id})"
-          class="tactile-btn min-h-[42px] w-full py-2.5 px-3.5 rounded-2xl bg-cardbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 flex items-center justify-center gap-2 transition"
+          class="tactile-btn min-h-[42px] w-full py-2.5 px-3.5 rounded-2xl bg-cardbg border border-borderline hover:border-primarytext text-xs font-semibold text-secondarytext hover:text-primarytext flex items-center justify-center gap-2 transition"
         >
           <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -24399,9 +24461,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Anger',
         faceMood: 'low',
         colorKey: 'coral',
-        hex: '#F2A39A',
-        midHex: '#F6B9B2',
-        outerHex: '#F9CFCB',
+        hex: '#CFCFCF',
+        midHex: '#DFDFDF',
+        outerHex: '#EDEDED',
         valence: -1,
         branches: [
           { mid: 'Hurt', outer: ['Embarrassed', 'Devastated'] },
@@ -24419,9 +24481,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Disgust',
         faceMood: 'low',
         colorKey: 'plum',
-        hex: '#CBBBF0',
-        midHex: '#D8CCF5',
-        outerHex: '#E5DDF9',
+        hex: '#BDBDBD',
+        midHex: '#CFCFCF',
+        outerHex: '#E0E0E0',
         valence: -1,
         branches: [
           { mid: 'Disapproval', outer: ['Judgmental', 'Loathing'] },
@@ -24435,9 +24497,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Sad',
         faceMood: 'low',
         colorKey: 'sky',
-        hex: '#B6DCF7',
-        midHex: '#C9E5FA',
-        outerHex: '#DCEFFC',
+        hex: '#D8D8D8',
+        midHex: '#E5E5E5',
+        outerHex: '#F2F2F2',
         valence: -1,
         branches: [
           { mid: 'Guilty', outer: ['Remorseful', 'Ashamed'] },
@@ -24453,9 +24515,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Happy',
         faceMood: 'happy',
         colorKey: 'rose',
-        hex: '#F6C5D5',
-        midHex: '#F9D6E1',
-        outerHex: '#FCE6ED',
+        hex: '#FFFFFF',
+        midHex: '#F2F2F2',
+        outerHex: '#E6E6E6',
         valence: 1,
         branches: [
           { mid: 'Joyful', outer: ['Liberated', 'Ecstatic'] },
@@ -24473,9 +24535,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Surprise',
         faceMood: 'happy',
         colorKey: 'lime',
-        hex: '#C4EBB8',
-        midHex: '#D5F1CC',
-        outerHex: '#E5F7DF',
+        hex: '#E6E6E6',
+        midHex: '#EFEFEF',
+        outerHex: '#F8F8F8',
         valence: 0.6,
         branches: [
           { mid: 'Startled', outer: ['Shocked', 'Dismayed'] },
@@ -24489,9 +24551,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         label: 'Fear',
         faceMood: 'neutral',
         colorKey: 'amber',
-        hex: '#F3DAB0',
-        midHex: '#F7E4C4',
-        outerHex: '#FAF0DC',
+        hex: '#C4C4C4',
+        midHex: '#D6D6D6',
+        outerHex: '#E8E8E8',
         valence: -0.6,
         branches: [
           { mid: 'Scared', outer: ['Terrified', 'Frightened'] },
@@ -24515,24 +24577,24 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     ];
 
     const CLARITY_METER_LEVELS = [
-      { level: 0, pct: 0, label: 'Foggy', color: '#7A90A6' },
-      { level: 1, pct: 17, label: 'Clouded', color: '#7A90A6' },
-      { level: 2, pct: 33, label: 'Hazy', color: '#729CB8' },
-      { level: 3, pct: 50, label: 'Clear', color: '#69A7C9' },
-      { level: 4, pct: 67, label: 'Focused', color: '#5EB0C7' },
-      { level: 5, pct: 83, label: 'Sharp', color: '#55B8C4' },
-      { level: 6, pct: 100, label: 'Laser Sharp', color: '#4EC9B0' },
+      { level: 0, pct: 0, label: 'Foggy', color: '#525252' },
+      { level: 1, pct: 17, label: 'Clouded', color: '#6E6E6E' },
+      { level: 2, pct: 33, label: 'Hazy', color: '#8A8A8A' },
+      { level: 3, pct: 50, label: 'Clear', color: '#A6A6A6' },
+      { level: 4, pct: 67, label: 'Focused', color: '#C4C4C4' },
+      { level: 5, pct: 83, label: 'Sharp', color: '#E2E2E2' },
+      { level: 6, pct: 100, label: 'Laser Sharp', color: '#FFFFFF' },
     ];
 
-    const CLARITY_CELL_COLORS = ['#7A90A6', '#729CB8', '#69A7C9', '#5EB0C7', '#55B8C4', '#4EC9B0'];
+    const CLARITY_CELL_COLORS = ['#525252', '#737373', '#949494', '#B5B5B5', '#D9D9D9', '#FFFFFF'];
 
     const STRESS_METER_LEVELS = [
-      { level: 1, pct: 0, label: 'Relaxed', color: '#5AB96A' },
-      { level: 2, pct: 20, label: 'Calm', color: '#91C85A' },
-      { level: 3, pct: 40, label: 'Mild', color: '#E2C94E' },
-      { level: 4, pct: 60, label: 'Moderate', color: '#E49844' },
-      { level: 5, pct: 80, label: 'High', color: '#DE6255' },
-      { level: 6, pct: 100, label: 'Overwhelmed', color: '#B63B3B' },
+      { level: 1, pct: 0, label: 'Relaxed', color: '#525252' },
+      { level: 2, pct: 20, label: 'Calm', color: '#737373' },
+      { level: 3, pct: 40, label: 'Mild', color: '#969696' },
+      { level: 4, pct: 60, label: 'Moderate', color: '#B8B8B8' },
+      { level: 5, pct: 80, label: 'High', color: '#DCDCDC' },
+      { level: 6, pct: 100, label: 'Overwhelmed', color: '#FFFFFF' },
     ];
 
     let emotionCloudClipSeq = 0;
@@ -24543,14 +24605,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
     function getEmotionCloudSvg(coreKey, size = 36) {
       const s = Number(size) || 36;
-      const stroke = 'rgba(24,24,27,0.58)';
-      const face = '#1F2124';
+      const stroke = 'rgba(0,0,0,0.68)';
+      const face = '#0A0A0A';
 
       if (coreKey === 'sad') {
-        // Teardrop raincloud puff (ice blue)
         return `
           <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-            <path d="M32 7C24 7 19 16 14 25C9 34 10 49 20 55C26 58 38 58 44 55C54 49 55 34 50 25C45 16 40 7 32 7Z" fill="#B6DCF7" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M32 7C24 7 19 16 14 25C9 34 10 49 20 55C26 58 38 58 44 55C54 49 55 34 50 25C45 16 40 7 32 7Z" fill="#D8D8D8" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
             <circle cx="25.5" cy="36.5" r="2.1" fill="${face}"/>
             <circle cx="38.5" cy="36.5" r="2.1" fill="${face}"/>
             <path d="M24.5 45.2Q27 42.8 29.5 45.2Q32 42.8 34.5 45.2Q37 42.8 39.5 45.2" stroke="${face}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -24558,10 +24619,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         `;
       }
       if (coreKey === 'disgust') {
-        // Droopy crescent cloud (soft lavender)
         return `
           <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-            <path d="M32 13C17 13 8 24 8 38C8 46 13 52 19 52C23.5 52 26.5 48.5 32 48.5C37.5 48.5 40.5 52 45 52C51 52 56 46 56 38C56 24 47 13 32 13Z" fill="#CBBBF0" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M32 13C17 13 8 24 8 38C8 46 13 52 19 52C23.5 52 26.5 48.5 32 48.5C37.5 48.5 40.5 52 45 52C51 52 56 46 56 38C56 24 47 13 32 13Z" fill="#BDBDBD" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M22.5 29.5L27.5 32" stroke="${face}" stroke-width="2.1" stroke-linecap="round"/>
             <path d="M41.5 29.5L36.5 32" stroke="${face}" stroke-width="2.1" stroke-linecap="round"/>
             <path d="M26.5 40.5Q32 35.5 37.5 40.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round"/>
@@ -24569,10 +24629,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         `;
       }
       if (coreKey === 'fear') {
-        // Scalloped billowing cloud (warm cream)
         return `
           <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-            <path d="M32 11C21 11 15 19 14 28C9 31 7 38 10 44C13 50 19 52 24 50C27 52.5 37 52.5 40 50C45 52 51 50 54 44C57 38 55 31 50 28C49 19 43 11 32 11Z" fill="#F3DAB0" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M32 11C21 11 15 19 14 28C9 31 7 38 10 44C13 50 19 52 24 50C27 52.5 37 52.5 40 50C45 52 51 50 54 44C57 38 55 31 50 28C49 19 43 11 32 11Z" fill="#C8C8C8" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
             <circle cx="25.5" cy="31" r="2.2" fill="${face}"/>
             <circle cx="38.5" cy="31" r="2.2" fill="${face}"/>
             <path d="M28.5 39.5H35.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round"/>
@@ -24580,12 +24639,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         `;
       }
       if (coreKey === 'happy') {
-        // Twin-lobed fluffy cloud (blush pink with rosy cheeks)
         return `
           <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-            <path d="M23 12C14 12 8 19 8 29C8 39 14 52 24 52C28 52 30.5 50 32 48.5C33.5 50 36 52 40 52C50 52 56 39 56 29C56 19 50 12 41 12C36.5 12 33.5 14 32 16C30.5 14 27.5 12 23 12Z" fill="#F6C5D5" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
-            <ellipse cx="19.5" cy="35" rx="4.2" ry="2.6" fill="#E991AE" opacity="0.72"/>
-            <ellipse cx="44.5" cy="35" rx="4.2" ry="2.6" fill="#E991AE" opacity="0.72"/>
+            <path d="M23 12C14 12 8 19 8 29C8 39 14 52 24 52C28 52 30.5 50 32 48.5C33.5 50 36 52 40 52C50 52 56 39 56 29C56 19 50 12 41 12C36.5 12 33.5 14 32 16C30.5 14 27.5 12 23 12Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="19.5" cy="35" rx="4.2" ry="2.6" fill="#CCCCCC" opacity="0.72"/>
+            <ellipse cx="44.5" cy="35" rx="4.2" ry="2.6" fill="#CCCCCC" opacity="0.72"/>
             <path d="M21 29.5Q24 25.5 27 29.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M37 29.5Q40 25.5 43 29.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M27.5 35.5Q32 40.5 36.5 35.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round"/>
@@ -24593,22 +24651,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         `;
       }
       if (coreKey === 'surprise') {
-        // Heart-bean bouncy puff (soft mint)
         return `
           <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-            <path d="M22 10C12 10 7 20 9 31C11 43 22 55 32 55C42 55 53 43 55 31C57 20 52 10 42 10C37 10 34 13.5 32 16.5C30 13.5 27 10 22 10Z" fill="#C4EBB8" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
-            <ellipse cx="19" cy="33.5" rx="3.8" ry="2.3" fill="#92D182" opacity="0.7"/>
-            <ellipse cx="45" cy="33.5" rx="3.8" ry="2.3" fill="#92D182" opacity="0.7"/>
+            <path d="M22 10C12 10 7 20 9 31C11 43 22 55 32 55C42 55 53 43 55 31C57 20 52 10 42 10C37 10 34 13.5 32 16.5C30 13.5 27 10 22 10Z" fill="#EAEAEA" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="19" cy="33.5" rx="3.8" ry="2.3" fill="#BDBDBD" opacity="0.7"/>
+            <ellipse cx="45" cy="33.5" rx="3.8" ry="2.3" fill="#BDBDBD" opacity="0.7"/>
             <path d="M21.5 24.5L26 27.5L21.5 30.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M42.5 24.5L38 27.5L42.5 30.5" stroke="${face}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M25.5 34.5Q32 41.5 38.5 34.5" stroke="${face}" stroke-width="2.3" stroke-linecap="round"/>
           </svg>
         `;
       }
-      // anger: puffy storm cloud (soft coral red)
       return `
         <svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" class="flex-shrink-0" aria-hidden="true">
-          <path d="M18 15C13 17 10 22 11 28C7 31 6 38 9 44C12 49 18 52 24 51C28 53.5 36 53.5 40 51C46 52 52 49 55 44C58 38 57 31 53 28C54 22 51 17 46 15C42 13 38 14 35 17C33.5 13 30.5 13 29 17C26 14 22 13 18 15Z" fill="#F2A39A" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M18 15C13 17 10 22 11 28C7 31 6 38 9 44C12 49 18 52 24 51C28 53.5 36 53.5 40 51C46 52 52 49 55 44C58 38 57 31 53 28C54 22 51 17 46 15C42 13 38 14 35 17C33.5 13 30.5 13 29 17C26 14 22 13 18 15Z" fill="#CFCFCF" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M20.5 29L28 32.5" stroke="${face}" stroke-width="2.3" stroke-linecap="round"/>
           <path d="M43.5 29L36 32.5" stroke="${face}" stroke-width="2.3" stroke-linecap="round"/>
           <circle cx="25" cy="34.5" r="2" fill="${face}"/>
@@ -25249,7 +25305,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const isLight = (THEMES[state.themeId]?.mode || 'dark') === 'light';
       const neutralShades = getHarmonyTonalScale(CAPSULE_COLORS.secondary3.hex, 4, isLight);
       const accentHex = getActiveAccentPalette(state.themeId, state.accentKey).hex;
-      const dangerHex = isLight ? '#B93636' : '#E06C6C';
+      const dangerHex = isLight ? '#262626' : '#FFFFFF';
       const stressShades = [neutralShades[0], neutralShades[1], neutralShades[2], neutralShades[3], accentHex, dangerHex];
       const activeStressColor = level >= 5 ? stressShades[level - 1] : 'rgb(var(--color-secondarytext))';
       const pointerLeftPct = ((level - 0.5) / 6) * 100;
@@ -27031,19 +27087,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     const STICKY_NOTE_COLORS = {
-      secondary1: { label: 'Deep Teal', hex: '#114F65' },
-      secondary2: { label: 'Soft Teal', hex: '#529AA6' },
-      secondary3: { label: 'Slate Navy', hex: '#34556C' },
-      coral: { label: 'Wisdom Teal', hex: '#1E808E' },
-      terracotta: { label: 'Deep Teal', hex: '#114F65' },
-      amber: { label: 'Soft Teal', hex: '#529AA6' },
-      lime: { label: 'Slate Navy', hex: '#34556C' },
-      emerald: { label: 'Wisdom Navy', hex: '#052B47' },
-      teal: { label: 'Mist Slate', hex: '#7A99A6' },
-      sky: { label: 'Mist Slate', hex: '#7A99A6' },
-      indigo: { label: 'Deep Teal', hex: '#114F65' },
-      plum: { label: 'Wisdom Navy', hex: '#052B47' },
-      rose: { label: 'Soft Teal', hex: '#529AA6' },
+      secondary1: { label: 'Silver', hex: '#D4D4D4' },
+      secondary2: { label: 'Ash', hex: '#9E9E9E' },
+      secondary3: { label: 'Graphite', hex: '#5C5C5C' },
+      coral: { label: 'Pure White', hex: '#FFFFFF' },
+      terracotta: { label: 'Silver', hex: '#D4D4D4' },
+      amber: { label: 'Ash', hex: '#9E9E9E' },
+      lime: { label: 'Graphite', hex: '#5C5C5C' },
+      emerald: { label: 'Charcoal', hex: '#333333' },
+      teal: { label: 'Mist Gray', hex: '#B8B8B8' },
+      sky: { label: 'Mist Gray', hex: '#B8B8B8' },
+      indigo: { label: 'Silver', hex: '#D4D4D4' },
+      plum: { label: 'Charcoal', hex: '#333333' },
+      rose: { label: 'Ash', hex: '#9E9E9E' },
     };
 
     function getStickyNoteColor(colorKey) {
@@ -28504,7 +28560,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             data-graph-confirm-delete="${keyEsc}"
             data-graph-confirm-node-only="${keyEsc}"
             onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'node_only')"
-            class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-semibold whitespace-nowrap transition"
+            class="tactile-btn min-h-[34px] px-3 py-1 rounded-xl bg-coral hover:opacity-90 text-onaccent text-xs font-semibold whitespace-nowrap transition"
           >${directChildCount > 0 ? 'Delete node only' : 'Confirm Delete'}</button>
           ${
             directChildCount > 0
@@ -28512,7 +28568,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   type="button"
                   data-graph-confirm-cascade="${keyEsc}"
                   onclick="confirmDeleteGraphNodeByPath('${keyEsc}', 'cascade')"
-                  class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-red-500/50 hover:bg-red-500/15 text-xs font-semibold text-red-400 whitespace-nowrap transition"
+                  class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-xl bg-pillbg border border-primarytext/50 hover:bg-primarytext/10 text-xs font-semibold text-primarytext whitespace-nowrap transition"
                 >Delete all (${descendantCount + 1})</button>`
               : ''
           }
@@ -28536,7 +28592,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           onclick="requestGraphNodeDelete('${keyEsc}')"
           title="Delete ${escapeHtml(title)}"
           aria-label="Delete ${escapeHtml(title)}"
-          class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-red-500/50 text-xs font-semibold text-red-400 hover:text-red-300 inline-flex items-center gap-1 whitespace-nowrap transition"
+          class="tactile-btn min-h-[32px] px-2.5 py-1 rounded-xl bg-pillbg border border-borderline hover:border-primarytext/60 text-xs font-semibold text-secondarytext hover:text-primarytext inline-flex items-center gap-1 whitespace-nowrap transition"
         >
           <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           <span>Delete</span>
@@ -28600,7 +28656,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const bannerEl = document.getElementById('topic-detail-delete-banner');
       if (bannerEl) {
         if (isConfirmingDelete) {
-          bannerEl.className = 'bg-cardbg/95 border border-red-500/45 rounded-xl px-3.5 py-2.5 text-[11px] text-secondarytext leading-snug';
+          bannerEl.className = 'bg-cardbg/95 border border-primarytext/45 rounded-xl px-3.5 py-2.5 text-[11px] text-secondarytext leading-snug';
           bannerEl.innerHTML = directChildCount > 0
             ? `Remove only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong> (${isRootTopic ? `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} as top-level topics` : `keeps its ${directChildCount} sub-${directChildCount === 1 ? 'topic' : 'topics'} connected under the parent`}), or delete the whole branch?`
             : `Delete only <strong class="text-primarytext font-semibold">"${escapeHtml(nodeObj.title)}"</strong>?`;
@@ -29568,10 +29624,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (isDragging) {
         fab.classList.remove('bg-coral', 'text-onaccent');
-        fab.classList.add('bg-red-500', 'text-white');
+        fab.classList.add('bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
         fab.style.transform = isHoveringBin ? 'scale(1.22)' : 'scale(1.06)';
       } else {
-        fab.classList.remove('bg-red-500', 'text-white');
+        fab.classList.remove('bg-cardbg', 'text-primarytext', 'border', 'border-primarytext');
         fab.classList.add('bg-coral', 'text-onaccent');
         fab.style.transform = '';
       }
@@ -30235,56 +30291,56 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
         const BOOK_SPINE_THEMES = [
           {
-            bg: 'linear-gradient(90deg, #5d432c 0%, #7d5b3b 22%, #684a2f 78%, #47321f 100%)',
-            cartouche: '#6e1d24',
-            band: '#d4af7a',
-            text: '#f5e7ce',
-            sub: '#d7be96',
+            bg: 'linear-gradient(90deg, #121212 0%, #262626 22%, #1C1C1C 78%, #0A0A0A 100%)',
+            cartouche: '#000000',
+            band: '#E5E5E5',
+            text: '#FFFFFF',
+            sub: '#CCCCCC',
             height: 162,
             width: 50,
           },
           {
-            bg: 'linear-gradient(90deg, #163a4a 0%, #24576b 24%, #1b4556 76%, #0f2934 100%)',
-            cartouche: '#7b2328',
-            band: '#d6be8c',
-            text: '#eef5f7',
-            sub: '#b8d3de',
+            bg: 'linear-gradient(90deg, #1E1E1E 0%, #343434 24%, #282828 76%, #121212 100%)',
+            cartouche: '#0D0D0D',
+            band: '#CCCCCC',
+            text: '#FFFFFF',
+            sub: '#BDBDBD',
             height: 174,
             width: 52,
           },
           {
-            bg: 'linear-gradient(90deg, #433223 0%, #5b4530 25%, #4b3827 75%, #2f2318 100%)',
-            cartouche: '#2d2116',
-            band: '#bfa074',
-            text: '#eadac0',
-            sub: '#c1ab89',
+            bg: 'linear-gradient(90deg, #0D0D0D 0%, #202020 25%, #161616 75%, #050505 100%)',
+            cartouche: '#000000',
+            band: '#B8B8B8',
+            text: '#F5F5F5',
+            sub: '#B0B0B0',
             height: 156,
             width: 46,
           },
           {
-            bg: 'linear-gradient(90deg, #7c5627 0%, #9d7137 22%, #865e2b 78%, #5e411c 100%)',
-            cartouche: '#523716',
-            band: '#ebd09e',
-            text: '#fcf3e1',
-            sub: '#e5ce9f',
+            bg: 'linear-gradient(90deg, #2A2A2A 0%, #444444 22%, #333333 78%, #1C1C1C 100%)',
+            cartouche: '#141414',
+            band: '#FFFFFF',
+            text: '#FFFFFF',
+            sub: '#D4D4D4',
             height: 182,
             width: 50,
           },
           {
-            bg: 'linear-gradient(90deg, #1b4338 0%, #275e4f 24%, #1f4c40 76%, #122e27 100%)',
-            cartouche: '#7a2227',
-            band: '#d8c292',
-            text: '#eff7f4',
-            sub: '#bdd8cf',
+            bg: 'linear-gradient(90deg, #171717 0%, #2D2D2D 24%, #212121 76%, #0D0D0D 100%)',
+            cartouche: '#080808',
+            band: '#D4D4D4',
+            text: '#FFFFFF',
+            sub: '#C4C4C4',
             height: 150,
             width: 48,
           },
           {
-            bg: 'linear-gradient(90deg, #5a1c20 0%, #78272c 24%, #651f24 76%, #421316 100%)',
-            cartouche: '#3d1114',
-            band: '#dfbe89',
-            text: '#fae9ea',
-            sub: '#e3babc',
+            bg: 'linear-gradient(90deg, #222222 0%, #3A3A3A 24%, #2C2C2C 76%, #141414 100%)',
+            cartouche: '#0A0A0A',
+            band: '#E0E0E0',
+            text: '#FFFFFF',
+            sub: '#CCCCCC',
             height: 178,
             width: 54,
           },
@@ -30303,7 +30359,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           return `
             <div class="space-y-3 pt-1">
               <!-- Horizontal Scrollable Standing Book-Spine Library -->
-              <div class="relative rounded-2xl bg-[#031929] border border-borderline/85 pt-4 px-3.5 pb-3 shadow-inner">
+              <div class="relative rounded-2xl bg-[#050505] border border-borderline/85 pt-4 px-3.5 pb-3 shadow-inner">
                 <div class="flex items-end gap-1.5 overflow-x-auto pb-2 pt-2 px-1" style="scrollbar-width: thin;">
                   ${items
                     .map((doc, idx) => {
@@ -30318,11 +30374,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                           style="height:${theme.height}px; width:${theme.width}px; background:${theme.bg};"
                           class="tactile-btn group relative flex-shrink-0 rounded-t-[6px] rounded-b-[3px] border ${
                             isSelected
-                              ? 'border-[#ebd09e] -translate-y-2 ring-2 ring-coral/70'
+                              ? 'border-primarytext -translate-y-2 ring-2 ring-coral/70'
                               : 'border-black/55 hover:-translate-y-1'
                           } flex flex-col justify-between overflow-hidden transition-all duration-200 select-none shadow-[3px_0_8px_rgba(0,0,0,0.55)]"
                         >
-                          <!-- Top Spine Ribs & Gold Filigree Band -->
+                          <!-- Top Spine Ribs & Monochrome Band -->
                           <div class="w-full pt-1.5 space-y-1">
                             <div class="h-[2px] w-full opacity-80" style="background:${theme.band};"></div>
                             <div class="h-[3px] w-full bg-black/35 border-y border-white/15"></div>
@@ -30346,7 +30402,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                             <div class="flex items-center justify-center">
                               <span
                                 class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold border"
-                                style="background:${doc.done ? '#1e808e' : 'rgba(0,0,0,0.38)'}; border-color:${theme.band}; color:${theme.text};"
+                                style="background:${doc.done ? '#FFFFFF' : 'rgba(0,0,0,0.55)'}; border-color:${theme.band}; color:${doc.done ? '#000000' : theme.text};"
                                 title="${doc.done ? 'Read / Verified' : 'Unread volume'}"
                               >
                                 ${doc.done ? '✓' : idx + 1}
@@ -30373,8 +30429,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   </button>
                 </div>
 
-                <!-- Wooden / Nautical Library Shelf Ledge -->
-                <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-[#0a314d] via-[#1e5a7a] to-[#0a314d] border border-borderline shadow-[0_4px_10px_rgba(0,0,0,0.55)]"></div>
+                <!-- Monochrome Library Shelf Ledge -->
+                <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-[#141414] via-[#363636] to-[#141414] border border-borderline shadow-[0_4px_10px_rgba(0,0,0,0.55)]"></div>
               </div>
 
               <!-- Selected Volume Open Folio Inspector Card -->
@@ -30468,16 +30524,16 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                   const isExpandedCard = Boolean(pState.expandedCard);
 
                   return `
-                    <div class="rounded-[24px] bg-[#062338] border border-borderline p-3.5 sm:p-4 shadow-md transition-all">
+                    <div class="rounded-[24px] bg-[#121212] border border-borderline p-3.5 sm:p-4 shadow-md transition-all">
                       <div class="flex ${isExpandedCard ? 'flex-col' : 'items-center'} gap-3.5">
-                        <!-- Left / Top Sky-Blue Square Album Tile ("MUSIC / MEDIA PLAYER") -->
+                        <!-- Left / Top Monochrome Album Tile ("MUSIC / MEDIA PLAYER") -->
                         <button
                           type="button"
                           onclick="toggleTopicMediaCardExpand('${r.id}')"
                           title="Tap to toggle compact / vertical player view"
                           class="tactile-btn ${
                             isExpandedCard ? 'w-full h-40' : 'w-[76px] h-[76px] sm:w-[84px] sm:h-[84px]'
-                          } rounded-[18px] bg-gradient-to-br from-[#8ec5fc] via-[#6eb4f7] to-[#4a90d9] text-[#041d31] flex flex-col items-center justify-center p-2.5 flex-shrink-0 shadow-inner relative overflow-hidden"
+                          } rounded-[18px] bg-gradient-to-br from-[#FFFFFF] via-[#DCDCDC] to-[#B5B5B5] text-[#000000] flex flex-col items-center justify-center p-2.5 flex-shrink-0 shadow-inner relative overflow-hidden"
                         >
                           <span class="text-[9.5px] sm:text-[10px] font-display font-extrabold tracking-widest uppercase leading-tight text-center">
                             ${escapeHtml(platformBadge)}
@@ -30500,12 +30556,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                             </div>
 
                             <div class="flex items-center gap-1 flex-shrink-0">
-                              <!-- Heart / Favorite & Completed Toggle (matches reference red heart) -->
+                              <!-- Heart / Favorite & Completed Toggle -->
                               <button
                                 type="button"
                                 onclick="toggleTopicResourceDone('${r.id}')"
                                 class="tactile-btn p-1.5 rounded-full transition ${
-                                  r.done ? 'text-[#e05a6d]' : 'text-secondarytext hover:text-[#e05a6d]'
+                                  r.done ? 'text-primarytext' : 'text-secondarytext hover:text-primarytext'
                                 }"
                                 title="${r.done ? 'Completed / Favorited' : 'Mark media completed'}"
                               >
@@ -30533,7 +30589,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                             >
                               <div class="h-full rounded-full bg-primarytext transition-all duration-150" style="width:${progressPct.toFixed(1)}%;"></div>
                               <div
-                                class="w-3 h-3 rounded-full bg-primarytext border-2 border-[#062338] shadow-sm -ml-1.5 transition-all duration-150"
+                                class="w-3 h-3 rounded-full bg-primarytext border-2 border-[#121212] shadow-sm -ml-1.5 transition-all duration-150"
                                 style="left:${progressPct.toFixed(1)}%; position:absolute;"
                               ></div>
                             </div>
@@ -30572,7 +30628,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                               <button
                                 type="button"
                                 onclick="togglePlayTopicMediaResource('${r.id}')"
-                                class="tactile-btn w-9 h-9 rounded-full bg-primarytext text-[#041d31] flex items-center justify-center shadow-sm hover:scale-105 transition"
+                                class="tactile-btn w-9 h-9 rounded-full bg-primarytext text-black flex items-center justify-center shadow-sm hover:scale-105 transition"
                                 title="${isPlaying ? 'Pause' : 'Play'}"
                               >
                                 ${
@@ -32287,7 +32343,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       textEl.textContent = message;
       if (dot) {
         dot.className = `w-2.5 h-2.5 rounded-full flex-shrink-0 ${
-          tone === 'ok' ? 'bg-lime' : tone === 'warn' ? 'bg-amber' : tone === 'error' ? 'bg-red-500' : 'bg-coral'
+          tone === 'ok' ? 'bg-lime' : tone === 'warn' ? 'bg-amber' : tone === 'error' ? 'bg-primarytext' : 'bg-coral'
         }`;
       }
       if (actionBtn) {
@@ -33084,7 +33140,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       <button
                         type="button"
                         onclick="deleteAutomationRule('${escapeHtml(rule.id)}')"
-                        class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium text-mutedtext hover:text-red-400 transition"
+                        class="tactile-btn min-h-[34px] px-2.5 py-1 rounded-lg hover:bg-pillbg text-xs font-medium text-mutedtext hover:text-primarytext transition"
                       >Delete</button>
                     </div>
                   </div>
@@ -34049,6 +34105,140 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       switchBottomTab('timeline');
     }
 
+    const navWaveAnimState = {
+      currentCx: null,
+      targetCx: null,
+      rafId: null,
+      resizeBound: false,
+    };
+
+    function drawNavWaveAtCx(cx) {
+      const nav = document.getElementById('primary-notched-nav');
+      const svg = document.getElementById('nav-wave-svg');
+      const strokePath = document.getElementById('nav-wave-stroke');
+      const glowPath = document.getElementById('nav-wave-glow');
+      const fillPath = document.getElementById('nav-wave-fill');
+      if (!nav || !svg || !strokePath || !glowPath || !fillPath) return;
+
+      const W = nav.clientWidth;
+      const H = nav.clientHeight;
+      if (W <= 0 || H <= 0) return;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const tabCount = 5;
+      const innerPad = 10;
+      const tabW = Math.max(48, (W - innerPad * 2) / tabCount);
+      const baseY = H - 4.5;
+      const topY = 4.5;
+      const halfSpan = Math.min(tabW * 0.68, 54);
+
+      const leftEdge = Math.min(18, W * 0.05);
+      const rightEdge = Math.max(W - 18, W * 0.95);
+
+      const leftFoot = Math.max(leftEdge, cx - halfSpan);
+      const rightFoot = Math.min(rightEdge, cx + halfSpan);
+      const leftSpan = Math.max(18, cx - leftFoot);
+      const rightSpan = Math.max(18, rightFoot - cx);
+
+      const c1x = (cx - leftSpan * 0.62).toFixed(2);
+      const c2x = (cx - leftSpan * 0.62).toFixed(2);
+      const c3x = (cx + rightSpan * 0.62).toFixed(2);
+      const c4x = (cx + rightSpan * 0.62).toFixed(2);
+      const cxStr = cx.toFixed(2);
+      const lfStr = leftFoot.toFixed(2);
+      const rfStr = rightFoot.toFixed(2);
+      const leStr = leftEdge.toFixed(2);
+      const reStr = rightEdge.toFixed(2);
+      const bY = baseY.toFixed(2);
+      const tY = topY.toFixed(2);
+
+      const waveD =
+        `M ${leStr} ${bY} ` +
+        `L ${lfStr} ${bY} ` +
+        `C ${c1x} ${bY}, ${c2x} ${tY}, ${cxStr} ${tY} ` +
+        `C ${c3x} ${tY}, ${c4x} ${bY}, ${rfStr} ${bY} ` +
+        `L ${reStr} ${bY}`;
+
+      const archFillD =
+        `M ${lfStr} ${H} ` +
+        `L ${lfStr} ${bY} ` +
+        `C ${c1x} ${bY}, ${c2x} ${tY}, ${cxStr} ${tY} ` +
+        `C ${c3x} ${tY}, ${c4x} ${bY}, ${rfStr} ${bY} ` +
+        `L ${rfStr} ${H} Z`;
+
+      strokePath.setAttribute('d', waveD);
+      glowPath.setAttribute('d', waveD);
+      fillPath.setAttribute('d', archFillD);
+    }
+
+    function getNavTabCenterX(activeIdx) {
+      const nav = document.getElementById('primary-notched-nav');
+      if (!nav) return 0;
+      const NAV_IDS = ['nav-inbox', 'nav-timeline', 'nav-habit', 'nav-journal', 'nav-profile'];
+      const tabBtn = document.getElementById(NAV_IDS[activeIdx]);
+      if (tabBtn && tabBtn.offsetWidth > 0) {
+        return tabBtn.offsetLeft + tabBtn.offsetWidth / 2;
+      }
+      const W = nav.clientWidth || 360;
+      return ((activeIdx + 0.5) / 5) * W;
+    }
+
+    function updateNavWavePosition(activeIdx, animate = true) {
+      const nav = document.getElementById('primary-notched-nav');
+      if (!nav) return;
+
+      if (!navWaveAnimState.resizeBound) {
+        navWaveAnimState.resizeBound = true;
+        const redrawCurrent = () => {
+          const idx = Number(nav.style.getPropertyValue('--active-nav-idx') || 1);
+          const nextCx = getNavTabCenterX(idx);
+          navWaveAnimState.currentCx = nextCx;
+          navWaveAnimState.targetCx = nextCx;
+          drawNavWaveAtCx(nextCx);
+        };
+        window.addEventListener('resize', redrawCurrent);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(redrawCurrent);
+          ro.observe(nav);
+        }
+      }
+
+      const targetCx = getNavTabCenterX(activeIdx);
+      if (navWaveAnimState.rafId) {
+        cancelAnimationFrame(navWaveAnimState.rafId);
+        navWaveAnimState.rafId = null;
+      }
+
+      if (!animate || navWaveAnimState.currentCx === null || Math.abs(navWaveAnimState.currentCx - targetCx) < 0.5) {
+        navWaveAnimState.currentCx = targetCx;
+        navWaveAnimState.targetCx = targetCx;
+        drawNavWaveAtCx(targetCx);
+        return;
+      }
+
+      const startCx = navWaveAnimState.currentCx;
+      navWaveAnimState.targetCx = targetCx;
+      const startTime = performance.now();
+      const duration = 290;
+
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = startCx + (targetCx - startCx) * eased;
+        navWaveAnimState.currentCx = cur;
+        drawNavWaveAtCx(cur);
+        if (t < 1) {
+          navWaveAnimState.rafId = requestAnimationFrame(step);
+        } else {
+          navWaveAnimState.rafId = null;
+          navWaveAnimState.currentCx = targetCx;
+          drawNavWaveAtCx(targetCx);
+        }
+      };
+      navWaveAnimState.rafId = requestAnimationFrame(step);
+    }
+
     function switchBottomTab(tab) {
       const changed = state.activeTab !== tab;
       state.activeTab = tab;
@@ -34071,6 +34261,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const notchedNavEl = document.getElementById('primary-notched-nav');
       if (notchedNavEl) {
         notchedNavEl.style.setProperty('--active-nav-idx', String(activeNavIdx));
+        updateNavWavePosition(activeNavIdx, changed && appBootReady);
       }
 
       NAV_ORDER.forEach((k) => {
@@ -34079,8 +34270,6 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const active = k === tab;
         if (btn) {
           btn.classList.toggle('is-active', active);
-          btn.classList.toggle('text-coral', active);
-          btn.classList.toggle('text-secondarytext', !active);
         }
         if (pill) {
           pill.classList.toggle('bg-coral', active);
@@ -34529,7 +34718,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       state.compartmentAutoTracking = true;
       state.compartmentFilter = getCurrentTimeCompartmentId();
       computeSelectedDayRings();
-      applyThemeAndAccent('wisdom', 'teal');
+      applyThemeAndAccent('wisdom', state.accentKey || 'crimson');
       renderCompartmentEditors();
       renderCompartmentBar();
       renderUnifiedCalendar();
@@ -34542,6 +34731,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       syncProfileActionCounts();
       renderHorizonView();
       switchBottomTab('timeline');
+      requestAnimationFrame(() => updateNavWavePosition(1, false));
       applySpatialPanelPreference();
       applySfxPreference();
       renderNotificationSettingsControls();
@@ -35589,7 +35779,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         islandHandler: null,
         islandHistory: [
           { title: 'Deep Work Block in 12m', accent: 'rgb(var(--color-accent))' },
-          { title: 'Brain Dump Ready', accent: '#81C953' },
+          { title: 'Brain Dump Ready', accent: '#D4D4D4' },
         ],
         isRecording: false,
         recStart: 0,
@@ -35832,8 +36022,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         if (state.spatialPanelEnabled === false || wispr.active) return;
         const currentAccentHex = getActiveAccentPalette(state.themeId, state.accentKey).hex;
         const isLightTheme = (THEMES[state.themeId]?.mode || 'dark') === 'light';
-        const successHex = isLightTheme ? '#2E7D4A' : '#6EB080';
-        const warningHex = isLightTheme ? '#9A6714' : '#D0A65E';
+        const successHex = isLightTheme ? '#262626' : '#FFFFFF';
+        const warningHex = isLightTheme ? '#525252' : '#C8C8C8';
         const hexMap = { coral: currentAccentHex, lime: successHex, emerald: successHex, sky: currentAccentHex, amber: warningHex, plum: currentAccentHex };
         const barHex = hexMap[accent] || currentAccentHex;
 
@@ -36074,7 +36264,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const ctx = wisprCanvas.getContext('2d');
         ctx.clearRect(0, 0, 64, 26);
         const t = now * 0.005;
-        ctx.fillStyle = (ACCENT_RGB[state.accentKey] || ACCENT_RGB.teal).hex;
+        ctx.fillStyle = getActiveAccentPalette().hex;
         for (let i = 0; i < 13; i++) {
           const env = Math.exp(-Math.pow((i / 12 - 0.5) * 2, 2) * 2.4);
           const target = 0.16 + env * (0.35 + 0.45 * Math.abs(Math.sin(t * 2 - i * 0.55)));
@@ -36325,7 +36515,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const canvas = document.getElementById('spatial-screen-sketch-canvas');
         if (!overlay || !canvas) return;
         let drawing = false;
-        let color = '#F28B82';
+        let color = '#FFFFFF';
         let strokes = [];
         let current = null;
 
@@ -36432,9 +36622,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Original',
           mode: 'Default',
           contextNote: 'Ready for your next block',
-          color: '#7CC6D0',
-          aura: 'rgba(124, 198, 208, 0.28)',
-          bodyFill: '#F3F5F7',
+          color: '#FFFFFF',
+          aura: 'rgba(255, 255, 255, 0.22)',
+          bodyFill: '#FFFFFF',
           bodyPts: [
             16, 25,
             16, 17.5, 22.5, 14.5, 32, 14.5,
@@ -36466,9 +36656,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Ant',
           mode: 'Maintained',
           contextNote: 'Steady habit & task momentum maintained',
-          color: '#38BDF8',
-          aura: 'rgba(56, 189, 248, 0.28)',
-          bodyFill: '#F3F5F7',
+          color: '#E5E5E5',
+          aura: 'rgba(229, 229, 229, 0.22)',
+          bodyFill: '#F2F2F2',
           bodyPts: [
             10.5, 22.5,
             10.5, 17.2, 15.0, 15.8, 19.2, 17.5,
@@ -36500,9 +36690,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Butterfly',
           mode: 'Entrainment',
           contextNote: 'Reflective journal & ambient flow state',
-          color: '#5EEAD4',
-          aura: 'rgba(94, 234, 212, 0.28)',
-          bodyFill: '#F3F5F7',
+          color: '#D4D4D4',
+          aura: 'rgba(212, 212, 212, 0.22)',
+          bodyFill: '#F2F2F2',
           bodyPts: [
             26.0, 18.0,
             26.0, 12.8, 28.6, 11.2, 32.0, 11.2,
@@ -36534,9 +36724,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Bee',
           mode: 'Hardworking',
           contextNote: 'Deep focus session & active execution',
-          color: '#2DD4BF',
-          aura: 'rgba(45, 212, 191, 0.28)',
-          bodyFill: '#1E808E',
+          color: '#FFFFFF',
+          aura: 'rgba(255, 255, 255, 0.24)',
+          bodyFill: '#D4D4D4',
           bodyPts: [
             16.5, 24,
             16.5, 17.5, 22.5, 15, 32, 15,
@@ -36568,9 +36758,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Owl',
           mode: 'Planning',
           contextNote: 'Structuring Brain Dump, Projects & Horizon Goals',
-          color: '#93C5FD',
-          aura: 'rgba(147, 197, 253, 0.28)',
-          bodyFill: '#F3F5F7',
+          color: '#C8C8C8',
+          aura: 'rgba(200, 200, 200, 0.22)',
+          bodyFill: '#F2F2F2',
           bodyPts: [
             16, 24,
             16, 17, 22, 14.5, 32, 14.5,

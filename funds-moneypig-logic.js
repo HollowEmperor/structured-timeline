@@ -47,14 +47,14 @@ export const DEFAULT_ASSETS = [
 ];
 
 export const PIE_CHART_PALETTE = [
-  '#1E808E',
-  '#114F65',
-  '#34556C',
-  '#529AA6',
-  '#052B47',
-  '#7A99A6',
-  '#257F8A',
-  '#94B2BE',
+  '#FFFFFF',
+  '#DCDCDC',
+  '#BABABA',
+  '#969696',
+  '#737373',
+  '#525252',
+  '#363636',
+  '#1F1F1F',
 ];
 
 function getLocalTodayKey() {
@@ -792,14 +792,14 @@ function renderRecordsTab(funds) {
             ? `<div class="pt-2 border-t border-borderline/60 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] tabular-nums">
                   <span class="text-secondarytext">Monthly Budget (${escHtml(formatMoney(summary.budget, sym))})</span>
-                  <span class="font-semibold ${summary.overBudget ? 'text-red-400' : 'text-primarytext'}">${
+                  <span class="font-semibold ${summary.overBudget ? 'text-primarytext underline' : 'text-primarytext'}">${
                     summary.overBudget
                       ? `Over by ${escHtml(formatMoney(Math.abs(summary.budgetRemaining), sym))}`
                       : `${escHtml(formatMoney(summary.budgetRemaining, sym))} left`
                   }</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-pillbg overflow-hidden">
-                  <div class="h-full rounded-full ${summary.overBudget ? 'bg-red-500' : 'bg-coral'} transition-all" style="width:${summary.budgetPct}%"></div>
+                  <div class="h-full rounded-full ${summary.overBudget ? 'bg-primarytext' : 'bg-coral'} transition-all" style="width:${summary.budgetPct}%"></div>
                 </div>
               </div>`
             : ''
@@ -1226,7 +1226,7 @@ function renderFundsModalHtml(funds) {
         <div class="flex items-center justify-between gap-2 pt-1">
           ${
             fundsModal.accountId
-              ? `<button type="button" data-funds-delete-account="${escHtml(fundsModal.accountId)}" class="px-3 py-2 rounded-xl border border-red-500/40 text-xs font-semibold text-red-400">Delete</button>`
+              ? `<button type="button" data-funds-delete-account="${escHtml(fundsModal.accountId)}" class="px-3 py-2 rounded-xl border border-borderline hover:border-primarytext/60 text-xs font-semibold text-secondarytext hover:text-primarytext">Delete</button>`
               : '<span></span>'
           }
           <button type="button" data-funds-save-account class="tactile-btn px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-semibold">Save Account</button>

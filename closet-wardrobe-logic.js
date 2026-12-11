@@ -2469,7 +2469,7 @@ function renderDetailModal() {
         <button
           type="button"
           onclick="window.ClosetWardrobe.deleteGarment('${esc(item.id)}')"
-          class="tactile-btn py-2 px-2.5 rounded-xl bg-pillbg border border-borderline hover:border-red-500/60 text-xs font-semibold text-red-400"
+          class="tactile-btn py-2 px-2.5 rounded-xl bg-pillbg border border-borderline hover:border-primarytext/60 text-xs font-semibold text-secondarytext hover:text-primarytext"
         >Remove</button>
       </div>
     </div>
