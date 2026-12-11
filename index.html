@@ -27119,17 +27119,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         });
       }
 
-      // 10 Concentric Rings (1 through 10 bars) drawn cleanly above wedge fills so every ring is countable
+      // 10 Concentric Rings (1 through 10 bars) in live theme accent color
       for (let step = 1; step <= ringCount; step++) {
         const r = (step / ringCount) * maxR;
         const isOuter = step === ringCount;
         const isMid = step === 5;
         const strokeColor = isOuter
-          ? 'rgb(var(--color-borderline))'
+          ? 'rgb(var(--color-accent))'
           : isMid
-            ? 'rgb(var(--color-borderline) / 0.85)'
-            : 'rgb(var(--color-borderline) / 0.48)';
-        svg += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="none" stroke="${strokeColor}" stroke-width="${isOuter ? '1.35' : isMid ? '1.05' : '0.85'}" />`;
+            ? 'rgb(var(--color-accent) / 0.58)'
+            : 'rgb(var(--color-accent) / 0.30)';
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="none" stroke="${strokeColor}" stroke-width="${isOuter ? '1.45' : isMid ? '1.05' : '0.85'}" />`;
       }
 
       // 7 Radial sector divider lines
@@ -27137,7 +27137,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const a0 = startOffset + i * sliceAngle;
         const xEnd = cx + maxR * Math.cos(a0);
         const yEnd = cy + maxR * Math.sin(a0);
-        svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(2)}" y2="${yEnd.toFixed(2)}" stroke="rgb(var(--color-borderline) / 0.78)" stroke-width="1" />`;
+        svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(2)}" y2="${yEnd.toFixed(2)}" stroke="rgb(var(--color-accent) / 0.42)" stroke-width="1" />`;
       });
 
       // Subtle selected sector full-ring frame so active selection stays obvious even if Happiness is hidden
@@ -27146,13 +27146,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         if (selIdx >= 0) {
           const a0 = startOffset + selIdx * sliceAngle;
           const a1 = a0 + sliceAngle;
-          svg += `<path d="${buildSectorPath(maxR, a0, a1)}" fill="rgb(var(--color-accent) / 0.08)" stroke="rgb(var(--color-accent) / 0.75)" stroke-width="1.25" />`;
+          svg += `<path d="${buildSectorPath(maxR, a0, a1)}" fill="rgb(var(--color-accent) / 0.08)" stroke="rgb(var(--color-accent) / 0.85)" stroke-width="1.35" />`;
         }
       }
-
-      // Discreet scale markers (5 and 10) tucked along top vertical axis
-      svg += `<text x="${cx + 4}" y="${(cy - maxR * 0.5 + 3).toFixed(1)}" fill="rgb(var(--color-mutedtext))" font-size="8" font-weight="600" style="font-variant-numeric: tabular-nums;">5</text>`;
-      svg += `<text x="${cx + 4}" y="${(cy - maxR + 9).toFixed(1)}" fill="rgb(var(--color-mutedtext))" font-size="8" font-weight="600" style="font-variant-numeric: tabular-nums;">10</text>`;
 
       // Layer 2: Crisp Progress overlay polygon (from existing computeAreasOfLifeProgress algorithm)
       if (showProgress) {
