@@ -324,6 +324,9 @@ export function normalizeResourceRecord(raw, nowTs = Date.now()) {
     items: normalizedItems,
   };
   if (pageCount > 0) record.pageCount = pageCount;
+  if (raw.docFormat && ['clip', 'binder', 'book'].includes(String(raw.docFormat).toLowerCase())) {
+    record.docFormat = String(raw.docFormat).toLowerCase();
+  }
   if (raw.fileName) record.fileName = String(raw.fileName).trim();
   if (fileSizeBytes > 0) record.fileSizeBytes = fileSizeBytes;
   if (raw.fileType) record.fileType = String(raw.fileType).trim();
@@ -548,6 +551,9 @@ export function upsertTopicResourceEntry(topicNode, payload, options = {}) {
     }
     if (normalized.pageCount) {
       existing.pageCount = normalized.pageCount;
+    }
+    if (normalized.docFormat) {
+      existing.docFormat = normalized.docFormat;
     }
     if (normalized.fileName) {
       existing.fileName = normalized.fileName;

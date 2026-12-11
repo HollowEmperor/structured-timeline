@@ -2785,11 +2785,41 @@
               <span id="areas-yesterday-delta-pill" class="text-xs font-medium text-secondarytext tabular-nums whitespace-nowrap">0% vs yesterday</span>
             </div>
 
-            <div class="flex items-center justify-center py-0.5">
-              <div id="karma-radar-container" class="w-full max-w-[295px] aspect-square flex items-center justify-center"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="areas-layer-toggles" class="inline-flex items-center gap-1.5" role="group" aria-label="Toggle Areas of Life graph layers">
+                <button
+                  id="toggle-area-layer-happiness"
+                  type="button"
+                  onclick="toggleAreaChartLayer('happiness')"
+                  aria-pressed="true"
+                  class="tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0"
+                >
+                  <span class="w-2.5 h-2.5 rounded-[3px] inline-block flex-shrink-0" style="background: rgba(148, 178, 152, 0.72); border: 1px solid rgba(182, 212, 186, 0.85);"></span>
+                  <span>Happiness</span>
+                </button>
+                <button
+                  id="toggle-area-layer-progress"
+                  type="button"
+                  onclick="toggleAreaChartLayer('progress')"
+                  aria-pressed="true"
+                  class="tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0"
+                >
+                  <span class="w-3 h-[2px] rounded-full inline-block flex-shrink-0 relative" style="background: rgb(var(--color-accent));">
+                    <span class="w-1.5 h-1.5 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style="background: rgb(var(--color-accent));"></span>
+                  </span>
+                  <span>Progress</span>
+                </button>
+              </div>
+              <span class="text-[11px] text-mutedtext whitespace-nowrap">Tap an area to adjust</span>
             </div>
 
-            <div id="karma-metrics-grid" class="grid grid-cols-3 gap-x-3.5 gap-y-2.5 pt-0.5"></div>
+            <div class="flex items-center justify-center py-0.5">
+              <div id="karma-radar-container" class="w-full max-w-[340px] aspect-[340/316] flex items-center justify-center"></div>
+            </div>
+
+            <div id="area-happiness-editor" class="hidden rounded-2xl bg-cardbg border border-borderline/80 p-4 space-y-3 transition-all duration-200"></div>
+
+            <div id="karma-metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5"></div>
 
             <div class="border-t border-borderline/60 pt-5 space-y-3.5">
               <div class="flex items-baseline justify-between gap-2">
@@ -11679,6 +11709,21 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         { label: 'Portfolio', value: 0 },
         { label: 'Aesthetic', value: 0 },
       ],
+      areaHappiness: {
+        Karma: 5,
+        Social: 5,
+        Knowledge: 5,
+        Personality: 5,
+        Strength: 5,
+        Portfolio: 5,
+        Aesthetic: 5,
+      },
+      areaHappinessBaseline: {},
+      areaChartLayers: {
+        happiness: true,
+        progress: true,
+      },
+      selectedLifeArea: null,
       dailyProgressLog: {},
       lastAppOpenedDateKey: null,
       lastDailyTearShownDateKey: null,
@@ -11721,6 +11766,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           accentKey: state.accentKey,
           themePaletteVersion: state.themePaletteVersion,
           karmaAxes: state.karmaAxes,
+          areaHappiness: state.areaHappiness,
+          areaChartLayers: state.areaChartLayers,
           dailyProgressLog: state.dailyProgressLog,
           lastAppOpenedDateKey: state.lastAppOpenedDateKey,
           lastDailyTearShownDateKey: state.lastDailyTearShownDateKey,
@@ -11910,6 +11957,20 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           }
           state.themePaletteVersion = 4;
           if (Array.isArray(parsed.karmaAxes)) state.karmaAxes = parsed.karmaAxes;
+          if (parsed.areaHappiness && typeof parsed.areaHappiness === 'object' && !Array.isArray(parsed.areaHappiness)) {
+            const nextHap = {};
+            LIFE_AREAS.forEach((area) => {
+              const rawVal = Number(parsed.areaHappiness[area]);
+              nextHap[area] = Number.isFinite(rawVal) ? Math.max(1, Math.min(10, Math.round(rawVal))) : 5;
+            });
+            state.areaHappiness = nextHap;
+          }
+          if (parsed.areaChartLayers && typeof parsed.areaChartLayers === 'object' && !Array.isArray(parsed.areaChartLayers)) {
+            state.areaChartLayers = {
+              happiness: parsed.areaChartLayers.happiness !== false,
+              progress: parsed.areaChartLayers.progress !== false,
+            };
+          }
           if (parsed.dailyProgressLog && typeof parsed.dailyProgressLog === 'object' && !Array.isArray(parsed.dailyProgressLog)) {
             state.dailyProgressLog = parsed.dailyProgressLog;
           }
@@ -26801,124 +26862,441 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderProfileRadar();
     }
 
+    function ensureAreaHappinessMap() {
+      if (!state.areaHappiness || typeof state.areaHappiness !== 'object' || Array.isArray(state.areaHappiness)) {
+        state.areaHappiness = {};
+      }
+      LIFE_AREAS.forEach((area) => {
+        const v = Number(state.areaHappiness[area]);
+        state.areaHappiness[area] = Number.isFinite(v) ? Math.max(1, Math.min(10, Math.round(v))) : 5;
+      });
+      if (!state.areaChartLayers || typeof state.areaChartLayers !== 'object') {
+        state.areaChartLayers = { happiness: true, progress: true };
+      }
+      if (!state.areaHappinessBaseline || typeof state.areaHappinessBaseline !== 'object') {
+        state.areaHappinessBaseline = {};
+      }
+      return state.areaHappiness;
+    }
+
+    function toggleAreaChartLayer(layerKey) {
+      ensureAreaHappinessMap();
+      if (layerKey !== 'happiness' && layerKey !== 'progress') return;
+      state.areaChartLayers[layerKey] = !state.areaChartLayers[layerKey];
+      playSfx('tick');
+      saveState();
+      renderProfileRadar();
+    }
+
+    function selectLifeAreaForHappiness(areaLabel) {
+      ensureAreaHappinessMap();
+      const target = LIFE_AREAS.find((a) => a === areaLabel);
+      if (!target) return;
+      if (state.selectedLifeArea === target) {
+        state.selectedLifeArea = null;
+      } else {
+        state.selectedLifeArea = target;
+        if (typeof state.areaHappinessBaseline[target] !== 'number') {
+          state.areaHappinessBaseline[target] = state.areaHappiness[target];
+        }
+      }
+      playSfx('tick');
+      renderProfileRadar();
+    }
+
+    function closeLifeAreaHappinessEditor() {
+      if (!state.selectedLifeArea) return;
+      state.selectedLifeArea = null;
+      playSfx('tick');
+      renderProfileRadar();
+    }
+
+    function setLifeAreaHappiness(areaLabel, nextValue) {
+      ensureAreaHappinessMap();
+      const target = LIFE_AREAS.find((a) => a === areaLabel);
+      if (!target) return;
+      if (typeof state.areaHappinessBaseline[target] !== 'number') {
+        state.areaHappinessBaseline[target] = state.areaHappiness[target];
+      }
+      const clamped = Math.max(1, Math.min(10, Math.round(Number(nextValue) || 1)));
+      if (state.areaHappiness[target] === clamped) return;
+      state.areaHappiness[target] = clamped;
+      if (!state.areaChartLayers.happiness) {
+        state.areaChartLayers.happiness = true;
+      }
+      saveState();
+      renderProfileRadar();
+    }
+
+    function stepLifeAreaHappiness(areaLabel, delta) {
+      ensureAreaHappinessMap();
+      const current = Number(state.areaHappiness[areaLabel] || 5);
+      const next = Math.max(1, Math.min(10, current + delta));
+      if (next !== current) playSfx('tick');
+      setLifeAreaHappiness(areaLabel, next);
+    }
+
+    function syncAreaLayerToggleButtons() {
+      const layers = state.areaChartLayers || { happiness: true, progress: true };
+      const hapBtn = document.getElementById('toggle-area-layer-happiness');
+      const progBtn = document.getElementById('toggle-area-layer-progress');
+      const applyStyle = (btn, active) => {
+        if (!btn) return;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border border-borderline bg-cardbg text-primarytext text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap shrink-0'
+          : 'tactile-btn min-h-[40px] px-3 py-1.5 rounded-xl border border-borderline/50 bg-transparent text-mutedtext text-xs font-medium inline-flex items-center gap-2 transition opacity-65 hover:opacity-90 whitespace-nowrap shrink-0';
+      };
+      applyStyle(hapBtn, Boolean(layers.happiness));
+      applyStyle(progBtn, Boolean(layers.progress));
+    }
+
+    function renderLifeAreaHappinessEditor(axes, hapMap) {
+      const editorEl = document.getElementById('area-happiness-editor');
+      if (!editorEl) return;
+      const selected = state.selectedLifeArea;
+      if (!selected || !LIFE_AREAS.includes(selected)) {
+        editorEl.classList.add('hidden');
+        editorEl.innerHTML = '';
+        return;
+      }
+
+      const axis = axes.find((a) => a.label === selected) || { label: selected, linearSum: 0, value: 0, doneMilestones: 0, totalMilestones: 0 };
+      const val = hapMap[selected] || 5;
+      const base = state.areaHappinessBaseline[selected];
+      const deltaBadge =
+        typeof base === 'number' && base !== val
+          ? `<span class="text-xs font-semibold text-coral tabular-nums">${base} &rarr; ${val}</span>`
+          : `<span class="text-xs font-semibold text-primarytext tabular-nums">${val} / 10</span>`;
+      const safeArg = escapeHtml(selected).replace(/'/g, "\\'");
+
+      const ticks = Array.from({ length: 10 }, (_, idx) => {
+        const n = idx + 1;
+        const isCurrent = n === val;
+        return `<button type="button" onclick="setLifeAreaHappiness('${safeArg}', ${n})" class="text-[10px] tabular-nums w-5 h-5 rounded-md flex items-center justify-center transition ${
+          isCurrent ? 'font-bold text-primarytext bg-pillbg' : 'text-mutedtext hover:text-secondarytext'
+        }" aria-label="Set ${escapeHtml(selected)} happiness to ${n}">${n}</button>`;
+      }).join('');
+
+      editorEl.classList.remove('hidden');
+      editorEl.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-display text-sm font-bold text-primarytext">${escapeHtml(selected)}</p>
+              <span class="text-mutedtext" aria-hidden="true">&middot;</span>
+              <span class="text-xs text-secondarytext">Happiness</span>
+              ${deltaBadge}
+            </div>
+            <p class="text-[11px] text-mutedtext tabular-nums mt-0.5">
+              Progress ${axis.linearSum}%${axis.totalMilestones > 0 ? ` &middot; ${axis.doneMilestones}/${axis.totalMilestones} milestones` : ' &middot; Auto-calculated from Topics'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="closeLifeAreaHappinessEditor()"
+            class="tactile-btn min-h-[36px] px-3 py-1 rounded-xl bg-pillbg border border-borderline/70 text-xs font-semibold text-primarytext hover:border-borderline transition whitespace-nowrap shrink-0"
+          >
+            Done
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="stepLifeAreaHappiness('${safeArg}', -1)"
+            ${val <= 1 ? 'disabled' : ''}
+            aria-label="Decrease ${escapeHtml(selected)} happiness"
+            class="tactile-btn w-11 h-11 rounded-xl bg-pillbg border border-borderline/70 flex items-center justify-center text-base font-bold text-primarytext transition flex-shrink-0 ${
+              val <= 1 ? 'opacity-35 cursor-not-allowed' : 'hover:border-coral/50'
+            }"
+          >&minus;</button>
+
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <input
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value="${val}"
+              aria-label="${escapeHtml(selected)} happiness level from 1 to 10"
+              oninput="setLifeAreaHappiness('${safeArg}', this.value)"
+              class="w-full h-2 rounded-full appearance-none cursor-pointer bg-pillbg accent-[rgb(var(--color-accent))]"
+            />
+            <div class="flex items-center justify-between px-0.5">${ticks}</div>
+          </div>
+
+          <button
+            type="button"
+            onclick="stepLifeAreaHappiness('${safeArg}', 1)"
+            ${val >= 10 ? 'disabled' : ''}
+            aria-label="Increase ${escapeHtml(selected)} happiness"
+            class="tactile-btn w-11 h-11 rounded-xl bg-pillbg border border-borderline/70 flex items-center justify-center text-base font-bold text-primarytext transition flex-shrink-0 ${
+              val >= 10 ? 'opacity-35 cursor-not-allowed' : 'hover:border-coral/50'
+            }"
+          >+</button>
+        </div>
+      `;
+    }
+
     function renderProfileRadar() {
       const container = document.getElementById('karma-radar-container');
       const grid = document.getElementById('karma-metrics-grid');
       const yesterdayPill = document.getElementById('areas-yesterday-delta-pill');
       if (!container) return;
 
+      const hapMap = ensureAreaHappinessMap();
+      const layers = state.areaChartLayers;
+      const showHappiness = Boolean(layers.happiness);
+      const showProgress = Boolean(layers.progress);
+      syncAreaLayerToggleButtons();
+
       const axes = syncAreasOfLifeState();
       const n = axes.length;
-      const cx = 150;
-      const cy = 140;
-      const maxR = 82;
-      const rings = [0.25, 0.5, 0.75, 1];
+      const cx = 170;
+      const cy = 158;
+      const maxR = 96;
+      const ringCount = 10;
+      const sliceAngle = (2 * Math.PI) / n;
+      const startOffset = -Math.PI / 2;
       const activeAccentPal = getActiveAccentPalette(state.themeId, state.accentKey);
       const accentHex = activeAccentPal.hex;
-      const accentRgbStr = activeAccentPal.rgb.split(' ').join(', ');
 
       if (yesterdayPill) {
         const todayKey = CalLogic.formatDateKey(new Date());
         const yest = ProgLogic.computeYesterdayProgressDelta(state.dailyProgressLog, todayKey);
         yesterdayPill.textContent = yest.label;
-        yesterdayPill.className = `text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap border ${
+        yesterdayPill.className = `text-xs font-medium tabular-nums whitespace-nowrap ${
           yest.deltaPct > 0
-            ? 'text-lime bg-pillbg border-borderline'
+            ? 'text-lime'
             : yest.deltaPct < 0
-              ? 'text-coral bg-pillbg border-borderline'
-              : 'text-secondarytext bg-pillbg border-borderline'
+              ? 'text-coral'
+              : 'text-secondarytext'
         }`;
       }
 
-      let svg = `<svg class="w-full h-full overflow-visible" viewBox="0 0 300 280">`;
+      const buildSectorPath = (radius, a0, a1) => {
+        if (radius <= 0.5) return '';
+        const x0 = cx + radius * Math.cos(a0);
+        const y0 = cy + radius * Math.sin(a0);
+        const x1 = cx + radius * Math.cos(a1);
+        const y1 = cy + radius * Math.sin(a1);
+        const largeArc = a1 - a0 > Math.PI ? 1 : 0;
+        return `M ${cx.toFixed(2)} ${cy.toFixed(2)} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      };
 
-      rings.forEach((ratio, idx) => {
-        const pts = axes
-          .map((_, i) => {
-            const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-            const r = maxR * ratio;
-            return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
-          })
-          .join(' ');
-        svg += `<polygon points="${pts}" fill="${idx === 3 ? 'rgb(var(--color-pillbg) / 0.28)' : 'none'}" stroke="rgb(var(--color-borderline))" stroke-width="1" />`;
+      const buildArcPath = (radius, a0, a1) => {
+        if (radius <= 0.5) return '';
+        const x0 = cx + radius * Math.cos(a0);
+        const y0 = cy + radius * Math.sin(a0);
+        const x1 = cx + radius * Math.cos(a1);
+        const y1 = cy + radius * Math.sin(a1);
+        const largeArc = a1 - a0 > Math.PI ? 1 : 0;
+        return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+      };
+
+      let svg = `<svg class="w-full h-full overflow-visible select-none" viewBox="0 0 340 316" role="img" aria-label="Areas of Life 10-ring Happiness and Progress wheel">`;
+
+      // Base circular dial surface
+      svg += `<circle cx="${cx}" cy="${cy}" r="${maxR}" fill="rgb(var(--color-cardbg))" />`;
+
+      // Layer 1 (under gridlines): Translucent Happiness wheel wedges (1..10 rings)
+      if (showHappiness) {
+        axes.forEach((axis, i) => {
+          const a0 = startOffset + i * sliceAngle;
+          const a1 = a0 + sliceAngle;
+          const hapVal = hapMap[axis.label] || 5;
+          const rHap = (hapVal / ringCount) * maxR;
+          const isSelected = state.selectedLifeArea === axis.label;
+          const wedgeFill = isSelected
+            ? 'rgb(var(--color-accent) / 0.44)'
+            : 'rgba(148, 178, 152, 0.36)';
+          const arcStroke = isSelected
+            ? 'rgb(var(--color-accent))'
+            : 'rgba(176, 206, 180, 0.65)';
+          svg += `<path d="${buildSectorPath(rHap, a0, a1)}" fill="${wedgeFill}" class="transition-all duration-200" />`;
+          svg += `<path d="${buildArcPath(rHap, a0, a1)}" fill="none" stroke="${arcStroke}" stroke-width="${isSelected ? '2' : '1.25'}" class="transition-all duration-200" />`;
+        });
+      }
+
+      // 10 Concentric Rings (1 through 10 bars) drawn cleanly above wedge fills so every ring is countable
+      for (let step = 1; step <= ringCount; step++) {
+        const r = (step / ringCount) * maxR;
+        const isOuter = step === ringCount;
+        const isMid = step === 5;
+        const strokeColor = isOuter
+          ? 'rgb(var(--color-borderline))'
+          : isMid
+            ? 'rgb(var(--color-borderline) / 0.85)'
+            : 'rgb(var(--color-borderline) / 0.48)';
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(2)}" fill="none" stroke="${strokeColor}" stroke-width="${isOuter ? '1.35' : isMid ? '1.05' : '0.85'}" />`;
+      }
+
+      // 7 Radial sector divider lines
+      axes.forEach((_, i) => {
+        const a0 = startOffset + i * sliceAngle;
+        const xEnd = cx + maxR * Math.cos(a0);
+        const yEnd = cy + maxR * Math.sin(a0);
+        svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(2)}" y2="${yEnd.toFixed(2)}" stroke="rgb(var(--color-borderline) / 0.78)" stroke-width="1" />`;
       });
 
+      // Subtle selected sector full-ring frame so active selection stays obvious even if Happiness is hidden
+      if (state.selectedLifeArea) {
+        const selIdx = axes.findIndex((a) => a.label === state.selectedLifeArea);
+        if (selIdx >= 0) {
+          const a0 = startOffset + selIdx * sliceAngle;
+          const a1 = a0 + sliceAngle;
+          svg += `<path d="${buildSectorPath(maxR, a0, a1)}" fill="rgb(var(--color-accent) / 0.08)" stroke="rgb(var(--color-accent) / 0.75)" stroke-width="1.25" />`;
+        }
+      }
+
+      // Discreet scale markers (5 and 10) tucked along top vertical axis
+      svg += `<text x="${cx + 4}" y="${(cy - maxR * 0.5 + 3).toFixed(1)}" fill="rgb(var(--color-mutedtext))" font-size="8" font-weight="600" style="font-variant-numeric: tabular-nums;">5</text>`;
+      svg += `<text x="${cx + 4}" y="${(cy - maxR + 9).toFixed(1)}" fill="rgb(var(--color-mutedtext))" font-size="8" font-weight="600" style="font-variant-numeric: tabular-nums;">10</text>`;
+
+      // Layer 2: Crisp Progress overlay polygon (from existing computeAreasOfLifeProgress algorithm)
+      if (showProgress) {
+        const progressPts = axes.map((axis, i) => {
+          const midA = startOffset + (i + 0.5) * sliceAngle;
+          const pct = Math.max(0, Math.min(100, Number(axis.value) || 0));
+          const rProg = pct <= 0 ? 4 : Math.max(7, (pct / 100) * maxR);
+          return {
+            x: cx + rProg * Math.cos(midA),
+            y: cy + rProg * Math.sin(midA),
+            hasProgress: (axis.linearSum || 0) > 0,
+            pct,
+          };
+        });
+        const polyStr = progressPts.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+        const fillOpacity = showHappiness ? '0.13' : '0.24';
+        svg += `<polygon points="${polyStr}" fill="rgb(var(--color-accent) / ${fillOpacity})" stroke="${accentHex}" stroke-width="2.15" stroke-linejoin="round" />`;
+        progressPts.forEach((p, i) => {
+          const isSelected = state.selectedLifeArea === axes[i].label;
+          svg += `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${isSelected ? '4.6' : p.hasProgress ? '3.6' : '2.4'}" fill="${p.hasProgress || isSelected ? accentHex : 'rgb(var(--color-secondarytext))'}" stroke="rgb(var(--color-sheetbg))" stroke-width="1.4" />`;
+        });
+      }
+
+      // Empty state message if both toggles are turned off
+      if (!showHappiness && !showProgress) {
+        svg += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="rgb(var(--color-mutedtext))" font-size="11" font-weight="600">Enable a layer above</text>`;
+      }
+
+      // Clickable sector hit zones + crisp perimeter labels with numeric score / session delta
       axes.forEach((axis, i) => {
-        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        const xEnd = cx + maxR * cosA;
-        const yEnd = cy + maxR * sinA;
-        const labelR = maxR + (Math.abs(cosA) > 0.65 ? 14 : 18);
+        const a0 = startOffset + i * sliceAngle;
+        const a1 = a0 + sliceAngle;
+        const midA = a0 + sliceAngle / 2;
+        const cosA = Math.cos(midA);
+        const sinA = Math.sin(midA);
+        const labelR = maxR + (Math.abs(cosA) > 0.72 ? 22 : 25);
         const lx = cx + labelR * cosA;
         const ly = cy + labelR * sinA;
-        const textAnchor = cosA > 0.35 ? 'start' : cosA < -0.35 ? 'end' : 'middle';
-        const hasProgress = (axis.linearSum || 0) > 0;
+        const textAnchor = cosA > 0.3 ? 'start' : cosA < -0.3 ? 'end' : 'middle';
+        const isSelected = state.selectedLifeArea === axis.label;
+        const hapVal = hapMap[axis.label] || 5;
+        const baseVal = state.areaHappinessBaseline[axis.label];
+        const hasSessionChange = typeof baseVal === 'number' && baseVal !== hapVal;
+        const safeArg = escapeHtml(axis.label).replace(/'/g, "\\'");
 
-        svg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="rgb(var(--color-borderline))" stroke-width="1" />`;
+        let scoreText = '';
+        let scoreFill = 'rgb(var(--color-secondarytext))';
+        if (showHappiness) {
+          scoreText = hasSessionChange ? `${baseVal} → ${hapVal}` : `${hapVal}`;
+          scoreFill = isSelected || hasSessionChange ? 'rgb(var(--color-accent))' : 'rgb(var(--color-primarytext))';
+        } else if (showProgress) {
+          scoreText = `${axis.linearSum}%`;
+          scoreFill = (axis.linearSum || 0) > 0 || isSelected ? 'rgb(var(--color-accent))' : 'rgb(var(--color-mutedtext))';
+        }
+
+        // Interactive full-sector hit target
         svg += `
-          <text
-            x="${lx.toFixed(1)}"
-            y="${ly.toFixed(1)}"
-            text-anchor="${textAnchor}"
-            dominant-baseline="middle"
-            fill="${hasProgress ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
-            font-size="11"
-            font-weight="600"
-            font-family="Inter, sans-serif"
-          >${escapeHtml(axis.label)}</text>
+          <path
+            d="${buildSectorPath(maxR, a0, a1)}"
+            fill="transparent"
+            class="cursor-pointer focus:outline-none"
+            role="button"
+            tabindex="0"
+            aria-label="${escapeHtml(axis.label)} — Happiness ${hapVal} of 10, Progress ${axis.linearSum}%. Activate to adjust happiness."
+            onclick="selectLifeAreaForHappiness('${safeArg}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectLifeAreaForHappiness('${safeArg}');}"
+          />
+        `;
+
+        // Clickable perimeter label + score
+        svg += `
+          <g
+            class="cursor-pointer"
+            onclick="selectLifeAreaForHappiness('${safeArg}')"
+            role="button"
+            aria-label="Adjust ${escapeHtml(axis.label)}"
+          >
+            <text
+              x="${lx.toFixed(1)}"
+              y="${(ly - 5).toFixed(1)}"
+              text-anchor="${textAnchor}"
+              dominant-baseline="middle"
+              fill="${isSelected ? 'rgb(var(--color-primarytext))' : 'rgb(var(--color-secondarytext))'}"
+              font-size="11"
+              font-weight="${isSelected ? '700' : '600'}"
+            >${escapeHtml(axis.label)}</text>
+            ${
+              scoreText
+                ? `<text
+                    x="${lx.toFixed(1)}"
+                    y="${(ly + 9).toFixed(1)}"
+                    text-anchor="${textAnchor}"
+                    dominant-baseline="middle"
+                    fill="${scoreFill}"
+                    font-size="11.5"
+                    font-weight="700"
+                    style="font-variant-numeric: tabular-nums;"
+                  >${escapeHtml(scoreText)}</text>`
+                : ''
+            }
+          </g>
         `;
       });
 
-      const dataPoints = axes.map((axis, i) => {
-        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-        const radialRatio = axis.value <= 0 ? 0.05 : Math.max(0.08, Math.min(1, axis.value / 100));
-        const r = maxR * radialRatio;
-        return {
-          x: cx + r * Math.cos(angle),
-          y: cy + r * Math.sin(angle),
-        };
-      });
-
-      const polyStr = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const harmonyAreaVars = [
-        'rgb(var(--color-accent))',
-        'rgb(var(--color-secondary-1))',
-        'rgb(var(--color-secondary-2))',
-        'rgb(var(--color-secondary-3))',
-      ];
-      svg += `
-        <defs>
-          <linearGradient id="karma-radar-harmony-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="rgb(var(--color-accent))" stop-opacity="0.28"/>
-            <stop offset="55%" stop-color="rgb(var(--color-secondary-2))" stop-opacity="0.20"/>
-            <stop offset="100%" stop-color="rgb(var(--color-secondary-1))" stop-opacity="0.24"/>
-          </linearGradient>
-        </defs>
-      `;
-      svg += `<polygon points="${polyStr}" fill="url(#karma-radar-harmony-fill)" stroke="${accentHex}" stroke-width="2.2" stroke-linejoin="round" />`;
-      dataPoints.forEach((p, i) => {
-        if ((axes[i].linearSum || 0) > 0) {
-          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${harmonyAreaVars[i % harmonyAreaVars.length]}" stroke="rgb(var(--color-sheetbg))" stroke-width="1.2" />`;
-        }
-      });
       svg += `</svg>`;
       container.innerHTML = svg;
 
+      renderLifeAreaHappinessEditor(axes, hapMap);
+
       if (grid) {
         grid.innerHTML = axes
-          .map((a, idx) => {
-            const barColor = harmonyAreaVars[idx % harmonyAreaVars.length];
+          .map((a) => {
+            const hapVal = hapMap[a.label] || 5;
+            const hapPct = Math.round((hapVal / 10) * 100);
+            const isSelected = state.selectedLifeArea === a.label;
+            const safeArg = escapeHtml(a.label).replace(/'/g, "\\'");
             return `
-              <div class="space-y-1" data-area-metric="${escapeHtml(a.label)}">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-medium text-secondarytext truncate">${escapeHtml(a.label)}</span>
-                  <span class="text-xs font-bold ${a.linearSum > 0 ? 'text-primarytext' : 'text-mutedtext'}">${a.linearSum}%</span>
+              <button
+                type="button"
+                onclick="selectLifeAreaForHappiness('${safeArg}')"
+                data-area-metric="${escapeHtml(a.label)}"
+                class="tactile-btn text-left rounded-xl px-2.5 py-2 border transition space-y-1.5 ${
+                  isSelected
+                    ? 'bg-cardbg border-coral/65'
+                    : 'bg-cardbg/55 border-borderline/60 hover:border-borderline'
+                }"
+              >
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs font-semibold ${isSelected ? 'text-primarytext' : 'text-secondarytext'} truncate">${escapeHtml(a.label)}</span>
+                  <span class="text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                    <span class="${isSelected ? 'text-coral' : 'text-primarytext'}">${hapVal}/10</span>
+                    <span class="text-mutedtext mx-0.5">&middot;</span>
+                    <span class="${a.linearSum > 0 ? 'text-secondarytext' : 'text-mutedtext'}">${a.linearSum}%</span>
+                  </span>
                 </div>
-                <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300" style="width: ${a.barPct}%; background-color: ${barColor};"></div>
+                <div class="space-y-1">
+                  <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden" title="Happiness ${hapVal}/10">
+                    <div class="h-full rounded-full transition-all duration-200" style="width: ${hapPct}%; background-color: ${isSelected ? 'rgb(var(--color-accent))' : 'rgba(148, 178, 152, 0.72)'};"></div>
+                  </div>
+                  <div class="w-full h-1 rounded-full bg-pillbg overflow-hidden" title="Progress ${a.linearSum}%">
+                    <div class="h-full rounded-full transition-all duration-200" style="width: ${a.barPct}%; background-color: rgb(var(--color-accent));"></div>
+                  </div>
                 </div>
-              </div>
+              </button>
             `;
           })
           .join('');
@@ -27574,18 +27952,29 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 <input id="modal-resource-title" type="text" required placeholder="e.g. Architectural Graphics" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
               </div>
             </div>
-            <div id="modal-resource-doc-fields" class="${showDocFields ? '' : 'hidden'} grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2 space-y-1">
-                <label class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Attach PDF / Document</label>
-                <label class="tactile-btn flex items-center justify-between gap-2 w-full bg-pillbg hover:border-coral text-xs text-secondarytext hover:text-primarytext px-3 py-2.5 rounded-xl border border-dashed border-borderline cursor-pointer">
-                  <span id="modal-resource-file-label" class="truncate">Choose PDF or doc...</span>
-                  <svg class="w-4 h-4 text-coral flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"/></svg>
-                  <input id="modal-resource-file" type="file" accept=".pdf,.txt,.md,.doc,.docx,.epub" onchange="handleModalResourceFileSelect(this)" class="hidden" />
-                </label>
+            <div id="modal-resource-doc-fields" class="${showDocFields ? '' : 'hidden'} space-y-2">
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <div class="col-span-2 space-y-1">
+                  <label class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Attach PDF / Document</label>
+                  <label class="tactile-btn flex items-center justify-between gap-2 w-full bg-pillbg hover:border-coral text-xs text-secondarytext hover:text-primarytext px-3 py-2.5 rounded-xl border border-dashed border-borderline cursor-pointer">
+                    <span id="modal-resource-file-label" class="truncate">Choose PDF or doc...</span>
+                    <svg class="w-4 h-4 text-coral flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"/></svg>
+                    <input id="modal-resource-file" type="file" accept=".pdf,.txt,.md,.doc,.docx,.epub" onchange="handleModalResourceFileSelect(this)" class="hidden" />
+                  </label>
+                </div>
+                <div class="space-y-1">
+                  <label for="modal-resource-pages" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Pages</label>
+                  <input id="modal-resource-pages" type="number" min="1" max="3000" placeholder="120" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none tabular-nums" />
+                </div>
               </div>
               <div class="space-y-1">
-                <label for="modal-resource-pages" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Pages</label>
-                <input id="modal-resource-pages" type="number" min="1" max="3000" placeholder="120" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none tabular-nums" />
+                <label for="modal-resource-doc-format" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Shelf Binding</label>
+                <select id="modal-resource-doc-format" class="w-full bg-pillbg text-xs font-medium text-primarytext px-3 py-2 rounded-xl border border-borderline focus:border-coral focus:outline-none">
+                  <option value="auto" selected>Auto by pages (Paper Clip / Ring Binder / Book)</option>
+                  <option value="clip">Paper Clip (thin packet)</option>
+                  <option value="binder">Ring Binder (riveted spine)</option>
+                  <option value="book">Hardcover Book</option>
+                </select>
               </div>
             </div>
             <div class="space-y-1">
@@ -27799,6 +28188,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const note = document.getElementById('modal-resource-note')?.value.trim() || '';
           const rawTitle = document.getElementById('modal-resource-title')?.value.trim() || '';
           const rawPages = parseInt(document.getElementById('modal-resource-pages')?.value || '', 10);
+          const rawDocFormat = String(document.getElementById('modal-resource-doc-format')?.value || 'auto').toLowerCase();
           const attached = window.__pendingModalResourceFile || null;
           const pageCount = Number.isFinite(rawPages) && rawPages > 0
             ? rawPages
@@ -27812,6 +28202,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             note,
             savedVia: 'manual',
             ...(pageCount > 0 ? { pageCount } : {}),
+            ...(kind === 'Documents' && ['clip', 'binder', 'book'].includes(rawDocFormat) ? { docFormat: rawDocFormat } : {}),
             ...(attached ? {
               fileName: attached.fileName,
               fileSizeBytes: attached.fileSizeBytes,
@@ -30520,24 +30911,51 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           return 120;
         };
 
-        const getBookSpineThicknessPx = (pages) => {
-          const safePages = Math.max(1, Number(pages) || 1);
-          return Math.round(Math.min(76, Math.max(28, 22 + Math.sqrt(safePages) * 2.2)));
+        const getDocFormat = (doc, pages) => {
+          const explicit = String(doc?.docFormat || '').toLowerCase();
+          if (explicit === 'clip' || explicit === 'binder' || explicit === 'book') return explicit;
+          const lower = `${doc?.title || ''} ${doc?.note || ''} ${doc?.fileName || ''}`.toLowerCase();
+          if (pages <= 24) return 'clip';
+          if (pages <= 165 || /binder|manual|dossier|workbook|notes|syllabus|pack|playbook|spec/.test(lower)) {
+            if (pages <= 260) return 'binder';
+          }
+          return 'book';
         };
 
-        const getBookSpineHeightPx = (theme, pages) => {
+        const getBookSpineThicknessPx = (pages, format = 'book') => {
+          const safePages = Math.max(1, Number(pages) || 1);
+          if (format === 'clip') {
+            return Math.round(Math.min(24, Math.max(14, 12 + Math.sqrt(safePages) * 2.1)));
+          }
+          if (format === 'binder') {
+            return Math.round(Math.min(64, Math.max(26, 20 + Math.sqrt(safePages) * 2.5)));
+          }
+          return Math.round(Math.min(76, Math.max(24, 20 + Math.sqrt(safePages) * 2.25)));
+        };
+
+        const getBookSpineHeightPx = (theme, pages, format = 'book') => {
+          if (format === 'clip') {
+            return Math.min(144, Math.max(126, 128 + Math.min(14, Math.round(pages * 0.45))));
+          }
+          if (format === 'binder') {
+            return Math.min(176, Math.max(154, 158 + (pages >= 110 ? 12 : pages >= 60 ? 6 : 0)));
+          }
           const boost = pages >= 400 ? 12 : pages >= 200 ? 6 : pages <= 30 ? -8 : 0;
           return Math.min(182, Math.max(138, theme.heightBase + boost));
         };
+
+        const getDocFormatLabel = (format) => (
+          format === 'clip' ? 'Paper Clip' : format === 'binder' ? 'Ring Binder' : 'Book'
+        );
 
         const renderDocumentsBookcaseShelf = (items) => {
           if (items.length === 0) {
             return `
               <div class="rounded-2xl bg-appbg border border-dashed border-borderline px-4 py-6 text-center space-y-2.5">
                 <p class="text-xs font-semibold text-primarytext">Library Shelves Empty</p>
-                <p class="text-[11px] text-secondarytext">Attach a PDF or document — each book’s cover takes your accent color and its spine thickness scales to the page count.</p>
+                <p class="text-[11px] text-secondarytext">Attach a PDF or document — thin docs appear as paper-clipped packets, medium docs as riveted ring binders, and thick volumes as accent books.</p>
                 <button type="button" onclick="openTopicAddModalForCategory('Documents')" class="tactile-btn px-4 py-1.5 rounded-full bg-coral text-onaccent text-[11px] font-bold">
-                  + Shelve First Book
+                  + Shelve First Document
                 </button>
               </div>
             `;
@@ -30549,9 +30967,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const activeDocIdx = Math.max(0, items.indexOf(activeDoc));
           const activeDocTheme = ACCENT_BOOK_THEMES[activeDocIdx % ACCENT_BOOK_THEMES.length];
           const activeDocPages = getDocPageCount(activeDoc);
-          const activeDocWidthPx = getBookSpineThicknessPx(activeDocPages);
+          const activeDocFormat = getDocFormat(activeDoc, activeDocPages);
+          const activeDocWidthPx = getBookSpineThicknessPx(activeDocPages, activeDocFormat);
 
-          // Pack books across multi-row physical shelves (auto-wrapping to a new shelf below whenever a shelf fills up)
+          // Pack documents across multi-row physical shelves (auto-wrapping to a new shelf below whenever a shelf fills up)
           const isWideViewport = typeof window !== 'undefined' && window.innerWidth >= 1024;
           const shelfBudgetPx = isWideViewport ? 440 : 292;
           const bookGapPx = 6;
@@ -30560,24 +30979,72 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
           items.forEach((doc, idx) => {
             const pages = getDocPageCount(doc);
-            const widthPx = getBookSpineThicknessPx(pages);
+            const format = getDocFormat(doc, pages);
+            const widthPx = getBookSpineThicknessPx(pages, format);
             const theme = ACCENT_BOOK_THEMES[idx % ACCENT_BOOK_THEMES.length];
-            const heightPx = getBookSpineHeightPx(theme, pages);
+            const heightPx = getBookSpineHeightPx(theme, pages, format);
             const needed = shelves[shelves.length - 1].length > 0 ? widthPx + bookGapPx : widthPx;
             if (shelves[shelves.length - 1].length > 0 && usedW + needed > shelfBudgetPx) {
               shelves.push([]);
               usedW = 0;
             }
-            shelves[shelves.length - 1].push({ doc, idx, pages, widthPx, heightPx, theme });
+            shelves[shelves.length - 1].push({ doc, idx, pages, format, widthPx, heightPx, theme });
             usedW += shelves[shelves.length - 1].length > 1 ? widthPx + bookGapPx : widthPx;
           });
 
-          const addSlotW = 36;
+          const addSlotW = 34;
           const addFitsLastShelf = usedW + (shelves[shelves.length - 1].length > 0 ? bookGapPx : 0) + addSlotW <= shelfBudgetPx;
           if (!addFitsLastShelf) {
             shelves.push([]);
           }
-          shelves[shelves.length - 1].push({ isAddSlot: true, widthPx: addSlotW, heightPx: 144 });
+          shelves[shelves.length - 1].push({ isAddSlot: true, widthPx: addSlotW, heightPx: 140 });
+
+          const renderActiveDocMiniPreview = () => {
+            if (activeDocFormat === 'clip') {
+              return `
+                <div class="w-11 h-16 rounded-[4px] flex-shrink-0 border border-black/25 bg-[#F1F1ED] text-[#171717] flex flex-col justify-between p-1.5 shadow-md relative overflow-visible">
+                  <svg class="w-4 h-7 absolute -top-2.5 left-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]" viewBox="0 0 18 32" fill="none" aria-hidden="true">
+                    <path d="M5 24V7.5a4 4 0 0 1 8 0V22a2.5 2.5 0 0 1-5 0V9.5" stroke="#52525B" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M5 24V7.5a4 4 0 0 1 8 0V22a2.5 2.5 0 0 1-5 0V9.5" stroke="#E4E4E7" stroke-width="0.9" stroke-linecap="round"/>
+                  </svg>
+                  <div class="mt-3 space-y-1 px-0.5">
+                    <div class="h-[1.5px] w-full bg-black/20 rounded-full"></div>
+                    <div class="h-[1.5px] w-4/5 bg-black/15 rounded-full"></div>
+                    <div class="h-[1.5px] w-full bg-black/15 rounded-full"></div>
+                  </div>
+                  <span class="block text-[7.5px] font-bold tabular-nums text-center text-black/65">${activeDocPages}p</span>
+                </div>
+              `;
+            }
+            if (activeDocFormat === 'binder') {
+              return `
+                <div
+                  class="w-11 h-16 rounded-[5px] flex-shrink-0 border border-black/45 flex flex-col items-center justify-between py-1.5 px-1 shadow-md relative overflow-hidden"
+                  style="background:${activeDocTheme.bg};"
+                >
+                  <div class="w-2 h-2 rounded-full border border-black/50 shadow-inner" style="background: radial-gradient(circle at 35% 35%, #f4f4f5, #71717a);"></div>
+                  <div class="w-full rounded-[2px] py-1 px-0.5 text-center border border-white/15" style="background:${activeDocTheme.cartouche};">
+                    <span class="block text-[7px] font-bold uppercase tracking-wider leading-tight" style="color:${activeDocTheme.text};">RING</span>
+                    <span class="block text-[7px] font-semibold tabular-nums opacity-90 mt-0.5" style="color:${activeDocTheme.text};">${activeDocPages}p</span>
+                  </div>
+                  <div class="w-2 h-2 rounded-full border border-black/50 shadow-inner" style="background: radial-gradient(circle at 35% 35%, #f4f4f5, #71717a);"></div>
+                </div>
+              `;
+            }
+            return `
+              <div
+                class="w-11 h-16 rounded-[5px] flex-shrink-0 border border-black/40 flex flex-col justify-between p-1.5 shadow-md relative overflow-hidden"
+                style="background:${activeDocTheme.bg};"
+              >
+                <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
+                <div class="text-center">
+                  <span class="block text-[7.5px] font-bold uppercase tracking-wider leading-tight" style="color:${activeDocTheme.text};">VOL ${String(activeDocIdx + 1).padStart(2, '0')}</span>
+                  <span class="block text-[7px] font-semibold tabular-nums opacity-85 mt-0.5" style="color:${activeDocTheme.text};">${activeDocPages}p</span>
+                </div>
+                <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
+              </div>
+            `;
+          };
 
           return `
             <div class="space-y-3 pt-1">
@@ -30592,10 +31059,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                           Shelf ${String(shelfIdx + 1).padStart(2, '0')}
                         </span>
                         <span class="text-[9px] font-medium text-mutedtext tabular-nums">
-                          ${shelfEntries.filter((e) => !e.isAddSlot).length} ${shelfEntries.filter((e) => !e.isAddSlot).length === 1 ? 'volume' : 'volumes'}
+                          ${shelfEntries.filter((e) => !e.isAddSlot).length} ${shelfEntries.filter((e) => !e.isAddSlot).length === 1 ? 'item' : 'items'}
                         </span>
                       </div>
-                      <div class="rounded-t-xl bg-gradient-to-b from-black/55 to-black/20 px-2 pt-3 pb-0.5 flex items-end gap-[6px]">
+                      <div class="rounded-t-xl bg-gradient-to-b from-black/55 to-black/20 px-2 pt-5 pb-0.5 flex items-end gap-[6px]">
                         ${shelfEntries
                           .map((entry) => {
                             if (entry.isAddSlot) {
@@ -30605,22 +31072,124 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                                   onclick="openTopicAddModalForCategory('Documents')"
                                   style="height:${entry.heightPx}px; width:${entry.widthPx}px;"
                                   class="tactile-btn flex-shrink-0 rounded-t-[6px] rounded-b-[2px] border border-dashed border-borderline hover:border-coral bg-cardbg/55 hover:bg-pillbg text-secondarytext hover:text-coral flex flex-col items-center justify-center gap-1.5 transition"
-                                  title="Shelve new PDF or book"
+                                  title="Shelve new PDF, binder, or book"
                                 >
                                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                   <span class="book-spine-vertical-title text-[8.5px] font-semibold uppercase tracking-widest">Add</span>
                                 </button>
                               `;
                             }
-                            const { doc, idx, pages, widthPx, heightPx, theme } = entry;
+                            const { doc, idx, pages, format, widthPx, heightPx, theme } = entry;
                             const isSelected = String(doc.id) === String(activeDoc.id);
-                            const isSlim = widthPx < 36;
-                            const shortVol = isSlim ? `${idx + 1}` : `V${String(idx + 1).padStart(2, '0')}`;
+                            // Never cram spine titles onto thin documents (< 36px) or paper-clipped sheets
+                            const showSpineTitle = format !== 'clip' && widthPx >= 36;
+                            const shortVol = widthPx < 36 ? '' : `V${String(idx + 1).padStart(2, '0')}`;
+
+                            if (format === 'clip') {
+                              // Paper-clipped thin document packet (clean paper edge, metallic paper clip on top, NO spine title)
+                              return `
+                                <button
+                                  type="button"
+                                  onclick="selectTopicDocumentVolume('${doc.id}')"
+                                  title="${escapeHtml(doc.title)} (${pages} pages · Paper Clip)"
+                                  style="height:${heightPx}px; width:${widthPx}px; background: repeating-linear-gradient(90deg, #ECECE7 0px, #ECECE7 2px, #D6D6D0 2px, #D6D6D0 3px);"
+                                  class="tactile-btn group relative flex-shrink-0 rounded-t-[2px] rounded-b-[1px] border ${
+                                    isSelected
+                                      ? 'border-coral -translate-y-2 shadow-[0_10px_18px_rgba(0,0,0,0.75)]'
+                                      : 'border-black/45 hover:-translate-y-1 shadow-[2px_0_6px_rgba(0,0,0,0.45)]'
+                                  } flex flex-col items-center justify-between overflow-visible transition-transform duration-200 select-none"
+                                >
+                                  <!-- Metallic Steel Paper Clip clamped over top edge -->
+                                  <svg class="w-3.5 h-7 absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.65)]" viewBox="0 0 18 34" fill="none" aria-hidden="true">
+                                    <path d="M5 26V7.5a4 4 0 0 1 8 0V23a2.4 2.4 0 0 1-4.8 0V10" stroke="#3F3F46" stroke-width="2.4" stroke-linecap="round"/>
+                                    <path d="M5 26V7.5a4 4 0 0 1 8 0V23a2.4 2.4 0 0 1-4.8 0V10" stroke="#E4E4E7" stroke-width="1" stroke-linecap="round"/>
+                                  </svg>
+                                  <!-- Accent top header edge strip -->
+                                  <div class="w-full h-[3px] flex-shrink-0" style="background: rgb(var(--color-accent) / ${isSelected ? '1' : '0.72'});"></div>
+                                  <div class="flex-1"></div>
+                                  <div class="w-full pb-1.5 flex flex-col items-center gap-0.5">
+                                    ${
+                                      doc.done
+                                        ? `<span class="w-2.5 h-2.5 rounded-full flex items-center justify-center text-[6.5px] font-bold bg-coral text-onaccent" title="Read">✓</span>`
+                                        : ''
+                                    }
+                                    ${
+                                      widthPx >= 18
+                                        ? `<span class="text-[6.5px] font-bold tabular-nums leading-none text-black/65">${pages}p</span>`
+                                        : ''
+                                    }
+                                  </div>
+                                </button>
+                              `;
+                            }
+
+                            if (format === 'binder') {
+                              // Accent Ring Binder with metallic top/bottom spine rivets & recessed spine label pocket
+                              return `
+                                <button
+                                  type="button"
+                                  onclick="selectTopicDocumentVolume('${doc.id}')"
+                                  title="${escapeHtml(doc.title)} (${pages} pages · Ring Binder)"
+                                  style="height:${heightPx}px; width:${widthPx}px; background:${theme.bg};"
+                                  class="tactile-btn group relative flex-shrink-0 rounded-t-[5px] rounded-b-[2px] border ${
+                                    isSelected
+                                      ? 'border-primarytext -translate-y-2 shadow-[0_10px_18px_rgba(0,0,0,0.75)]'
+                                      : 'border-black/55 hover:-translate-y-1 shadow-[3px_0_8px_rgba(0,0,0,0.55)]'
+                                  } flex flex-col items-center justify-between overflow-hidden transition-transform duration-200 select-none"
+                                >
+                                  <!-- Subtle binder hinge vertical seam lines -->
+                                  <div class="pointer-events-none absolute inset-y-0 left-[2px] w-[1px] bg-white/15"></div>
+                                  <div class="pointer-events-none absolute inset-y-0 right-[2px] w-[1px] bg-black/30"></div>
+
+                                  <!-- Top Metallic Ring Rivet -->
+                                  <div class="w-full pt-2.5 flex flex-col items-center gap-1.5 relative z-10">
+                                    <span class="w-2.5 h-2.5 rounded-full border border-black/65 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)]" style="background: radial-gradient(circle at 35% 30%, #f4f4f5 0%, #a1a1aa 58%, #52525b 100%);">
+                                      <span class="w-1 h-1 rounded-full bg-black/55"></span>
+                                    </span>
+                                  </div>
+
+                                  <!-- Recessed Spine Label Pocket (title only when spine is wide enough) -->
+                                  <div class="flex-1 w-full flex items-center justify-center px-1 py-2 overflow-hidden relative z-10">
+                                    ${
+                                      showSpineTitle
+                                        ? `<div class="w-full h-full max-h-[96px] rounded-[3px] border border-white/15 px-0.5 py-1.5 flex items-center justify-center overflow-hidden" style="background:${theme.cartouche};">
+                                            <span
+                                              class="book-spine-vertical-title font-display text-[9.5px] font-bold tracking-wide leading-tight line-clamp-2 max-h-full overflow-hidden text-ellipsis"
+                                              style="color:${theme.text};"
+                                            >
+                                              ${escapeHtml(doc.title)}
+                                            </span>
+                                          </div>`
+                                        : `<div class="w-[62%] h-12 rounded-[2px] border border-white/12 opacity-60" style="background:${theme.cartouche};"></div>`
+                                    }
+                                  </div>
+
+                                  <!-- Bottom Page Count, Read Seal & Lower Metallic Ring Rivet -->
+                                  <div class="w-full pb-2.5 flex flex-col items-center gap-1.5 relative z-10">
+                                    <div class="flex flex-col items-center gap-0.5">
+                                      ${
+                                        doc.done
+                                          ? `<span class="w-3 h-3 rounded-full flex items-center justify-center text-[7px] font-bold" style="background:${theme.text}; color:${theme.cartouche};" title="Read">✓</span>`
+                                          : ''
+                                      }
+                                      <span class="text-[7px] font-bold tabular-nums leading-none opacity-90" style="color:${theme.text};">
+                                        ${pages}p
+                                      </span>
+                                    </div>
+                                    <span class="w-2.5 h-2.5 rounded-full border border-black/65 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)]" style="background: radial-gradient(circle at 35% 30%, #f4f4f5 0%, #a1a1aa 58%, #52525b 100%);">
+                                      <span class="w-1 h-1 rounded-full bg-black/55"></span>
+                                    </span>
+                                  </div>
+                                </button>
+                              `;
+                            }
+
+                            // Accent Hardcover Book (title hidden automatically on thin spines < 36px)
                             return `
                               <button
                                 type="button"
                                 onclick="selectTopicDocumentVolume('${doc.id}')"
-                                title="${escapeHtml(doc.title)} (${pages} pages)"
+                                title="${escapeHtml(doc.title)} (${pages} pages · Book)"
                                 style="height:${heightPx}px; width:${widthPx}px; background:${theme.bg};"
                                 class="tactile-btn group relative flex-shrink-0 rounded-t-[6px] rounded-b-[2px] border ${
                                   isSelected
@@ -30631,19 +31200,25 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                                 <!-- Top Bookcloth Spine Ribs -->
                                 <div class="w-full pt-1.5 space-y-1">
                                   <div class="h-[2px] w-full opacity-75" style="background:${theme.band};"></div>
-                                  <div class="px-0.5 py-0.5 text-[7px] font-bold tracking-wider uppercase text-center truncate" style="background:${theme.cartouche}; color:${theme.text};">
-                                    ${shortVol}
-                                  </div>
+                                  ${
+                                    shortVol
+                                      ? `<div class="px-0.5 py-0.5 text-[7px] font-bold tracking-wider uppercase text-center truncate" style="background:${theme.cartouche}; color:${theme.text};">${shortVol}</div>`
+                                      : ''
+                                  }
                                 </div>
 
-                                <!-- Vertical Spine Title -->
+                                <!-- Vertical Spine Title (only rendered when spine is thick enough) -->
                                 <div class="flex-1 flex items-center justify-center px-0.5 py-1.5 overflow-hidden">
-                                  <span
-                                    class="book-spine-vertical-title font-display ${isSlim ? 'text-[9px]' : 'text-[10px]'} font-bold tracking-wide leading-tight line-clamp-2 max-h-full overflow-hidden text-ellipsis"
-                                    style="color:${theme.text};"
-                                  >
-                                    ${escapeHtml(doc.title)}
-                                  </span>
+                                  ${
+                                    showSpineTitle
+                                      ? `<span
+                                          class="book-spine-vertical-title font-display text-[10px] font-bold tracking-wide leading-tight line-clamp-2 max-h-full overflow-hidden text-ellipsis"
+                                          style="color:${theme.text};"
+                                        >
+                                          ${escapeHtml(doc.title)}
+                                        </span>`
+                                      : ''
+                                  }
                                 </div>
 
                                 <!-- Bottom Page Count & Read Seal -->
@@ -30676,39 +31251,54 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <!-- Selected Volume Open Folio Inspector Card -->
               <div class="rounded-2xl bg-pillbg border border-borderline p-3.5 space-y-3">
                 <div class="flex items-start gap-3 min-w-0">
-                  <!-- Mini Accent Hardcover Preview -->
-                  <div
-                    class="w-11 h-16 rounded-[5px] flex-shrink-0 border border-black/40 flex flex-col justify-between p-1.5 shadow-md relative overflow-hidden"
-                    style="background:${activeDocTheme.bg};"
-                  >
-                    <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
-                    <div class="text-center">
-                      <span class="block text-[7.5px] font-bold uppercase tracking-wider leading-tight" style="color:${activeDocTheme.text};">VOL ${String(activeDocIdx + 1).padStart(2, '0')}</span>
-                      <span class="block text-[7px] font-semibold tabular-nums opacity-85 mt-0.5" style="color:${activeDocTheme.text};">${activeDocPages}p</span>
-                    </div>
-                    <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
-                  </div>
+                  <!-- Mini Preview matching Clip / Ring Binder / Book -->
+                  ${renderActiveDocMiniPreview()}
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline text-[9.5px] font-bold uppercase tracking-wider text-coral tabular-nums">
-                        ${activeDocPages} pages
-                      </span>
-                      <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline text-[9.5px] font-medium text-secondarytext tabular-nums">
-                        ${activeDocWidthPx}px spine
-                      </span>
+                    <div class="flex items-center gap-1.5 flex-wrap text-[10.5px] text-secondarytext tabular-nums">
+                      <span class="font-semibold text-coral">${getDocFormatLabel(activeDocFormat)}</span>
+                      <span class="text-mutedtext" aria-hidden="true">&middot;</span>
+                      <span>${activeDocPages} pages</span>
+                      <span class="text-mutedtext" aria-hidden="true">&middot;</span>
+                      <span>${activeDocWidthPx}px spine</span>
                       ${
                         activeDoc.done
-                          ? '<span class="px-2 py-0.5 rounded-md bg-coral/15 text-coral text-[9.5px] font-semibold">Read</span>'
+                          ? '<span class="text-mutedtext" aria-hidden="true">&middot;</span><span class="text-coral font-semibold">Read</span>'
                           : ''
                       }
                     </div>
-                    <p class="text-xs font-bold text-primarytext mt-1.5 truncate">${escapeHtml(activeDoc.title)}</p>
-                    <p class="text-[11px] text-secondarytext mt-0.5 leading-snug">${escapeHtml(activeDoc.note || 'Attach a PDF or adjust page count below to scale book thickness.')}</p>
+                    <p class="text-xs font-bold text-primarytext mt-1 truncate">${escapeHtml(activeDoc.title)}</p>
+                    <p class="text-[11px] text-secondarytext mt-0.5 leading-snug">${escapeHtml(activeDoc.note || 'Attach a PDF, switch binding format, or adjust page count below.')}</p>
                     ${
                       activeDoc.fileName
                         ? `<p class="text-[10px] text-mutedtext mt-1 truncate">File: ${escapeHtml(activeDoc.fileName)}</p>`
                         : ''
                     }
+                  </div>
+                </div>
+
+                <!-- Inline Binding Switcher (Paper Clip · Ring Binder · Book) -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderline/70">
+                  <span class="text-[10.5px] font-medium text-secondarytext">Binding</span>
+                  <div class="inline-flex items-center gap-1 bg-cardbg border border-borderline rounded-xl p-0.5" role="group" aria-label="Document shelf binding style">
+                    ${[
+                      { key: 'clip', label: 'Paper Clip' },
+                      { key: 'binder', label: 'Ring Binder' },
+                      { key: 'book', label: 'Book' },
+                    ]
+                      .map((opt) => {
+                        const isCur = activeDocFormat === opt.key;
+                        return `
+                          <button
+                            type="button"
+                            onclick="updateTopicDocumentFormat('${activeDoc.id}', '${opt.key}')"
+                            aria-pressed="${isCur ? 'true' : 'false'}"
+                            class="tactile-btn px-2.5 py-1 rounded-lg text-[10.5px] font-semibold transition whitespace-nowrap ${
+                              isCur ? 'bg-pillbg text-primarytext' : 'text-mutedtext hover:text-secondarytext'
+                            }"
+                          >${opt.label}</button>
+                        `;
+                      })
+                      .join('')}
                   </div>
                 </div>
 
@@ -31011,10 +31601,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                           type="button"
                           onclick="togglePlayTopicMediaResource('${r.id}')"
                           class="tactile-btn w-9 h-9 rounded-full bg-coral text-onaccent flex items-center justify-center shadow-sm hover:scale-105 transition"
-                          title="${isPlaying ? 'Pause reel' : 'Spin & play reel'}"
+                          title="${r.url ? 'Open & play media link' : (isPlaying ? 'Pause reel' : 'Spin & play reel')}"
+                          aria-label="${r.url ? 'Play and open ' + escapeHtml(r.title) : (isPlaying ? 'Pause ' : 'Play ') + escapeHtml(r.title)}"
                         >
                           ${
-                            isPlaying
+                            !r.url && isPlaying
                               ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>'
                               : '<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
                           }
@@ -31033,11 +31624,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       </div>
 
                       <div class="flex items-center gap-1">
-                        ${
-                          r.url
-                            ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(r.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-[10px] font-semibold text-coral transition" title="Open external stream">Open</button>`
-                            : `<span class="text-[10px] text-mutedtext tabular-nums">${r.done ? 'Watched' : 'Reel #' + String(activeReelIdx + 1).padStart(2, '0')}</span>`
-                        }
+                        <span class="text-[10px] text-mutedtext tabular-nums">${r.done ? 'Watched' : 'Reel #' + String(activeReelIdx + 1).padStart(2, '0')}</span>
                       </div>
                     </div>
 
@@ -31252,6 +31839,19 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderTopicDetailView(ctx.activeNode, ctx.chain);
     }
 
+    function updateTopicDocumentFormat(docId, nextFormat) {
+      if (!['clip', 'binder', 'book'].includes(nextFormat)) return;
+      const ctx = getActiveTopicContext();
+      const node = ctx ? ctx.activeNode : null;
+      if (!node || !Array.isArray(node.resources)) return;
+      const doc = node.resources.find((r) => String(r.id) === String(docId));
+      if (!doc) return;
+      doc.docFormat = nextFormat;
+      saveState();
+      playSfx('tick');
+      renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
     function selectTopicMediaReel(reelId) {
       const ctx = getActiveTopicContext();
       const topic = ctx ? ctx.rootTopic : null;
@@ -31299,6 +31899,25 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function togglePlayTopicMediaResource(resourceId) {
+      const ctx = getActiveTopicContext();
+      const node = ctx ? ctx.activeNode : null;
+      const resource = node && Array.isArray(node.resources)
+        ? node.resources.find((r) => String(r.id) === String(resourceId))
+        : null;
+      const targetUrl = resource?.url || (Array.isArray(resource?.items) ? (resource.items.find((ep) => ep?.url)?.url || '') : '');
+
+      if (targetUrl) {
+        playSfx('pop');
+        openTopicResourceUrl(targetUrl);
+        const pState = ensureTopicMediaState(resourceId);
+        Object.keys(state.topicMediaPlayerState || {}).forEach((k) => {
+          state.topicMediaPlayerState[k].playing = false;
+        });
+        pState.playing = true;
+        if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
+        return;
+      }
+
       const pState = ensureTopicMediaState(resourceId);
       const nextPlaying = !pState.playing;
       Object.keys(state.topicMediaPlayerState || {}).forEach((k) => {
@@ -31320,13 +31939,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             clearInterval(topicMediaTickerInterval);
             topicMediaTickerInterval = null;
           }
-          const ctx = getActiveTopicContext();
-          if (ctx && state.activeTopicDetailTab === 'resources') {
-            renderTopicDetailView(ctx.activeNode, ctx.chain);
+          const liveCtx = getActiveTopicContext();
+          if (liveCtx && state.activeTopicTab === 'resources') {
+            renderTopicDetailView(liveCtx.activeNode, liveCtx.chain);
           }
         }, 1000);
       }
-      const ctx = getActiveTopicContext();
       if (ctx) renderTopicDetailView(ctx.activeNode, ctx.chain);
     }
 
