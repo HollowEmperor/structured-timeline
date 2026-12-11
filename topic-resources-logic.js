@@ -301,7 +301,14 @@ export function normalizeResourceRecord(raw, nowTs = Date.now()) {
   const kind = raw.kind ? normalizeResourceBucket(raw.kind) : classified.suggestedKind;
   const playlistId = String(raw.playlistId || classified.playlistId || (isPlaylist && safeUrl ? `pl:${hashShort(safeUrl)}` : '')).trim();
 
-  return {
+  const rawPages = Number(raw.pageCount);
+  const pageCount = Number.isFinite(rawPages) && rawPages > 0 ? Math.round(rawPages) : 0;
+  const rawSize = Number(raw.fileSizeBytes);
+  const fileSizeBytes = Number.isFinite(rawSize) && rawSize > 0 ? Math.round(rawSize) : 0;
+  const rawDur = Number(raw.durationSec);
+  const rawEl = Number(raw.elapsedSec);
+
+  const record = {
     id: String(raw.id || `r-${nowTs}-${hashShort(safeUrl || title)}`),
     title,
     kind,
@@ -316,6 +323,14 @@ export function normalizeResourceRecord(raw, nowTs = Date.now()) {
     savedVia: String(raw.savedVia || 'manual'),
     items: normalizedItems,
   };
+  if (pageCount > 0) record.pageCount = pageCount;
+  if (raw.fileName) record.fileName = String(raw.fileName).trim();
+  if (fileSizeBytes > 0) record.fileSizeBytes = fileSizeBytes;
+  if (raw.fileType) record.fileType = String(raw.fileType).trim();
+  if (raw.fileUrl) record.fileUrl = String(raw.fileUrl);
+  if (Number.isFinite(rawDur) && rawDur > 0) record.durationSec = Math.round(rawDur);
+  if (Number.isFinite(rawEl) && rawEl >= 0) record.elapsedSec = Math.round(rawEl);
+  return record;
 }
 
 /**
@@ -530,6 +545,15 @@ export function upsertTopicResourceEntry(topicNode, payload, options = {}) {
     }
     if (normalized.url && !existing.url) {
       existing.url = normalized.url;
+    }
+    if (normalized.pageCount) {
+      existing.pageCount = normalized.pageCount;
+    }
+    if (normalized.fileName) {
+      existing.fileName = normalized.fileName;
+      if (normalized.fileSizeBytes) existing.fileSizeBytes = normalized.fileSizeBytes;
+      if (normalized.fileType) existing.fileType = normalized.fileType;
+      if (normalized.fileUrl) existing.fileUrl = normalized.fileUrl;
     }
 
     let addedCount = 0;

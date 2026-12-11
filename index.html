@@ -410,17 +410,20 @@
       color: rgb(var(--color-primarytext));
     }
 
-    /* Floating Pill Two-Tone Matte Navigation Bar (5 Tabs, Habits Centered) */
+    /* Docked Edge-to-Edge Two-Tone Matte Navigation Bar (Mobile Only, Habits Centered) */
     .notched-nav-shell {
       --active-nav-idx: 1;
       position: relative;
-      height: 76px;
-      border-radius: 9999px;
+      height: calc(76px + env(safe-area-inset-bottom, 0px));
+      border-radius: 24px 24px 0 0;
       background-color: rgb(var(--color-pillbg));
-      border: 1px solid rgb(var(--color-borderline) / 0.72);
-      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.78);
+      border-top: 1px solid rgb(var(--color-borderline) / 0.72);
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      box-shadow: 0 -8px 24px -10px rgba(0, 0, 0, 0.72);
       overflow: hidden;
-      padding: 0 14px;
+      padding: 0 10px env(safe-area-inset-bottom, 0px);
       isolation: isolate;
       contain: layout style paint;
     }
@@ -515,11 +518,44 @@
       transform: translate3d(0, 1px, 0);
     }
 
-    /* Scrollable Book-Spine Library Typography */
+    /* Multi-Shelf Book-Spine Library & Film Canister Media Reels */
     .book-spine-vertical-title {
       writing-mode: vertical-rl;
       text-orientation: mixed;
       transform: rotate(180deg);
+    }
+    .book-library-ledge {
+      height: 11px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgb(var(--color-borderline)) 0%, rgb(var(--color-pillbg)) 42%, rgb(var(--color-appbg)) 100%);
+      border: 1px solid rgb(var(--color-borderline) / 0.85);
+      box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.72);
+    }
+    @keyframes filmReelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .film-reel-spin {
+      animation: filmReelSpin 4.8s linear infinite;
+      transform-origin: center;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .film-reel-spin {
+        animation: none !important;
+      }
+    }
+    .film-sprocket-row {
+      height: 5px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 5px,
+        rgba(255, 255, 255, 0.24) 5px,
+        rgba(255, 255, 255, 0.24) 10px,
+        transparent 10px,
+        transparent 14px
+      );
     }
 
     .theme-modal-scrim {
@@ -3642,7 +3678,7 @@
         type="button"
         onclick="if (!state.topicDragDidMove) openNewTopicModal()"
         title="New Skill Tree Topic"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[92px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg id="topics-list-fab-plus-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3658,7 +3694,7 @@
         type="button"
         onclick="openInventoryAddModal()"
         title="Add Inventory Item"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[92px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3671,7 +3707,7 @@
         type="button"
         onclick="openTopicAddModal()"
         title="Add to Skill Tree"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[92px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3684,7 +3720,7 @@
         type="button"
         onclick="handleRoutinesFabClick()"
         title="Add Sticky Note or Automation"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[92px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3697,7 +3733,7 @@
         type="button"
         onclick="openPromptAddModal()"
         title="Add Prompt"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[92px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -4003,9 +4039,9 @@
         </div>
       </div>
 
-      <!-- Floating Pill Accent-Wave Navigation Bar (Habits Centered) -->
-      <div class="relative px-3 pb-3 pt-2 bg-sheetbg flex-shrink-0 z-20">
-        <div aria-hidden="true" class="pointer-events-none absolute -top-6 inset-x-0 h-6 bg-gradient-to-t from-sheetbg via-sheetbg/70 to-transparent"></div>
+      <!-- Docked Phone-Border Accent-Wave Navigation Bar (Mobile Only, Habits Centered) -->
+      <div class="lg:hidden relative bg-sheetbg flex-shrink-0 z-20">
+        <div aria-hidden="true" class="pointer-events-none absolute -top-5 inset-x-0 h-5 bg-gradient-to-t from-sheetbg via-sheetbg/70 to-transparent"></div>
         <nav id="primary-notched-nav" style="--active-nav-idx: 1;" class="notched-nav-shell grid grid-cols-5 items-stretch" aria-label="Primary Navigation">
           <!-- Crisp Two-Tone Under-Wave Black Pocket & Razor-Sharp Fading Accent Line (Zero Glow) -->
           <svg id="nav-wave-svg" class="nav-wave-svg" style="color: rgb(var(--color-accent));" aria-hidden="true" fill="none">
@@ -4081,7 +4117,7 @@
       role="menu"
       aria-label="Journal quick actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[146px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4167,7 +4203,7 @@
       role="menu"
       aria-label="Timeline quick actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[146px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4213,7 +4249,7 @@
       role="menu"
       aria-label="Habit and routine actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[146px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4260,7 +4296,7 @@
       title="New Task or Project"
       aria-haspopup="menu"
       aria-expanded="false"
-      class="tactile-btn fab-teardrop absolute right-4 lg:right-7 bottom-[104px] lg:bottom-6 z-20 w-12 h-12 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow"
+      class="tactile-btn fab-teardrop absolute right-4 lg:right-7 bottom-[92px] lg:bottom-6 z-20 w-12 h-12 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow"
     >
       <svg id="fab-plus-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -11339,12 +11375,17 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           resources: [
             { id: 'r-101', title: 'Francis D.K. Ching', kind: 'Mentors', note: 'Architectural graphics & spatial proportion', done: true },
             { id: 'r-102', title: 'Concepts App & Morpholio Trace', kind: 'Apps', note: 'Infinite vector scale & isometric grids', done: true },
-            { id: 'r-103', title: 'Perspective Grid Construction Sheet', kind: 'Documents', note: '30° / 60° isometric template & line-weight PDF', done: false },
-            { id: 'r-103b', title: 'Architectural Graphics — 6th Edition', kind: 'Documents', note: 'Orthographic projection, section rendering & paraline drawing manual', done: true },
-            { id: 'r-103c', title: 'Neufert Architects Data Handbook', kind: 'Documents', note: 'Ergonomic clearances, stair geometry & human scale reference plates', done: false },
-            { id: 'r-103d', title: 'Shadow & Sciagraphy Folio', kind: 'Documents', note: '45° solar projection & cast-shadow construction workbook', done: false },
+            { id: 'r-103', title: 'Perspective Grid Sheet', kind: 'Documents', note: '30° / 60° isometric template & line-weight PDF', pageCount: 16, fileName: 'perspective-grid-sheet.pdf', done: false },
+            { id: 'r-103b', title: 'Architectural Graphics — 6th Ed.', kind: 'Documents', note: 'Orthographic projection, section rendering & paraline drawing manual', pageCount: 264, fileName: 'architectural-graphics-6e.pdf', done: true },
+            { id: 'r-103c', title: 'Neufert Architects Data Handbook', kind: 'Documents', note: 'Ergonomic clearances, stair geometry & human scale reference plates', pageCount: 592, fileName: 'neufert-architects-data.pdf', done: false },
+            { id: 'r-103d', title: 'Shadow & Sciagraphy Folio', kind: 'Documents', note: '45° solar projection & cast-shadow construction workbook', pageCount: 94, fileName: 'shadow-sciagraphy-folio.pdf', done: false },
+            { id: 'r-103e', title: 'Form, Space & Order', kind: 'Documents', note: 'Primary elements, circulation geometry & architectural proportion plates', pageCount: 448, fileName: 'form-space-order.pdf', done: true },
+            { id: 'r-103f', title: 'Line-Weight Field Pocket Card', kind: 'Documents', note: 'Quick 0.1 / 0.3 / 0.5 / 0.8mm technical pen hierarchy sheet', pageCount: 22, fileName: 'line-weight-pocket.pdf', done: true },
+            { id: 'r-103g', title: 'Sectional Detailing Compendium', kind: 'Documents', note: 'Wall assemblies, roof eaves & structural cutaway plates', pageCount: 336, fileName: 'sectional-detailing.pdf', done: false },
             { id: 'r-104', title: 'Sectional Lighting & Shadow Breakdown', kind: 'Media', note: '45m visual lecture series on elevation depth', durationSec: 2710, elapsedSec: 648, done: false },
-            { id: 'r-104b', title: 'Exploded Axonometric Line-Weight Masterclass', kind: 'Media', note: 'Francis Ching Studio · Pen hierarchy & cutaway composition', durationSec: 1940, elapsedSec: 1120, done: true },
+            { id: 'r-104b', title: 'Exploded Axonometric Masterclass', kind: 'Media', note: 'Francis Ching Studio · Pen hierarchy & cutaway composition', durationSec: 1940, elapsedSec: 1120, done: true },
+            { id: 'r-104c', title: 'Two-Point Streetscape Ink Walkthrough', kind: 'Media', note: 'Live drafting reel · Eye-level horizon & vanishing anchors', durationSec: 1480, elapsedSec: 210, done: false },
+            { id: 'r-104d', title: 'Architectural Scale Figures & Trees', kind: 'Media', note: 'Fast-sketch proportions & entourage silhouettes', durationSec: 980, elapsedSec: 980, done: true },
           ],
         },
         {
@@ -11419,10 +11460,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           resources: [
             { id: 'r-201', title: 'Patricio Gonzalez Vivo', kind: 'Mentors', note: 'GLSL fragment math & SDF antialiasing', done: true },
             { id: 'r-202', title: 'Android GPU Inspector & RenderDoc', kind: 'Apps', note: 'Frame profiler & draw-call debugger', done: true },
-            { id: 'r-203', title: 'Android Game SDK & SwappyGL Docs', kind: 'Documents', note: 'Choreographer callbacks & native pacing spec', done: false },
-            { id: 'r-203b', title: 'The Book of Shaders — Complete Compendium', kind: 'Documents', note: 'Generative fragment shaders, signed distance fields & noise', done: true },
-            { id: 'r-203c', title: 'OpenGL ES 3.2 Programming Guide', kind: 'Documents', note: 'Uniform buffer objects, compute shaders & instanced draw calls', done: false },
-            { id: 'r-203d', title: 'JNI Specification & NDK Memory Model', kind: 'Documents', note: 'DirectByteBuffer pinning, local ref tables & thread attachment', done: true },
+            { id: 'r-203', title: 'Android Game SDK & SwappyGL Docs', kind: 'Documents', note: 'Choreographer callbacks & native pacing spec', pageCount: 38, fileName: 'swappygl-spec.pdf', done: false },
+            { id: 'r-203b', title: 'The Book of Shaders — Compendium', kind: 'Documents', note: 'Generative fragment shaders, signed distance fields & noise', pageCount: 312, fileName: 'book-of-shaders.pdf', done: true },
+            { id: 'r-203c', title: 'OpenGL ES 3.2 Programming Guide', kind: 'Documents', note: 'Uniform buffer objects, compute shaders & instanced draw calls', pageCount: 540, fileName: 'opengl-es-32-guide.pdf', done: false },
+            { id: 'r-203d', title: 'JNI Spec & NDK Memory Model', kind: 'Documents', note: 'DirectByteBuffer pinning, local ref tables & thread attachment', pageCount: 124, fileName: 'jni-ndk-memory.pdf', done: true },
             { id: 'r-204', title: 'Zero-Copy Vulkan & OpenGL ES Talk', kind: 'Media', note: 'Android Dev Summit · Native graphics deep dive', durationSec: 2340, elapsedSec: 425, done: false },
             { id: 'r-204b', title: 'Signed Distance Field UI Rendering at 120Hz', kind: 'Media', note: 'ShaderToy Live Session · Sub-pixel AA & UBO batching', durationSec: 1680, elapsedSec: 910, done: false },
           ],
@@ -11480,9 +11521,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           resources: [
             { id: 'r-301', title: 'Chan Karunamuni', kind: 'Mentors', note: 'Fluid gesture mechanics & spring physics', done: true },
             { id: 'r-302', title: 'Origami Studio & Rive', kind: 'Apps', note: 'Interactive state-machine & spring prototyping', done: false },
-            { id: 'r-303', title: 'Spatial Interaction Guidelines', kind: 'Documents', note: 'Touch target ergonomics & depth tokens', done: true },
-            { id: 'r-303b', title: 'The Design of Everyday Things', kind: 'Documents', note: 'Signifiers, tactile affordances & natural conceptual mappings', done: true },
-            { id: 'r-303c', title: 'Critically Damped Spring Equations', kind: 'Documents', note: 'Pointer velocity projection & rubber-band deceleration math', done: false },
+            { id: 'r-303', title: 'Spatial Interaction Guidelines', kind: 'Documents', note: 'Touch target ergonomics & depth tokens', pageCount: 44, fileName: 'spatial-guidelines.pdf', done: true },
+            { id: 'r-303b', title: 'The Design of Everyday Things', kind: 'Documents', note: 'Signifiers, tactile affordances & natural conceptual mappings', pageCount: 368, fileName: 'design-everyday-things.pdf', done: true },
+            { id: 'r-303c', title: 'Critically Damped Spring Equations', kind: 'Documents', note: 'Pointer velocity projection & rubber-band deceleration math', pageCount: 18, fileName: 'spring-equations.pdf', done: false },
             { id: 'r-304', title: 'Designing Fluid Interfaces — WWDC', kind: 'Media', note: 'Chan Karunamuni · Momentum projection & rubber-banding keynote', durationSec: 2150, elapsedSec: 1290, done: true },
           ],
         },
@@ -11529,9 +11570,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           resources: [
             { id: 'r-401', title: 'Donella Meadows', kind: 'Mentors', note: 'Twelve leverage points to intervene in a system', done: true },
             { id: 'r-402', title: 'Loopy & Obsidian Canvas', kind: 'Apps', note: 'Interactive stock-and-flow simulation', done: false },
-            { id: 'r-403', title: 'Thinking in Systems — Notes PDF', kind: 'Documents', note: 'Annotated summary of stocks, delays & resilience', done: true },
-            { id: 'r-403b', title: 'Leverage Points: Places to Intervene', kind: 'Documents', note: 'Meadows monograph on parameters, buffers & paradigm shifts', done: true },
-            { id: 'r-403c', title: 'The Fifth Discipline — Fieldbook', kind: 'Documents', note: 'Causal loop archetypes, shifting the burden & limits to growth', done: false },
+            { id: 'r-403', title: 'Thinking in Systems — Notes PDF', kind: 'Documents', note: 'Annotated summary of stocks, delays & resilience', pageCount: 28, fileName: 'thinking-in-systems-notes.pdf', done: true },
+            { id: 'r-403b', title: 'Leverage Points: Places to Intervene', kind: 'Documents', note: 'Meadows monograph on parameters, buffers & paradigm shifts', pageCount: 72, fileName: 'leverage-points.pdf', done: true },
+            { id: 'r-403c', title: 'The Fifth Discipline — Fieldbook', kind: 'Documents', note: 'Causal loop archetypes, shifting the burden & limits to growth', pageCount: 590, fileName: 'fifth-discipline-fieldbook.pdf', done: false },
             { id: 'r-404', title: 'Systems Dynamics Seminar', kind: 'Media', note: 'Donella Meadows Archive · Reinforcing feedback loops lecture', durationSec: 2520, elapsedSec: 540, done: false },
           ],
         },
@@ -27506,26 +27547,45 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <button type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-bold text-xs">Log Achievement</button>
         `;
       } else {
+        window.__pendingModalResourceFile = null;
+        const preselectedBucket = ['Mentors', 'Apps', 'Documents', 'Media'].includes(state.activeResourceCategory)
+          ? state.activeResourceCategory
+          : 'Documents';
+        const showDocFields = preselectedBucket === 'Documents';
         formEl.innerHTML = `
           <div class="bg-cardbg border border-borderline rounded-2xl p-3.5 space-y-3">
             <div class="space-y-1">
               <label for="modal-resource-url" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Link or Playlist URL (optional)</label>
-              <input id="modal-resource-url" type="url" oninput="autoClassifyModalResourceUrl(this.value)" placeholder="https://youtube.com/playlist?list=... or reel/article URL" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+              <input id="modal-resource-url" type="url" oninput="autoClassifyModalResourceUrl(this.value)" placeholder="https://youtube.com/playlist?list=... or PDF/article URL" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
               <p id="modal-resource-url-hint" class="hidden text-[10.5px] text-coral font-medium px-0.5"></p>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="space-y-1">
                 <label for="modal-resource-kind" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Bucket</label>
-                <select id="modal-resource-kind" class="w-full bg-pillbg text-xs font-semibold text-coral px-2.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none">
-                  <option value="Mentors">Mentors</option>
-                  <option value="Apps">Apps</option>
-                  <option value="Documents">Documents</option>
-                  <option value="Media">Media</option>
+                <select id="modal-resource-kind" onchange="toggleModalResourceBucketFields()" class="w-full bg-pillbg text-xs font-semibold text-coral px-2.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none">
+                  <option value="Mentors" ${preselectedBucket === 'Mentors' ? 'selected' : ''}>Mentors</option>
+                  <option value="Apps" ${preselectedBucket === 'Apps' ? 'selected' : ''}>Apps</option>
+                  <option value="Documents" ${preselectedBucket === 'Documents' ? 'selected' : ''}>Documents</option>
+                  <option value="Media" ${preselectedBucket === 'Media' ? 'selected' : ''}>Media</option>
                 </select>
               </div>
               <div class="col-span-2 space-y-1">
                 <label for="modal-resource-title" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Resource Title</label>
-                <input id="modal-resource-title" type="text" required placeholder="e.g. Francis D.K. Ching" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+                <input id="modal-resource-title" type="text" required placeholder="e.g. Architectural Graphics" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3.5 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none" />
+              </div>
+            </div>
+            <div id="modal-resource-doc-fields" class="${showDocFields ? '' : 'hidden'} grid grid-cols-3 gap-2 items-end">
+              <div class="col-span-2 space-y-1">
+                <label class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Attach PDF / Document</label>
+                <label class="tactile-btn flex items-center justify-between gap-2 w-full bg-pillbg hover:border-coral text-xs text-secondarytext hover:text-primarytext px-3 py-2.5 rounded-xl border border-dashed border-borderline cursor-pointer">
+                  <span id="modal-resource-file-label" class="truncate">Choose PDF or doc...</span>
+                  <svg class="w-4 h-4 text-coral flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"/></svg>
+                  <input id="modal-resource-file" type="file" accept=".pdf,.txt,.md,.doc,.docx,.epub" onchange="handleModalResourceFileSelect(this)" class="hidden" />
+                </label>
+              </div>
+              <div class="space-y-1">
+                <label for="modal-resource-pages" class="text-[10.5px] font-semibold uppercase tracking-wider text-secondarytext">Pages</label>
+                <input id="modal-resource-pages" type="number" min="1" max="3000" placeholder="120" class="w-full bg-pillbg text-xs text-primarytext placeholder-mutedtext px-3 py-2.5 rounded-xl border border-borderline focus:border-coral focus:outline-none tabular-nums" />
               </div>
             </div>
             <div class="space-y-1">
@@ -27536,6 +27596,71 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <button type="submit" class="tactile-btn w-full py-3 rounded-2xl bg-coral text-onaccent font-bold text-xs">Save Resource</button>
         `;
       }
+    }
+
+    function toggleModalResourceBucketFields() {
+      const kind = document.getElementById('modal-resource-kind')?.value || 'Documents';
+      const docFields = document.getElementById('modal-resource-doc-fields');
+      if (docFields) docFields.classList.toggle('hidden', kind !== 'Documents');
+    }
+
+    async function extractDocumentPageCountFromFile(file) {
+      if (!file) return 0;
+      const name = String(file.name || '').toLowerCase();
+      try {
+        if (file.type === 'application/pdf' || name.endsWith('.pdf')) {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let text = '';
+          const chunkSize = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            text += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          // Count explicit /Type /Page leaf objects and /Type /Pages /Count N tree totals
+          const pageLeafMatches = text.match(/\/Type\s*\/Page(?![A-Za-z])/g);
+          const leafCount = pageLeafMatches ? pageLeafMatches.length : 0;
+          let maxTreeCount = 0;
+          const treeRegex = /\/Type\s*\/Pages[\s\S]{0,220}?\/Count\s+(\d+)|\/Count\s+(\d+)[\s\S]{0,220}?\/Type\s*\/Pages/g;
+          let m;
+          while ((m = treeRegex.exec(text)) !== null) {
+            const c = parseInt(m[1] || m[2] || '0', 10);
+            if (Number.isFinite(c) && c > maxTreeCount && c <= 10000) maxTreeCount = c;
+          }
+          if (maxTreeCount > 0) return maxTreeCount;
+          if (leafCount > 0) return leafCount;
+          return Math.max(1, Math.round(file.size / 42000));
+        }
+        if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.html')) {
+          const txt = await file.text();
+          const words = txt.trim().split(/\s+/).filter(Boolean).length;
+          return Math.max(1, Math.ceil(words / 300));
+        }
+      } catch (_) {}
+      return Math.max(1, Math.round((file.size || 28000) / 28000));
+    }
+
+    async function handleModalResourceFileSelect(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const labelEl = document.getElementById('modal-resource-file-label');
+      const pagesEl = document.getElementById('modal-resource-pages');
+      const titleEl = document.getElementById('modal-resource-title');
+      if (labelEl) labelEl.textContent = 'Reading pages...';
+      const detectedPages = await extractDocumentPageCountFromFile(file);
+      const fileUrl = URL.createObjectURL(file);
+      window.__pendingModalResourceFile = {
+        fileName: file.name,
+        fileSizeBytes: file.size || 0,
+        fileType: file.type || '',
+        fileUrl,
+        pageCount: detectedPages,
+      };
+      if (labelEl) labelEl.textContent = `${file.name} (${detectedPages}p)`;
+      if (pagesEl) pagesEl.value = String(detectedPages);
+      if (titleEl && !titleEl.value.trim()) {
+        titleEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      }
+      playSfx('tick');
     }
 
     function autoClassifyModalResourceUrl(rawVal) {
@@ -27550,7 +27675,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const logic = window.TopicResourcesLogic;
       if (!logic) return;
       const info = logic.classifyResourceUrl(urlInput);
-      if (kindEl && info.suggestedKind) kindEl.value = info.suggestedKind;
+      if (kindEl && info.suggestedKind) {
+        kindEl.value = info.suggestedKind;
+        toggleModalResourceBucketFields();
+      }
       if (titleEl && !titleEl.value.trim() && info.hostname) {
         titleEl.placeholder = info.resourceType === 'playlist' ? `${info.platform.toUpperCase()} Playlist` : info.hostname;
       }
@@ -27670,16 +27798,36 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           const url = document.getElementById('modal-resource-url')?.value.trim() || '';
           const note = document.getElementById('modal-resource-note')?.value.trim() || '';
           const rawTitle = document.getElementById('modal-resource-title')?.value.trim() || '';
-          const title = rawTitle || url;
+          const rawPages = parseInt(document.getElementById('modal-resource-pages')?.value || '', 10);
+          const attached = window.__pendingModalResourceFile || null;
+          const pageCount = Number.isFinite(rawPages) && rawPages > 0
+            ? rawPages
+            : (attached?.pageCount || 0);
+          const title = rawTitle || attached?.fileName?.replace(/\.[^.]+$/, '') || url;
           if (!title) return;
+          const payload = {
+            title,
+            kind,
+            url,
+            note,
+            savedVia: 'manual',
+            ...(pageCount > 0 ? { pageCount } : {}),
+            ...(attached ? {
+              fileName: attached.fileName,
+              fileSizeBytes: attached.fileSizeBytes,
+              fileType: attached.fileType,
+              fileUrl: attached.fileUrl,
+            } : {}),
+          };
           if (window.TopicResourcesLogic?.upsertTopicResourceEntry) {
-            const up = window.TopicResourcesLogic.upsertTopicResourceEntry(topic, { title, kind, url, note, savedVia: 'manual' });
+            const up = window.TopicResourcesLogic.upsertTopicResourceEntry(topic, payload);
             if (up?.resource?.resourceType === 'playlist') {
               createdPlaylistResourceId = up.resource.id;
             }
           } else {
-            topic.resources.unshift({ id: `r-${Date.now()}`, title, kind, url, note, done: false });
+            topic.resources.unshift({ id: `r-${Date.now()}`, ...payload, done: false });
           }
+          window.__pendingModalResourceFile = null;
           state.activeTopicTab = 'resources';
         }
       });
@@ -30297,12 +30445,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           },
           {
             key: 'Documents',
-            desc: 'Scrollable library shelf of books, specs & folios',
+            desc: 'Stacked library shelves · accent covers scaled by page count',
             icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>',
           },
           {
             key: 'Media',
-            desc: 'Interactive media player decks & playlists',
+            desc: 'Film canister with scrollable reels & 35mm player deck',
             icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"/></svg>',
           },
         ];
@@ -30320,203 +30468,299 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           return `${m}:${String(rem).padStart(2, '0')}`;
         };
 
-        const BOOK_SPINE_THEMES = [
+        // Accent-derived bookcloth spine themes (dynamically update whenever Accent Color changes)
+        const ACCENT_BOOK_THEMES = [
           {
-            bg: 'linear-gradient(90deg, #121212 0%, #262626 22%, #1C1C1C 78%, #0A0A0A 100%)',
-            cartouche: '#000000',
-            band: '#E5E5E5',
-            text: '#FFFFFF',
-            sub: '#CCCCCC',
-            height: 162,
-            width: 50,
+            bg: 'linear-gradient(90deg, color-mix(in srgb, rgb(var(--color-accent)) 68%, #000) 0%, color-mix(in srgb, rgb(var(--color-accent)) 96%, #fff 6%) 20%, color-mix(in srgb, rgb(var(--color-accent)) 84%, #000) 76%, color-mix(in srgb, rgb(var(--color-accent)) 52%, #000) 100%)',
+            cartouche: 'color-mix(in srgb, rgb(var(--color-accent)) 44%, #000)',
+            band: 'rgb(var(--color-on-accent) / 0.72)',
+            text: 'rgb(var(--color-on-accent))',
+            heightBase: 158,
           },
           {
-            bg: 'linear-gradient(90deg, #1E1E1E 0%, #343434 24%, #282828 76%, #121212 100%)',
-            cartouche: '#0D0D0D',
-            band: '#CCCCCC',
-            text: '#FFFFFF',
-            sub: '#BDBDBD',
-            height: 174,
-            width: 52,
+            bg: 'linear-gradient(90deg, color-mix(in srgb, rgb(var(--color-accent)) 58%, #000) 0%, color-mix(in srgb, rgb(var(--color-accent)) 88%, #000) 22%, color-mix(in srgb, rgb(var(--color-accent)) 74%, #000) 78%, color-mix(in srgb, rgb(var(--color-accent)) 42%, #000) 100%)',
+            cartouche: 'color-mix(in srgb, rgb(var(--color-accent)) 36%, #000)',
+            band: 'rgb(var(--color-on-accent) / 0.65)',
+            text: 'rgb(var(--color-on-accent))',
+            heightBase: 168,
           },
           {
-            bg: 'linear-gradient(90deg, #0D0D0D 0%, #202020 25%, #161616 75%, #050505 100%)',
-            cartouche: '#000000',
-            band: '#B8B8B8',
-            text: '#F5F5F5',
-            sub: '#B0B0B0',
-            height: 156,
-            width: 46,
+            bg: 'linear-gradient(90deg, color-mix(in srgb, rgb(var(--color-accent)) 74%, #000) 0%, rgb(var(--color-accent)) 22%, color-mix(in srgb, rgb(var(--color-accent)) 88%, #000) 76%, color-mix(in srgb, rgb(var(--color-accent)) 56%, #000) 100%)',
+            cartouche: 'color-mix(in srgb, rgb(var(--color-accent)) 48%, #000)',
+            band: 'rgb(var(--color-on-accent) / 0.8)',
+            text: 'rgb(var(--color-on-accent))',
+            heightBase: 150,
           },
           {
-            bg: 'linear-gradient(90deg, #2A2A2A 0%, #444444 22%, #333333 78%, #1C1C1C 100%)',
-            cartouche: '#141414',
-            band: '#FFFFFF',
-            text: '#FFFFFF',
-            sub: '#D4D4D4',
-            height: 182,
-            width: 50,
+            bg: 'linear-gradient(90deg, color-mix(in srgb, rgb(var(--color-accent)) 62%, #000) 0%, color-mix(in srgb, rgb(var(--color-accent)) 92%, #000) 20%, color-mix(in srgb, rgb(var(--color-accent)) 80%, #000) 78%, color-mix(in srgb, rgb(var(--color-accent)) 46%, #000) 100%)',
+            cartouche: 'color-mix(in srgb, rgb(var(--color-accent)) 40%, #000)',
+            band: 'rgb(var(--color-on-accent) / 0.72)',
+            text: 'rgb(var(--color-on-accent))',
+            heightBase: 174,
           },
           {
-            bg: 'linear-gradient(90deg, #171717 0%, #2D2D2D 24%, #212121 76%, #0D0D0D 100%)',
-            cartouche: '#080808',
-            band: '#D4D4D4',
-            text: '#FFFFFF',
-            sub: '#C4C4C4',
-            height: 150,
-            width: 48,
-          },
-          {
-            bg: 'linear-gradient(90deg, #222222 0%, #3A3A3A 24%, #2C2C2C 76%, #141414 100%)',
-            cartouche: '#0A0A0A',
-            band: '#E0E0E0',
-            text: '#FFFFFF',
-            sub: '#CCCCCC',
-            height: 178,
-            width: 54,
+            bg: 'linear-gradient(90deg, color-mix(in srgb, rgb(var(--color-accent)) 52%, #000) 0%, color-mix(in srgb, rgb(var(--color-accent)) 82%, #000) 24%, color-mix(in srgb, rgb(var(--color-accent)) 68%, #000) 76%, color-mix(in srgb, rgb(var(--color-accent)) 38%, #000) 100%)',
+            cartouche: 'color-mix(in srgb, rgb(var(--color-accent)) 32%, #000)',
+            band: 'rgb(var(--color-on-accent) / 0.65)',
+            text: 'rgb(var(--color-on-accent))',
+            heightBase: 154,
           },
         ];
 
+        const getDocPageCount = (doc) => {
+          const explicit = Number(doc?.pageCount);
+          if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
+          if (doc?.fileSizeBytes && Number(doc.fileSizeBytes) > 0) {
+            return Math.max(1, Math.round(Number(doc.fileSizeBytes) / 36000));
+          }
+          const lower = `${doc?.title || ''} ${doc?.note || ''}`.toLowerCase();
+          if (/sheet|card|template|equations|notes/.test(lower)) return 20;
+          if (/handbook|compendium|guide|fieldbook/.test(lower)) return 460;
+          if (/edition|manual|order|things/.test(lower)) return 280;
+          return 120;
+        };
+
+        const getBookSpineThicknessPx = (pages) => {
+          const safePages = Math.max(1, Number(pages) || 1);
+          return Math.round(Math.min(76, Math.max(28, 22 + Math.sqrt(safePages) * 2.2)));
+        };
+
+        const getBookSpineHeightPx = (theme, pages) => {
+          const boost = pages >= 400 ? 12 : pages >= 200 ? 6 : pages <= 30 ? -8 : 0;
+          return Math.min(182, Math.max(138, theme.heightBase + boost));
+        };
+
         const renderDocumentsBookcaseShelf = (items) => {
           if (items.length === 0) {
-            return `<p class="text-[11px] text-mutedtext px-1 py-2">No documents on this library shelf yet. Tap + to shelve a book or PDF.</p>`;
+            return `
+              <div class="rounded-2xl bg-appbg border border-dashed border-borderline px-4 py-6 text-center space-y-2.5">
+                <p class="text-xs font-semibold text-primarytext">Library Shelves Empty</p>
+                <p class="text-[11px] text-secondarytext">Attach a PDF or document — each book’s cover takes your accent color and its spine thickness scales to the page count.</p>
+                <button type="button" onclick="openTopicAddModalForCategory('Documents')" class="tactile-btn px-4 py-1.5 rounded-full bg-coral text-onaccent text-[11px] font-bold">
+                  + Shelve First Book
+                </button>
+              </div>
+            `;
           }
           if (!state.selectedTopicDocByTopic) state.selectedTopicDocByTopic = {};
           const currentSelectedId = state.selectedTopicDocByTopic[topic.id];
           const activeDoc = items.find((d) => String(d.id) === String(currentSelectedId)) || items[0];
           state.selectedTopicDocByTopic[topic.id] = activeDoc.id;
-          const activeDocTheme = BOOK_SPINE_THEMES[Math.max(0, items.indexOf(activeDoc)) % BOOK_SPINE_THEMES.length];
+          const activeDocIdx = Math.max(0, items.indexOf(activeDoc));
+          const activeDocTheme = ACCENT_BOOK_THEMES[activeDocIdx % ACCENT_BOOK_THEMES.length];
+          const activeDocPages = getDocPageCount(activeDoc);
+          const activeDocWidthPx = getBookSpineThicknessPx(activeDocPages);
+
+          // Pack books across multi-row physical shelves (auto-wrapping to a new shelf below whenever a shelf fills up)
+          const isWideViewport = typeof window !== 'undefined' && window.innerWidth >= 1024;
+          const shelfBudgetPx = isWideViewport ? 440 : 292;
+          const bookGapPx = 6;
+          const shelves = [[]];
+          let usedW = 0;
+
+          items.forEach((doc, idx) => {
+            const pages = getDocPageCount(doc);
+            const widthPx = getBookSpineThicknessPx(pages);
+            const theme = ACCENT_BOOK_THEMES[idx % ACCENT_BOOK_THEMES.length];
+            const heightPx = getBookSpineHeightPx(theme, pages);
+            const needed = shelves[shelves.length - 1].length > 0 ? widthPx + bookGapPx : widthPx;
+            if (shelves[shelves.length - 1].length > 0 && usedW + needed > shelfBudgetPx) {
+              shelves.push([]);
+              usedW = 0;
+            }
+            shelves[shelves.length - 1].push({ doc, idx, pages, widthPx, heightPx, theme });
+            usedW += shelves[shelves.length - 1].length > 1 ? widthPx + bookGapPx : widthPx;
+          });
+
+          const addSlotW = 36;
+          const addFitsLastShelf = usedW + (shelves[shelves.length - 1].length > 0 ? bookGapPx : 0) + addSlotW <= shelfBudgetPx;
+          if (!addFitsLastShelf) {
+            shelves.push([]);
+          }
+          shelves[shelves.length - 1].push({ isAddSlot: true, widthPx: addSlotW, heightPx: 144 });
 
           return `
             <div class="space-y-3 pt-1">
-              <!-- Horizontal Scrollable Standing Book-Spine Library -->
-              <div class="relative rounded-2xl bg-[#050505] border border-borderline/85 pt-4 px-3.5 pb-3 shadow-inner">
-                <div class="flex items-end gap-1.5 overflow-x-auto pb-2 pt-2 px-1" style="scrollbar-width: thin;">
-                  ${items
-                    .map((doc, idx) => {
-                      const theme = BOOK_SPINE_THEMES[idx % BOOK_SPINE_THEMES.length];
-                      const isSelected = String(doc.id) === String(activeDoc.id);
-                      const shortVol = `VOL. ${String(idx + 1).padStart(2, '0')}`;
-                      return `
-                        <button
-                          type="button"
-                          onclick="selectTopicDocumentVolume('${doc.id}')"
-                          title="${escapeHtml(doc.title)}"
-                          style="height:${theme.height}px; width:${theme.width}px; background:${theme.bg};"
-                          class="tactile-btn group relative flex-shrink-0 rounded-t-[6px] rounded-b-[3px] border ${
-                            isSelected
-                              ? 'border-primarytext -translate-y-2 ring-2 ring-coral/70'
-                              : 'border-black/55 hover:-translate-y-1'
-                          } flex flex-col justify-between overflow-hidden transition-all duration-200 select-none shadow-[3px_0_8px_rgba(0,0,0,0.55)]"
-                        >
-                          <!-- Top Spine Ribs & Monochrome Band -->
-                          <div class="w-full pt-1.5 space-y-1">
-                            <div class="h-[2px] w-full opacity-80" style="background:${theme.band};"></div>
-                            <div class="h-[3px] w-full bg-black/35 border-y border-white/15"></div>
-                            <div class="px-1 py-0.5 text-[7.5px] font-bold tracking-widest uppercase text-center truncate" style="background:${theme.cartouche}; color:${theme.text}; border-top:1px solid ${theme.band}; border-bottom:1px solid ${theme.band};">
-                              ${shortVol}
-                            </div>
-                          </div>
-
-                          <!-- Vertical Spine Title Cartouche -->
-                          <div class="flex-1 flex items-center justify-center px-1 py-1.5 overflow-hidden">
-                            <span
-                              class="book-spine-vertical-title font-display text-[10px] font-bold tracking-wide leading-none line-clamp-2 max-h-full overflow-hidden text-ellipsis"
-                              style="color:${theme.text};"
-                            >
-                              ${escapeHtml(doc.title)}
-                            </span>
-                          </div>
-
-                          <!-- Bottom Spine Ribs & Read Seal -->
-                          <div class="w-full pb-1.5 space-y-1">
-                            <div class="flex items-center justify-center">
-                              <span
-                                class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold border"
-                                style="background:${doc.done ? '#FFFFFF' : 'rgba(0,0,0,0.55)'}; border-color:${theme.band}; color:${doc.done ? '#000000' : theme.text};"
-                                title="${doc.done ? 'Read / Verified' : 'Unread volume'}"
+              <!-- Multi-Shelf Physical Bookcase Library (Wraps Automatically Into Stacked Shelves) -->
+              <div class="rounded-2xl bg-appbg border border-borderline p-3 space-y-3.5">
+                ${shelves
+                  .map(
+                    (shelfEntries, shelfIdx) => `
+                    <div class="space-y-0">
+                      <div class="flex items-center justify-between px-1 pb-1.5">
+                        <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-mutedtext">
+                          Shelf ${String(shelfIdx + 1).padStart(2, '0')}
+                        </span>
+                        <span class="text-[9px] font-medium text-mutedtext tabular-nums">
+                          ${shelfEntries.filter((e) => !e.isAddSlot).length} ${shelfEntries.filter((e) => !e.isAddSlot).length === 1 ? 'volume' : 'volumes'}
+                        </span>
+                      </div>
+                      <div class="rounded-t-xl bg-gradient-to-b from-black/55 to-black/20 px-2 pt-3 pb-0.5 flex items-end gap-[6px]">
+                        ${shelfEntries
+                          .map((entry) => {
+                            if (entry.isAddSlot) {
+                              return `
+                                <button
+                                  type="button"
+                                  onclick="openTopicAddModalForCategory('Documents')"
+                                  style="height:${entry.heightPx}px; width:${entry.widthPx}px;"
+                                  class="tactile-btn flex-shrink-0 rounded-t-[6px] rounded-b-[2px] border border-dashed border-borderline hover:border-coral bg-cardbg/55 hover:bg-pillbg text-secondarytext hover:text-coral flex flex-col items-center justify-center gap-1.5 transition"
+                                  title="Shelve new PDF or book"
+                                >
+                                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                  <span class="book-spine-vertical-title text-[8.5px] font-semibold uppercase tracking-widest">Add</span>
+                                </button>
+                              `;
+                            }
+                            const { doc, idx, pages, widthPx, heightPx, theme } = entry;
+                            const isSelected = String(doc.id) === String(activeDoc.id);
+                            const isSlim = widthPx < 36;
+                            const shortVol = isSlim ? `${idx + 1}` : `V${String(idx + 1).padStart(2, '0')}`;
+                            return `
+                              <button
+                                type="button"
+                                onclick="selectTopicDocumentVolume('${doc.id}')"
+                                title="${escapeHtml(doc.title)} (${pages} pages)"
+                                style="height:${heightPx}px; width:${widthPx}px; background:${theme.bg};"
+                                class="tactile-btn group relative flex-shrink-0 rounded-t-[6px] rounded-b-[2px] border ${
+                                  isSelected
+                                    ? 'border-primarytext -translate-y-2 shadow-[0_10px_18px_rgba(0,0,0,0.75)]'
+                                    : 'border-black/50 hover:-translate-y-1 shadow-[3px_0_8px_rgba(0,0,0,0.55)]'
+                                } flex flex-col justify-between overflow-hidden transition-transform duration-200 select-none"
                               >
-                                ${doc.done ? '✓' : idx + 1}
-                              </span>
-                            </div>
-                            <div class="h-[3px] w-full bg-black/35 border-y border-white/15"></div>
-                            <div class="h-[2px] w-full opacity-80" style="background:${theme.band};"></div>
-                          </div>
-                        </button>
-                      `;
-                    })
-                    .join('')}
+                                <!-- Top Bookcloth Spine Ribs -->
+                                <div class="w-full pt-1.5 space-y-1">
+                                  <div class="h-[2px] w-full opacity-75" style="background:${theme.band};"></div>
+                                  <div class="px-0.5 py-0.5 text-[7px] font-bold tracking-wider uppercase text-center truncate" style="background:${theme.cartouche}; color:${theme.text};">
+                                    ${shortVol}
+                                  </div>
+                                </div>
 
-                  <!-- Add Volume Spine Slot -->
-                  <button
-                    type="button"
-                    onclick="openTopicAddModalForCategory('Documents')"
-                    style="height:152px; width:44px;"
-                    class="tactile-btn flex-shrink-0 rounded-t-[6px] rounded-b-[3px] border border-dashed border-borderline hover:border-coral bg-appbg/60 hover:bg-pillbg/70 text-secondarytext hover:text-coral flex flex-col items-center justify-center gap-1.5 transition"
-                    title="Shelve new document"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    <span class="book-spine-vertical-title text-[9px] font-semibold uppercase tracking-widest">Add Book</span>
-                  </button>
-                </div>
+                                <!-- Vertical Spine Title -->
+                                <div class="flex-1 flex items-center justify-center px-0.5 py-1.5 overflow-hidden">
+                                  <span
+                                    class="book-spine-vertical-title font-display ${isSlim ? 'text-[9px]' : 'text-[10px]'} font-bold tracking-wide leading-tight line-clamp-2 max-h-full overflow-hidden text-ellipsis"
+                                    style="color:${theme.text};"
+                                  >
+                                    ${escapeHtml(doc.title)}
+                                  </span>
+                                </div>
 
-                <!-- Monochrome Library Shelf Ledge -->
-                <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-[#141414] via-[#363636] to-[#141414] border border-borderline shadow-[0_4px_10px_rgba(0,0,0,0.55)]"></div>
+                                <!-- Bottom Page Count & Read Seal -->
+                                <div class="w-full pb-1.5 space-y-1">
+                                  <div class="flex flex-col items-center gap-0.5">
+                                    <span class="text-[7.5px] font-bold tabular-nums leading-none opacity-90" style="color:${theme.text};">
+                                      ${pages}p
+                                    </span>
+                                    ${
+                                      doc.done
+                                        ? `<span class="w-3 h-3 rounded-full flex items-center justify-center text-[7px] font-bold" style="background:${theme.text}; color:${theme.cartouche};" title="Read">✓</span>`
+                                        : ''
+                                    }
+                                  </div>
+                                  <div class="h-[2px] w-full opacity-75" style="background:${theme.band};"></div>
+                                </div>
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>
+                      <!-- Physical Shelf Ledge -->
+                      <div class="book-library-ledge w-full"></div>
+                    </div>
+                  `
+                  )
+                  .join('')}
               </div>
 
               <!-- Selected Volume Open Folio Inspector Card -->
-              <div class="rounded-2xl bg-pillbg border border-borderline p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="rounded-2xl bg-pillbg border border-borderline p-3.5 space-y-3">
                 <div class="flex items-start gap-3 min-w-0">
+                  <!-- Mini Accent Hardcover Preview -->
                   <div
-                    class="w-10 h-14 rounded-[5px] flex-shrink-0 border border-white/20 flex flex-col justify-between p-1 shadow-md"
+                    class="w-11 h-16 rounded-[5px] flex-shrink-0 border border-black/40 flex flex-col justify-between p-1.5 shadow-md relative overflow-hidden"
                     style="background:${activeDocTheme.bg};"
                   >
-                    <div class="h-[2px] w-full" style="background:${activeDocTheme.band};"></div>
-                    <span class="text-[8px] font-bold text-center leading-tight uppercase" style="color:${activeDocTheme.text};">VOL</span>
-                    <div class="h-[2px] w-full" style="background:${activeDocTheme.band};"></div>
+                    <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
+                    <div class="text-center">
+                      <span class="block text-[7.5px] font-bold uppercase tracking-wider leading-tight" style="color:${activeDocTheme.text};">VOL ${String(activeDocIdx + 1).padStart(2, '0')}</span>
+                      <span class="block text-[7px] font-semibold tabular-nums opacity-85 mt-0.5" style="color:${activeDocTheme.text};">${activeDocPages}p</span>
+                    </div>
+                    <div class="h-[2px] w-full opacity-80" style="background:${activeDocTheme.band};"></div>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline text-[9.5px] font-bold uppercase tracking-wider text-coral">
-                        Shelf Volume ${items.indexOf(activeDoc) + 1} of ${items.length}
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline text-[9.5px] font-bold uppercase tracking-wider text-coral tabular-nums">
+                        ${activeDocPages} pages
+                      </span>
+                      <span class="px-2 py-0.5 rounded-md bg-cardbg border border-borderline text-[9.5px] font-medium text-secondarytext tabular-nums">
+                        ${activeDocWidthPx}px spine
                       </span>
                       ${
                         activeDoc.done
-                          ? '<span class="px-2 py-0.5 rounded-md bg-emerald/15 text-emerald text-[9.5px] font-semibold">Completed Reading</span>'
-                          : '<span class="px-2 py-0.5 rounded-md bg-cardbg text-secondarytext text-[9.5px] font-medium">In Reading Queue</span>'
+                          ? '<span class="px-2 py-0.5 rounded-md bg-coral/15 text-coral text-[9.5px] font-semibold">Read</span>'
+                          : ''
                       }
                     </div>
-                    <p class="text-xs font-bold text-primarytext mt-1 truncate">${escapeHtml(activeDoc.title)}</p>
-                    <p class="text-[11px] text-secondarytext mt-0.5 leading-snug">${escapeHtml(activeDoc.note || 'Tap "Mark Read" once you finish studying this reference document.')}</p>
+                    <p class="text-xs font-bold text-primarytext mt-1.5 truncate">${escapeHtml(activeDoc.title)}</p>
+                    <p class="text-[11px] text-secondarytext mt-0.5 leading-snug">${escapeHtml(activeDoc.note || 'Attach a PDF or adjust page count below to scale book thickness.')}</p>
+                    ${
+                      activeDoc.fileName
+                        ? `<p class="text-[10px] text-mutedtext mt-1 truncate">File: ${escapeHtml(activeDoc.fileName)}</p>`
+                        : ''
+                    }
                   </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
-                  <button
-                    type="button"
-                    onclick="toggleTopicResourceDone('${activeDoc.id}')"
-                    class="tactile-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition flex items-center gap-1.5 ${
-                      activeDoc.done
-                        ? 'bg-coral text-onaccent border-coral'
-                        : 'bg-cardbg text-primarytext border-borderline hover:border-coral'
-                    }"
-                  >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                    <span>${activeDoc.done ? 'Read' : 'Mark Read'}</span>
-                  </button>
-                  ${
-                    activeDoc.url
-                      ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(activeDoc.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-coral text-[11px] font-semibold text-coral transition">Open</button>`
-                      : ''
-                  }
-                  <button
-                    type="button"
-                    onclick="removeTopicSubItem('resources', '${activeDoc.id}')"
-                    class="p-1.5 rounded-xl bg-cardbg border border-borderline text-secondarytext hover:text-coral transition"
-                    title="Remove volume from shelf"
-                  >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                  </button>
+                <!-- Inline PDF Attachment, Page-Count Thickness Scaler & Volume Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-borderline/70">
+                  <div class="flex items-center gap-1.5">
+                    <label class="tactile-btn px-2.5 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-coral text-[10.5px] font-semibold text-primarytext cursor-pointer flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13"/></svg>
+                      <span>${activeDoc.fileUrl ? 'Replace PDF' : 'Attach PDF'}</span>
+                      <input type="file" accept=".pdf,.txt,.md,.doc,.docx,.epub" onchange="attachFileToTopicDocument('${activeDoc.id}', this)" class="hidden" />
+                    </label>
+                    <div class="flex items-center gap-1 bg-cardbg border border-borderline rounded-xl px-2 py-1">
+                      <span class="text-[10px] text-mutedtext">Pages</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="3000"
+                        value="${activeDocPages}"
+                        onchange="updateTopicDocumentPages('${activeDoc.id}', this.value)"
+                        aria-label="Document page count"
+                        class="w-12 bg-transparent text-[11px] font-bold text-primarytext text-right tabular-nums focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="toggleTopicResourceDone('${activeDoc.id}')"
+                      class="tactile-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition flex items-center gap-1 ${
+                        activeDoc.done
+                          ? 'bg-coral text-onaccent border-coral'
+                          : 'bg-cardbg text-primarytext border-borderline hover:border-coral'
+                      }"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      <span>${activeDoc.done ? 'Read' : 'Mark Read'}</span>
+                    </button>
+                    ${
+                      activeDoc.fileUrl || activeDoc.url
+                        ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(activeDoc.fileUrl || activeDoc.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-cardbg border border-borderline hover:border-coral text-[11px] font-semibold text-coral transition">Open</button>`
+                        : ''
+                    }
+                    <button
+                      type="button"
+                      onclick="removeTopicSubItem('resources', '${activeDoc.id}')"
+                      class="p-1.5 rounded-xl bg-cardbg border border-borderline text-secondarytext hover:text-coral transition"
+                      title="Remove volume from shelf"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -30525,204 +30769,308 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
         const renderMediaPlayerCards = (items) => {
           if (items.length === 0) {
-            return `<p class="text-[11px] text-mutedtext px-1 py-2">No media tracks or lectures saved yet. Tap + to add one.</p>`;
+            return `
+              <div class="rounded-2xl bg-appbg border border-dashed border-borderline px-4 py-6 text-center space-y-2.5">
+                <p class="text-xs font-semibold text-primarytext">Film Canister Empty</p>
+                <p class="text-[11px] text-secondarytext">Load lectures, videos, or playlists as scrollable cinema reels inside this canister.</p>
+                <button type="button" onclick="openTopicAddModalForCategory('Media')" class="tactile-btn px-4 py-1.5 rounded-full bg-coral text-onaccent text-[11px] font-bold">
+                  + Load First Reel
+                </button>
+              </div>
+            `;
           }
           if (!state.topicMediaPlayerState) state.topicMediaPlayerState = {};
+          if (!state.selectedTopicMediaByTopic) state.selectedTopicMediaByTopic = {};
+          const selectedReelId = state.selectedTopicMediaByTopic[topic.id];
+          const activeReel = items.find((r) => String(r.id) === String(selectedReelId)) || items[0];
+          state.selectedTopicMediaByTopic[topic.id] = activeReel.id;
+          const activeReelIdx = Math.max(0, items.indexOf(activeReel));
+
+          const r = activeReel;
+          const isPlaylist = r.resourceType === 'playlist' && Array.isArray(r.items) && r.items.length > 0;
+          const isExpandedPlaylist = Boolean(state.expandedResourcePlaylists?.[r.id]);
+          const epDone = isPlaylist ? r.items.filter((ep) => ep.done).length : 0;
+          const hostLabel = r.url && window.TopicResourcesLogic ? window.TopicResourcesLogic.extractHostname(r.url) : '';
+          const platformBadge =
+            r.platform === 'youtube' ? 'YOUTUBE' :
+            r.platform === 'instagram' ? 'INSTAGRAM' :
+            r.platform === 'facebook' ? 'FACEBOOK' :
+            hostLabel ? hostLabel.toUpperCase() : '35MM REEL';
+
+          const pState = state.topicMediaPlayerState[r.id] || {};
+          const totalSec = Number(pState.durationSec || r.durationSec || 242);
+          const elapsedSec = Math.min(
+            totalSec,
+            Math.max(0, Number(pState.elapsedSec !== undefined ? pState.elapsedSec : r.elapsedSec !== undefined ? r.elapsedSec : r.done ? totalSec : 18 + (activeReelIdx * 37) % 120))
+          );
+          const remainingSec = Math.max(0, totalSec - elapsedSec);
+          const progressPct = totalSec > 0 ? Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100)) : 0;
+          const isPlaying = Boolean(pState.playing);
 
           return `
             <div class="space-y-3 pt-1">
-              ${items
-                .map((r, idx) => {
-                  const isPlaylist = r.resourceType === 'playlist' && Array.isArray(r.items) && r.items.length > 0;
-                  const isExpandedPlaylist = Boolean(state.expandedResourcePlaylists?.[r.id]);
-                  const epDone = isPlaylist ? r.items.filter((ep) => ep.done).length : 0;
-                  const hostLabel = r.url && window.TopicResourcesLogic ? window.TopicResourcesLogic.extractHostname(r.url) : '';
-                  const platformBadge =
-                    r.platform === 'youtube' ? 'YOUTUBE' :
-                    r.platform === 'instagram' ? 'INSTAGRAM' :
-                    r.platform === 'facebook' ? 'FACEBOOK' :
-                    hostLabel ? hostLabel.toUpperCase() : 'MEDIA PLAYER';
+              <!-- Industrial Film Canister Housing with Scrollable Cinema Reels -->
+              <div class="rounded-[22px] bg-appbg border border-borderline overflow-hidden shadow-md">
+                <!-- Hinged Canister Lid Header Bar & Accent Clasp -->
+                <div class="bg-gradient-to-b from-pillbg to-cardbg border-b border-borderline px-3.5 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-borderline"></span>
+                    <span class="px-2 py-0.5 rounded-md bg-coral text-onaccent text-[9px] font-bold uppercase tracking-[0.14em]">
+                      Canister
+                    </span>
+                    <span class="text-[10px] font-semibold text-secondarytext tabular-nums">
+                      Reel ${String(activeReelIdx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="scrollMediaCanisterReels(-1)"
+                      class="tactile-btn w-6 h-6 rounded-lg bg-appbg border border-borderline hover:border-coral text-secondarytext hover:text-primarytext flex items-center justify-center"
+                      title="Scroll previous reel"
+                      aria-label="Scroll previous reel"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="scrollMediaCanisterReels(1)"
+                      class="tactile-btn w-6 h-6 rounded-lg bg-appbg border border-borderline hover:border-coral text-secondarytext hover:text-primarytext flex items-center justify-center"
+                      title="Scroll next reel"
+                      aria-label="Scroll next reel"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="openTopicAddModalForCategory('Media')"
+                      class="tactile-btn px-2 py-1 rounded-lg bg-appbg border border-borderline hover:border-coral text-[10px] font-semibold text-coral"
+                      title="Load new media reel"
+                    >+ Reel</button>
+                  </div>
+                </div>
 
-                  const pState = state.topicMediaPlayerState[r.id] || {};
-                  const totalSec = Number(pState.durationSec || r.durationSec || 242);
-                  const elapsedSec = Math.min(
-                    totalSec,
-                    Math.max(0, Number(pState.elapsedSec !== undefined ? pState.elapsedSec : r.elapsedSec !== undefined ? r.elapsedSec : r.done ? totalSec : 18 + (idx * 37) % 120))
-                  );
-                  const remainingSec = Math.max(0, totalSec - elapsedSec);
-                  const progressPct = totalSec > 0 ? Math.min(100, Math.max(0, (elapsedSec / totalSec) * 100)) : 0;
-                  const isPlaying = Boolean(pState.playing);
-                  const isExpandedCard = Boolean(pState.expandedCard);
+                <!-- Recessed Canister Bay: Horizontally Scrollable Cinema Film Reels -->
+                <div class="relative bg-gradient-to-b from-black/65 via-appbg to-cardbg/50 px-3 pt-4 pb-3">
+                  <div
+                    id="media-canister-reel-track"
+                    class="flex items-end gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-1 py-1"
+                  >
+                    ${items
+                      .map((reel, rIdx) => {
+                        const isSel = String(reel.id) === String(activeReel.id);
+                        const reelState = state.topicMediaPlayerState?.[reel.id] || {};
+                        const reelPlaying = Boolean(reelState.playing);
+                        const reelDur = Number(reelState.durationSec || reel.durationSec || 242);
+                        const reelNum = String(rIdx + 1).padStart(2, '0');
+                        return `
+                          <button
+                            type="button"
+                            onclick="selectTopicMediaReel('${reel.id}')"
+                            title="${escapeHtml(reel.title)}"
+                            class="tactile-btn snap-center flex-shrink-0 w-[108px] flex flex-col items-center gap-2 rounded-2xl px-2 py-2.5 border transition-all duration-200 ${
+                              isSel
+                                ? 'bg-cardbg border-coral -translate-y-1 shadow-[0_10px_20px_rgba(0,0,0,0.65)]'
+                                : 'bg-appbg/60 border-borderline/60 hover:border-borderline opacity-80 hover:opacity-100'
+                            }"
+                          >
+                            <!-- Detailed SVG Cinema Film Reel (5 Cutouts + Coiled Film + Accent Hub) -->
+                            <div class="relative w-[84px] h-[84px] flex items-center justify-center">
+                              <svg class="w-full h-full ${reelPlaying ? 'film-reel-spin' : ''}" viewBox="0 0 100 100" fill="none">
+                                <!-- Outer Machined Metallic Flange -->
+                                <circle cx="50" cy="50" r="46" fill="#222222" stroke="${isSel ? 'rgb(var(--color-accent))' : '#4a4a4a'}" stroke-width="2.4" />
+                                <circle cx="50" cy="50" r="41" fill="#141414" stroke="#363636" stroke-width="1" />
+                                <!-- Wound Dark Film Tape Coils Visible Beneath Cutouts -->
+                                <circle cx="50" cy="50" r="34" stroke="#080808" stroke-width="9" />
+                                <circle cx="50" cy="50" r="33" stroke="#2c2c2c" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.65" />
+                                <!-- Top Metallic Reel Plate with 5 Classic Circular Cutout Holes -->
+                                <circle cx="50" cy="50" r="39" fill="none" stroke="#383838" stroke-width="2" />
+                                <circle cx="50" cy="24" r="9.5" fill="#090909" stroke="#444444" stroke-width="1.3" />
+                                <circle cx="74.7" cy="42" r="9.5" fill="#090909" stroke="#444444" stroke-width="1.3" />
+                                <circle cx="65.3" cy="71" r="9.5" fill="#090909" stroke="#444444" stroke-width="1.3" />
+                                <circle cx="34.7" cy="71" r="9.5" fill="#090909" stroke="#444444" stroke-width="1.3" />
+                                <circle cx="25.3" cy="42" r="9.5" fill="#090909" stroke="#444444" stroke-width="1.3" />
+                                <!-- Center Spindle Hub -->
+                                <circle cx="50" cy="50" r="11.5" fill="#181818" stroke="${isSel ? 'rgb(var(--color-accent))' : '#555555'}" stroke-width="2" />
+                                <circle cx="50" cy="50" r="5" fill="${isSel ? 'rgb(var(--color-accent))' : '#8a8a8a'}" />
+                                <circle cx="50" cy="50" r="1.8" fill="#080808" />
+                              </svg>
+                              ${
+                                reel.done
+                                  ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-coral text-onaccent text-[9px] font-bold flex items-center justify-center border border-appbg">✓</span>`
+                                  : ''
+                              }
+                            </div>
 
-                  return `
-                    <div class="rounded-[24px] bg-[#121212] border border-borderline p-3.5 sm:p-4 shadow-md transition-all">
-                      <div class="flex ${isExpandedCard ? 'flex-col' : 'items-center'} gap-3.5">
-                        <!-- Left / Top Monochrome Album Tile ("MUSIC / MEDIA PLAYER") -->
-                        <button
-                          type="button"
-                          onclick="toggleTopicMediaCardExpand('${r.id}')"
-                          title="Tap to toggle compact / vertical player view"
-                          class="tactile-btn ${
-                            isExpandedCard ? 'w-full h-40' : 'w-[76px] h-[76px] sm:w-[84px] sm:h-[84px]'
-                          } rounded-[18px] bg-gradient-to-br from-[#FFFFFF] via-[#DCDCDC] to-[#B5B5B5] text-[#000000] flex flex-col items-center justify-center p-2.5 flex-shrink-0 shadow-inner relative overflow-hidden"
-                        >
-                          <span class="text-[9.5px] sm:text-[10px] font-display font-extrabold tracking-widest uppercase leading-tight text-center">
+                            <!-- 35mm Reel Label Tag -->
+                            <div class="w-full text-center space-y-0.5">
+                              <div class="flex items-center justify-center gap-1">
+                                <span class="text-[8.5px] font-bold tracking-wider uppercase ${isSel ? 'text-coral' : 'text-mutedtext'}">#${reelNum}</span>
+                                <span class="text-[8.5px] text-mutedtext tabular-nums">${formatMediaClock(reelDur)}</span>
+                              </div>
+                              <p class="text-[10.5px] font-semibold truncate leading-tight ${isSel ? 'text-primarytext' : 'text-secondarytext'}">
+                                ${escapeHtml(reel.title)}
+                              </p>
+                            </div>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+
+                <!-- 35mm Unspooled Film Strip Exit Slot & Active Reel Player Deck -->
+                <div class="bg-cardbg border-t border-borderline">
+                  <!-- Perforated 35mm Film Strip Scrubber -->
+                  <div
+                    onclick="scrubTopicMediaResource(event, '${r.id}')"
+                    class="relative bg-appbg border-b border-borderline/80 px-3 py-1.5 cursor-pointer select-none"
+                    title="Click film strip to scrub playback"
+                  >
+                    <div class="film-sprocket-row w-full opacity-75"></div>
+                    <div class="relative my-1.5 h-2 w-full rounded-sm bg-pillbg overflow-hidden">
+                      <div class="h-full bg-coral transition-all duration-150" style="width:${progressPct.toFixed(1)}%;"></div>
+                    </div>
+                    <div class="film-sprocket-row w-full opacity-75"></div>
+                  </div>
+
+                  <!-- Active Reel Metadata & Transport Deck -->
+                  <div class="p-3.5 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="px-1.5 py-0.5 rounded bg-pillbg border border-borderline text-[9px] font-bold tracking-wider uppercase text-coral">
                             ${escapeHtml(platformBadge)}
                           </span>
-                          <span class="mt-1 text-[8.5px] font-semibold uppercase tracking-wider opacity-75">
-                            ${isPlaylist ? `${epDone}/${r.items.length} EP` : isPlaying ? 'NOW PLAYING' : 'TRACK ' + String(idx + 1).padStart(2, '0')}
+                          <span class="text-[10px] font-medium tabular-nums text-secondarytext">
+                            ${formatMediaClock(elapsedSec)} / ${formatMediaClock(totalSec)}
                           </span>
-                        </button>
-
-                        <!-- Right / Bottom Track Metadata, Scrubber & Transport Controls -->
-                        <div class="min-w-0 flex-1 w-full space-y-2">
-                          <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                              <p class="font-display text-sm sm:text-[15px] font-bold text-primarytext truncate leading-snug">
-                                ${escapeHtml(r.title)}
-                              </p>
-                              <p class="text-[11px] text-secondarytext truncate mt-0.5">
-                                ${escapeHtml(r.note || (isPlaylist ? `Playlist · ${epDone} of ${r.items.length} completed` : 'Interactive lecture & media stream'))}
-                              </p>
-                            </div>
-
-                            <div class="flex items-center gap-1 flex-shrink-0">
-                              <!-- Heart / Favorite & Completed Toggle -->
-                              <button
-                                type="button"
-                                onclick="toggleTopicResourceDone('${r.id}')"
-                                class="tactile-btn p-1.5 rounded-full transition ${
-                                  r.done ? 'text-primarytext' : 'text-secondarytext hover:text-primarytext'
-                                }"
-                                title="${r.done ? 'Completed / Favorited' : 'Mark media completed'}"
-                              >
-                                <svg class="w-4 h-4" fill="${r.done ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
-                                </svg>
-                              </button>
-                              <button
-                                type="button"
-                                onclick="removeTopicSubItem('resources', '${r.id}')"
-                                class="p-1 text-secondarytext hover:text-coral transition"
-                                title="Remove media"
-                              >
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                              </button>
-                            </div>
-                          </div>
-
-                          <!-- Interactive Progress Scrubber Bar + Elapsed / Remaining Timestamps -->
-                          <div class="space-y-1">
-                            <div
-                              onclick="scrubTopicMediaResource(event, '${r.id}')"
-                              class="relative h-1.5 w-full rounded-full bg-borderline/80 cursor-pointer flex items-center"
-                              title="Click to scrub playback position"
-                            >
-                              <div class="h-full rounded-full bg-primarytext transition-all duration-150" style="width:${progressPct.toFixed(1)}%;"></div>
-                              <div
-                                class="w-3 h-3 rounded-full bg-primarytext border-2 border-[#121212] shadow-sm -ml-1.5 transition-all duration-150"
-                                style="left:${progressPct.toFixed(1)}%; position:absolute;"
-                              ></div>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] font-medium tabular-nums text-secondarytext">
-                              <span>${formatMediaClock(elapsedSec)}</span>
-                              <span>-${formatMediaClock(remainingSec)}</span>
-                            </div>
-                          </div>
-
-                          <!-- Media Player Transport Controls Row (|◁   ▶/⏸   ▷|) -->
-                          <div class="flex items-center justify-between pt-0.5">
-                            <div class="flex items-center gap-1.5">
-                              ${
-                                isPlaylist
-                                  ? `<button type="button" onclick="togglePlaylistExpand('${r.id}')" class="tactile-btn px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-semibold text-secondarytext hover:text-primarytext transition">
-                                      ${epDone}/${r.items.length} Tracks
-                                    </button>`
-                                  : `<button type="button" onclick="toggleTopicMediaCardExpand('${r.id}')" class="tactile-btn px-2 py-0.5 rounded-full bg-pillbg border border-borderline text-[10px] font-medium text-secondarytext hover:text-primarytext transition">
-                                      ${isExpandedCard ? 'Compact' : 'Expand'}
-                                    </button>`
-                              }
-                            </div>
-
-                            <div class="flex items-center gap-4">
-                              <button
-                                type="button"
-                                onclick="stepTopicMediaResource('${r.id}', -15)"
-                                class="tactile-btn text-primarytext/85 hover:text-primarytext transition"
-                                title="Rewind 15s"
-                              >
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/>
-                                </svg>
-                              </button>
-
-                              <button
-                                type="button"
-                                onclick="togglePlayTopicMediaResource('${r.id}')"
-                                class="tactile-btn w-9 h-9 rounded-full bg-primarytext text-black flex items-center justify-center shadow-sm hover:scale-105 transition"
-                                title="${isPlaying ? 'Pause' : 'Play'}"
-                              >
-                                ${
-                                  isPlaying
-                                    ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>'
-                                    : '<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
-                                }
-                              </button>
-
-                              <button
-                                type="button"
-                                onclick="stepTopicMediaResource('${r.id}', 15)"
-                                class="tactile-btn text-primarytext/85 hover:text-primarytext transition"
-                                title="Forward 15s"
-                              >
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-                                </svg>
-                              </button>
-                            </div>
-
-                            <div class="flex items-center gap-1">
-                              ${
-                                r.url
-                                  ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(r.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2 py-0.5 rounded-full bg-pillbg border border-borderline hover:border-coral text-[10px] font-semibold text-coral transition" title="Open external stream">Open</button>`
-                                  : `<span class="text-[10px] text-mutedtext tabular-nums">${r.done ? 'Done' : 'Audio/Video'}</span>`
-                              }
-                            </div>
-                          </div>
+                          ${
+                            isPlaying
+                              ? '<span class="text-[9.5px] font-bold uppercase tracking-wider text-coral">Playing</span>'
+                              : ''
+                          }
                         </div>
+                        <p class="font-display text-sm font-bold text-primarytext truncate mt-1 leading-snug">
+                          ${escapeHtml(r.title)}
+                        </p>
+                        <p class="text-[11px] text-secondarytext truncate mt-0.5">
+                          ${escapeHtml(r.note || (isPlaylist ? `Playlist · ${epDone} of ${r.items.length} completed` : 'Loaded in film canister'))}
+                        </p>
                       </div>
 
-                      ${
-                        isPlaylist && isExpandedPlaylist
-                          ? `<div class="mt-3 pt-2.5 border-t border-borderline/60 space-y-1">
-                              ${r.items
-                                .map(
-                                  (ep, epIdx) => `
-                                  <div class="flex items-center justify-between gap-2 py-1 px-1 rounded-lg hover:bg-pillbg/60">
-                                    <button type="button" onclick="togglePlaylistEpisodeDone('${r.id}', '${ep.id}')" class="tactile-btn flex items-center gap-2 min-w-0 flex-1 text-left">
-                                      <span class="w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
-                                        ep.done ? 'bg-coral border-coral text-onaccent' : 'border-secondarytext bg-cardbg'
-                                      }">
-                                        ${ep.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-                                      </span>
-                                      <span class="text-[11px] truncate ${ep.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${epIdx + 1}. ${escapeHtml(ep.title)}</span>
-                                    </button>
-                                    ${
-                                      ep.url
-                                        ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(ep.url).replace(/'/g, '&#39;')}')" class="text-[10px] font-semibold text-coral hover:underline px-1.5 flex-shrink-0">Play</button>`
-                                        : ''
-                                    }
-                                  </div>
-                                `
-                                )
-                                .join('')}
-                            </div>`
-                          : ''
-                      }
+                      <div class="flex items-center gap-1 flex-shrink-0">
+                        <button
+                          type="button"
+                          onclick="toggleTopicResourceDone('${r.id}')"
+                          class="tactile-btn p-1.5 rounded-full transition ${
+                            r.done ? 'text-coral' : 'text-secondarytext hover:text-primarytext'
+                          }"
+                          title="${r.done ? 'Watched / Completed' : 'Mark reel completed'}"
+                        >
+                          <svg class="w-4 h-4" fill="${r.done ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onclick="removeTopicSubItem('resources', '${r.id}')"
+                          class="p-1 text-secondarytext hover:text-coral transition"
+                          title="Remove reel from canister"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                      </div>
                     </div>
-                  `;
-                })
-                .join('')}
+
+                    <!-- Transport Controls Row -->
+                    <div class="flex items-center justify-between pt-0.5">
+                      <div class="flex items-center gap-1.5">
+                        ${
+                          isPlaylist
+                            ? `<button type="button" onclick="togglePlaylistExpand('${r.id}')" class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline text-[10px] font-semibold text-secondarytext hover:text-primarytext transition">
+                                ${epDone}/${r.items.length} Tracks
+                              </button>`
+                            : `<span class="text-[10px] font-medium tabular-nums text-mutedtext">-${formatMediaClock(remainingSec)} left</span>`
+                        }
+                      </div>
+
+                      <div class="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onclick="stepTopicMediaResource('${r.id}', -15)"
+                          class="tactile-btn text-primarytext/85 hover:text-primarytext transition"
+                          title="Rewind 15s"
+                        >
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/>
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          onclick="togglePlayTopicMediaResource('${r.id}')"
+                          class="tactile-btn w-9 h-9 rounded-full bg-coral text-onaccent flex items-center justify-center shadow-sm hover:scale-105 transition"
+                          title="${isPlaying ? 'Pause reel' : 'Spin & play reel'}"
+                        >
+                          ${
+                            isPlaying
+                              ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>'
+                              : '<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+                          }
+                        </button>
+
+                        <button
+                          type="button"
+                          onclick="stepTopicMediaResource('${r.id}', 15)"
+                          class="tactile-btn text-primarytext/85 hover:text-primarytext transition"
+                          title="Forward 15s"
+                        >
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div class="flex items-center gap-1">
+                        ${
+                          r.url
+                            ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(r.url).replace(/'/g, '&#39;')}')" class="tactile-btn px-2.5 py-1 rounded-full bg-pillbg border border-borderline hover:border-coral text-[10px] font-semibold text-coral transition" title="Open external stream">Open</button>`
+                            : `<span class="text-[10px] text-mutedtext tabular-nums">${r.done ? 'Watched' : 'Reel #' + String(activeReelIdx + 1).padStart(2, '0')}</span>`
+                        }
+                      </div>
+                    </div>
+
+                    ${
+                      isPlaylist && isExpandedPlaylist
+                        ? `<div class="pt-2.5 border-t border-borderline/60 space-y-1">
+                            ${r.items
+                              .map(
+                                (ep, epIdx) => `
+                                <div class="flex items-center justify-between gap-2 py-1 px-1 rounded-lg hover:bg-pillbg/60">
+                                  <button type="button" onclick="togglePlaylistEpisodeDone('${r.id}', '${ep.id}')" class="tactile-btn flex items-center gap-2 min-w-0 flex-1 text-left">
+                                    <span class="w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center flex-shrink-0 ${
+                                      ep.done ? 'bg-coral border-coral text-onaccent' : 'border-secondarytext bg-cardbg'
+                                    }">
+                                      ${ep.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                    </span>
+                                    <span class="text-[11px] truncate ${ep.done ? 'line-through text-secondarytext' : 'text-primarytext'}">${epIdx + 1}. ${escapeHtml(ep.title)}</span>
+                                  </button>
+                                  ${
+                                    ep.url
+                                      ? `<button type="button" onclick="openTopicResourceUrl('${escapeHtml(ep.url).replace(/'/g, '&#39;')}')" class="text-[10px] font-semibold text-coral hover:underline px-1.5 flex-shrink-0">Play</button>`
+                                      : ''
+                                  }
+                                </div>
+                              `
+                              )
+                              .join('')}
+                          </div>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
             </div>
           `;
         };
@@ -30871,12 +31219,75 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       renderTopicDetailView(ctx.activeNode, ctx.chain);
     }
 
+    async function attachFileToTopicDocument(docId, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const ctx = getActiveTopicContext();
+      const node = ctx ? ctx.activeNode : null;
+      if (!node || !Array.isArray(node.resources)) return;
+      const doc = node.resources.find((r) => String(r.id) === String(docId));
+      if (!doc) return;
+      const detectedPages = await extractDocumentPageCountFromFile(file);
+      doc.fileName = file.name;
+      doc.fileSizeBytes = file.size || 0;
+      doc.fileType = file.type || '';
+      doc.fileUrl = URL.createObjectURL(file);
+      doc.pageCount = Math.max(1, detectedPages);
+      saveState();
+      playSfx('create');
+      renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
+    function updateTopicDocumentPages(docId, rawVal) {
+      const parsed = parseInt(rawVal, 10);
+      if (!Number.isFinite(parsed) || parsed < 1) return;
+      const ctx = getActiveTopicContext();
+      const node = ctx ? ctx.activeNode : null;
+      if (!node || !Array.isArray(node.resources)) return;
+      const doc = node.resources.find((r) => String(r.id) === String(docId));
+      if (!doc) return;
+      doc.pageCount = Math.min(3000, Math.max(1, parsed));
+      saveState();
+      playSfx('tick');
+      renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
+    function selectTopicMediaReel(reelId) {
+      const ctx = getActiveTopicContext();
+      const topic = ctx ? ctx.rootTopic : null;
+      if (!topic) return;
+      if (!state.selectedTopicMediaByTopic) state.selectedTopicMediaByTopic = {};
+      state.selectedTopicMediaByTopic[topic.id] = reelId;
+      playSfx('tick');
+      renderTopicDetailView(ctx.activeNode, ctx.chain);
+    }
+
+    function scrollMediaCanisterReels(dir) {
+      const ctx = getActiveTopicContext();
+      const node = ctx ? ctx.activeNode : null;
+      const topic = ctx ? ctx.rootTopic : null;
+      if (!node || !topic || !Array.isArray(node.resources)) return;
+      const mediaItems = node.resources.filter((r) => normalizeResourceCategory(r.kind) === 'Media');
+      if (mediaItems.length === 0) return;
+      if (!state.selectedTopicMediaByTopic) state.selectedTopicMediaByTopic = {};
+      const curId = state.selectedTopicMediaByTopic[topic.id];
+      const curIdx = Math.max(0, mediaItems.findIndex((r) => String(r.id) === String(curId)));
+      const nextIdx = (curIdx + dir + mediaItems.length) % mediaItems.length;
+      state.selectedTopicMediaByTopic[topic.id] = mediaItems[nextIdx].id;
+      playSfx('tick');
+      renderTopicDetailView(ctx.activeNode, ctx.chain);
+      requestAnimationFrame(() => {
+        const track = document.getElementById('media-canister-reel-track');
+        const btn = track?.children?.[nextIdx];
+        if (btn && typeof btn.scrollIntoView === 'function') {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
     function openTopicAddModalForCategory(catKey) {
       state.activeResourceCategory = catKey;
-      openTopicAddModal();
-      if (typeof selectTopicAddResourceCategory === 'function') {
-        selectTopicAddResourceCategory(catKey);
-      }
+      openTopicAddModal('resources');
     }
 
     function toggleTopicMediaCardExpand(resourceId) {
@@ -31400,7 +31811,11 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function openTopicResourceUrl(rawUrl) {
-      const safeUrl = window.TopicResourcesLogic ? window.TopicResourcesLogic.normalizeResourceUrl(rawUrl) : String(rawUrl || '');
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return;
+      const safeUrl = trimmed.startsWith('blob:')
+        ? trimmed
+        : (window.TopicResourcesLogic ? window.TopicResourcesLogic.normalizeResourceUrl(trimmed) : trimmed);
       if (!safeUrl) return;
       try {
         window.open(safeUrl, '_blank', 'noopener,noreferrer');
@@ -34162,9 +34577,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       }
 
       const tabCount = 5;
-      const innerPad = 14;
+      const innerPad = 10;
       const tabW = Math.max(52, (W - innerPad * 2) / tabCount);
-      const baseY = H - 7;
+      const baseY = H - 8;
       const topY = 5;
       const k = 0.55228475;
 
@@ -34177,8 +34592,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const topR = rawTopR * rScale;
       const botR = rawBotR * rScale;
 
-      const leftEdge = 6;
-      const rightEdge = W - 6;
+      const leftEdge = 0;
+      const rightEdge = W;
 
       // Never compress feet inward on edge tabs; let pill overflow-hidden frame outer tails cleanly
       const xWallL = cx - halfW;
