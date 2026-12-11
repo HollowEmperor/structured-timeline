@@ -58,14 +58,14 @@
     :root {
       color-scheme: dark;
       --color-outerbg: 0 0 0;
-      --color-appbg: 6 6 6;
-      --color-sheetbg: 13 13 13;
-      --color-cardbg: 20 20 20;
-      --color-pillbg: 30 30 30;
-      --color-borderline: 48 48 48;
+      --color-appbg: 8 8 8;
+      --color-sheetbg: 14 14 14;
+      --color-cardbg: 24 24 24;
+      --color-pillbg: 34 34 34;
+      --color-borderline: 50 50 50;
       --color-primarytext: 255 255 255;
       --color-secondarytext: 184 184 184;
-      --color-mutedtext: 128 128 128;
+      --color-mutedtext: 138 138 138;
       --color-cal-hill-far: 38 38 38;
       --color-cal-hill-near: 92 92 92;
       --color-accent: 230 28 56;
@@ -410,18 +410,15 @@
       color: rgb(var(--color-primarytext));
     }
 
-    /* Floating Pill Accent-Wave Navigation Bar (5 Tabs, Habits Centered) */
+    /* Floating Pill Two-Tone Matte Navigation Bar (5 Tabs, Habits Centered) */
     .notched-nav-shell {
       --active-nav-idx: 1;
       position: relative;
-      height: 70px;
+      height: 76px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, #1a1a1d 0%, #121215 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow:
-        0 14px 32px -6px rgba(0, 0, 0, 0.88),
-        0 2px 10px -2px rgba(0, 0, 0, 0.7),
-        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      background-color: rgb(var(--color-pillbg));
+      border: 1px solid rgb(var(--color-borderline) / 0.72);
+      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.78);
       overflow: hidden;
       padding: 0 14px;
       isolation: isolate;
@@ -436,6 +433,9 @@
       z-index: 1;
       display: block;
     }
+    .nav-wave-fill {
+      fill: rgb(var(--color-appbg));
+    }
     .notched-nav-tab {
       position: relative;
       z-index: 3;
@@ -445,20 +445,20 @@
       justify-content: center;
       min-height: 48px;
       height: 100%;
-      padding: 8px 2px 11px;
-      color: rgba(255, 255, 255, 0.56);
+      padding: 9px 2px 11px;
+      color: rgb(var(--color-secondarytext));
       transition: color 180ms ease;
     }
     .notched-nav-tab:hover {
-      color: rgba(255, 255, 255, 0.88);
+      color: rgb(var(--color-primarytext));
     }
     .notched-nav-tab .notched-nav-icon-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      transform: translate3d(0, 2px, 0) scale(0.95);
+      width: 20px;
+      height: 20px;
+      transform: translate3d(0, 5px, 0) scale(0.96);
       transition:
         transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
         color 180ms ease;
@@ -471,18 +471,18 @@
       transition: fill 180ms ease, stroke-width 180ms ease;
     }
     .notched-nav-tab.is-active .notched-nav-icon-wrap {
-      transform: translate3d(0, -1px, 0) scale(1.06);
+      transform: translate3d(0, -1px, 0) scale(1.04);
       color: rgb(var(--color-accent));
     }
     .notched-nav-tab.is-active .notched-nav-icon-wrap svg {
-      fill: rgb(var(--color-accent) / 0.22);
+      fill: rgb(var(--color-accent) / 0.14);
       stroke-width: 2.15;
     }
     .notched-nav-dot {
-      width: 4px;
-      height: 4px;
+      width: 4.5px;
+      height: 4.5px;
       border-radius: 9999px;
-      margin: 2.5px 0 3px;
+      margin: 5.5px 0;
       background-color: rgb(var(--color-accent));
       opacity: 0;
       transform: scale(0);
@@ -498,16 +498,21 @@
     }
     .notched-nav-tab .notched-nav-label {
       font-size: 9.5px;
-      line-height: 1.05;
+      line-height: 1.1;
       font-weight: 500;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      color: rgba(255, 255, 255, 0.52);
-      transition: color 180ms ease;
+      color: rgb(var(--color-secondarytext) / 0.85);
+      transform: translate3d(0, -4px, 0);
+      transition:
+        color 180ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     .notched-nav-tab.is-active .notched-nav-label {
-      color: #ffffff;
-      font-weight: 700;
+      color: rgb(var(--color-primarytext));
+      font-weight: 600;
+      transform: translate3d(0, 1px, 0);
     }
 
     /* Scrollable Book-Spine Library Typography */
@@ -2019,16 +2024,16 @@
           <span class="desktop-rail-tip">Timeline</span>
         </button>
 
-        <!-- Brain Dump -->
+        <!-- Dump -->
         <button
           type="button"
           id="dnav-inbox"
           onclick="toggleHorizonGoalsView(false); switchBottomTab('inbox')"
-          aria-label="Brain Dump"
+          aria-label="Dump"
           class="desktop-rail-btn"
         >
           <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
-          <span class="desktop-rail-tip">Brain Dump</span>
+          <span class="desktop-rail-tip">Dump</span>
         </button>
 
         <!-- Habit -->
@@ -2275,7 +2280,7 @@
           <!-- 1. Brain Dump 4-Way Swipe Card Stack -->
           <div class="w-full flex flex-col items-center space-y-4">
             <div class="w-full max-w-[360px] flex items-center justify-between gap-3 px-0.5">
-              <h2 class="font-display text-[14px] font-bold text-primarytext tracking-tight">Brain Dump</h2>
+              <h2 class="font-display text-[14px] font-bold text-primarytext tracking-tight">Dump</h2>
               <span id="brain-dump-deck-status" class="text-xs font-medium text-secondarytext tabular-nums tracking-[0.015em] whitespace-nowrap">0 thoughts</span>
             </div>
 
@@ -2656,17 +2661,17 @@
                       <!-- 5. Original Ghost Top Antenna Pin -->
                       <g id="m-single-antenna" style="transform-origin: 32px 15px;">
                         <g class="bot-antenna-original">
-                          <line x1="32" y1="15" x2="32" y2="8.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
-                          <circle id="m-single-orb" cx="32" cy="6.5" r="3.4" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
+                          <line x1="32" y1="15" x2="32" y2="8.5" stroke="rgb(var(--color-accent))" stroke-width="2.1" stroke-linecap="round" />
+                          <circle id="m-single-orb" cx="32" cy="6.5" r="3.4" fill="rgb(var(--color-accent))" stroke="#000000" stroke-width="1.2" />
                         </g>
                       </g>
 
                       <!-- 6. Dual Feelers -->
                       <g id="m-dual-antennae" style="transform-origin: 15px 16.5px; transform: scale(0); opacity: 0;">
-                        <path id="m-ant-left" d="M 27 15 C 24 10, 20 8, 16 9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <path id="m-ant-right" d="M 37 15 C 40 10, 44 8, 48 9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                        <circle id="m-ant-tip-l" cx="16" cy="9" r="1.5" fill="#FFFFFF" />
-                        <circle id="m-ant-tip-r" cx="48" cy="9" r="1.5" fill="#FFFFFF" />
+                        <path id="m-ant-left" d="M 27 15 C 24 10, 20 8, 16 9" stroke="rgb(var(--color-accent))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <path id="m-ant-right" d="M 37 15 C 40 10, 44 8, 48 9" stroke="rgb(var(--color-accent))" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        <circle id="m-ant-tip-l" cx="16" cy="9" r="1.5" fill="rgb(var(--color-accent))" />
+                        <circle id="m-ant-tip-r" cx="48" cy="9" r="1.5" fill="rgb(var(--color-accent))" />
                       </g>
 
                       <!-- 7. Continuous Morphing Main Body Silhouette -->
@@ -2702,10 +2707,10 @@
                       <!-- 11. Parallax Layer: Expressive L-Shaped Eyes -->
                       <g id="m-eyes">
                         <g id="m-eye-l-wrap">
-                          <path id="m-eye-l" class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                          <path id="m-eye-l" class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="rgb(var(--color-accent))" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                         </g>
                         <g id="m-eye-r-wrap">
-                          <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                          <path id="m-eye-r" class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="rgb(var(--color-accent))" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
                         </g>
                       </g>
 
@@ -3637,7 +3642,7 @@
         type="button"
         onclick="if (!state.topicDragDidMove) openNewTopicModal()"
         title="New Skill Tree Topic"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg id="topics-list-fab-plus-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3653,7 +3658,7 @@
         type="button"
         onclick="openInventoryAddModal()"
         title="Add Inventory Item"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3666,7 +3671,7 @@
         type="button"
         onclick="openTopicAddModal()"
         title="Add to Skill Tree"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3679,7 +3684,7 @@
         type="button"
         onclick="handleRoutinesFabClick()"
         title="Add Sticky Note or Automation"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -3692,7 +3697,7 @@
         type="button"
         onclick="openPromptAddModal()"
         title="Add Prompt"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[104px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -4002,33 +4007,29 @@
       <div class="relative px-3 pb-3 pt-2 bg-sheetbg flex-shrink-0 z-20">
         <div aria-hidden="true" class="pointer-events-none absolute -top-6 inset-x-0 h-6 bg-gradient-to-t from-sheetbg via-sheetbg/70 to-transparent"></div>
         <nav id="primary-notched-nav" style="--active-nav-idx: 1;" class="notched-nav-shell grid grid-cols-5 items-stretch" aria-label="Primary Navigation">
-          <!-- Continuous Pure-Vector Accent Wave & Active Arch SVG (Zero Filter Blur Lag) -->
+          <!-- Crisp Two-Tone Under-Wave Black Pocket & Razor-Sharp Fading Accent Line (Zero Glow) -->
           <svg id="nav-wave-svg" class="nav-wave-svg" style="color: rgb(var(--color-accent));" aria-hidden="true" fill="none">
             <defs>
               <linearGradient id="nav-wave-stroke-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0">
-                <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
-                <stop offset="5%" stop-color="currentColor" stop-opacity="0.96" />
-                <stop offset="95%" stop-color="currentColor" stop-opacity="0.96" />
-                <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
-              </linearGradient>
-              <linearGradient id="nav-wave-fill-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="currentColor" stop-opacity="0.14" />
-                <stop offset="65%" stop-color="currentColor" stop-opacity="0.035" />
-                <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                <stop id="nav-wave-stop-0" offset="2%" stop-color="currentColor" stop-opacity="0" />
+                <stop id="nav-wave-stop-1" offset="10%" stop-color="currentColor" stop-opacity="0.45" />
+                <stop id="nav-wave-stop-2" offset="20%" stop-color="currentColor" stop-opacity="1" />
+                <stop id="nav-wave-stop-3" offset="76%" stop-color="currentColor" stop-opacity="1" />
+                <stop id="nav-wave-stop-4" offset="88%" stop-color="currentColor" stop-opacity="0.42" />
+                <stop id="nav-wave-stop-5" offset="97%" stop-color="currentColor" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <path id="nav-wave-fill" d="" fill="url(#nav-wave-fill-grad)" />
-            <path id="nav-wave-glow" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.14" />
-            <path id="nav-wave-stroke" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="nav-wave-fill" class="nav-wave-fill" d="" shape-rendering="geometricPrecision" />
+            <path id="nav-wave-stroke" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" />
           </svg>
 
-          <button onclick="switchBottomTab('inbox')" id="nav-inbox" title="Brain Dump" aria-label="Brain Dump" class="notched-nav-tab tactile-btn">
+          <button onclick="switchBottomTab('inbox')" id="nav-inbox" title="Dump" aria-label="Dump" class="notched-nav-tab tactile-btn">
             <span id="nav-pill-inbox" class="hidden"></span>
             <span class="notched-nav-icon-wrap">
               <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/></svg>
             </span>
             <span class="notched-nav-dot" aria-hidden="true"></span>
-            <span class="notched-nav-label">Brain Dump</span>
+            <span class="notched-nav-label">Dump</span>
           </button>
 
           <button onclick="handleTimelineNavTap()" id="nav-timeline" title="Timeline (Tap to jump to today)" aria-label="Timeline" class="notched-nav-tab is-active tactile-btn">
@@ -4080,7 +4081,7 @@
       role="menu"
       aria-label="Journal quick actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[150px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4166,7 +4167,7 @@
       role="menu"
       aria-label="Timeline quick actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[150px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4212,7 +4213,7 @@
       role="menu"
       aria-label="Habit and routine actions"
       aria-hidden="true"
-      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[150px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
+      class="speed-dial-menu absolute right-5 lg:right-7 bottom-[158px] lg:bottom-[96px] z-[46] flex flex-col items-end gap-3.5 pr-[4px]"
     >
       <button
         type="button"
@@ -4259,7 +4260,7 @@
       title="New Task or Project"
       aria-haspopup="menu"
       aria-expanded="false"
-      class="tactile-btn fab-teardrop absolute right-4 lg:right-7 bottom-[96px] lg:bottom-6 z-20 w-12 h-12 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow"
+      class="tactile-btn fab-teardrop absolute right-4 lg:right-7 bottom-[104px] lg:bottom-6 z-20 w-12 h-12 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow"
     >
       <svg id="fab-plus-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -6330,7 +6331,7 @@
         <svg id="spatial-mascot-svg" class="w-10 h-10 overflow-visible" viewBox="0 0 64 52" fill="none">
           <g id="spatial-bot-body-group">
             <g id="spatial-bot-antenna-group">
-              <line x1="32" y1="15" x2="32" y2="8.5" stroke="#F5F5F7" stroke-width="2.1" stroke-linecap="round" />
+              <line x1="32" y1="15" x2="32" y2="8.5" stroke="rgb(var(--color-accent))" stroke-width="2.1" stroke-linecap="round" />
               <circle id="spatial-bot-antenna-orb" cx="32" cy="6.5" r="3.4" fill="rgb(var(--color-accent))" stroke="#141416" stroke-width="1.2" />
             </g>
             <path
@@ -6486,7 +6487,7 @@
         </label>
 
         <div class="flex items-center gap-2 pt-1">
-          <button type="button" onclick="saveAndroidShareToInbox()" class="tactile-btn px-3.5 py-3 rounded-2xl bg-cardbg border border-borderline text-secondarytext hover:text-primarytext font-medium text-xs whitespace-nowrap">Brain Dump</button>
+          <button type="button" onclick="saveAndroidShareToInbox()" class="tactile-btn px-3.5 py-3 rounded-2xl bg-cardbg border border-borderline text-secondarytext hover:text-primarytext font-medium text-xs whitespace-nowrap">Dump</button>
           <button type="submit" class="tactile-btn flex-1 py-3 rounded-2xl bg-coral text-onaccent font-semibold text-sm">Save to Topic</button>
         </div>
       </form>
@@ -6566,7 +6567,7 @@
     <!-- Bubble Core -->
     <div id="spatial-bubble-core" class="spatial-bubble-core" title="Tap for Tools • Hold to Record Voice">
       <svg id="spatial-bubble-icon-bot" class="w-11 h-11 transition-transform duration-300 overflow-visible" viewBox="0 0 44 44" fill="none">
-        <line x1="22" y1="11" x2="22" y2="5.5" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" />
+        <line x1="22" y1="11" x2="22" y2="5.5" stroke="rgb(var(--color-accent))" stroke-width="2" stroke-linecap="round" />
         <circle cx="22" cy="4.2" r="2.8" fill="rgb(var(--color-accent))" stroke="#141416" stroke-width="1" />
         <path
           d="M 9 20 C 9 13.5, 14.5 11, 22 11 C 29.5 11, 35 13.5, 35 20 C 38.5 20.5, 40 23.8, 39.2 28 C 38.4 31.8, 34.8 33.8, 30.2 34 L 27.6 38 C 26.9 38.9, 25.6 38.8, 25.1 37.7 L 23.7 34.3 C 16.5 34.5, 8 33, 5.2 28.8 C 3.2 25.6, 4.8 20.8, 9 20 Z"
@@ -6597,7 +6598,7 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <span id="spatial-island-badge-icon" class="w-9 h-9 rounded-xl bg-pillbg border border-borderline text-coral flex items-center justify-center shrink-0">
               <svg class="w-6 h-6 overflow-visible" viewBox="0 0 44 44" fill="none">
-                <line x1="22" y1="11" x2="22" y2="5.5" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" />
+                <line x1="22" y1="11" x2="22" y2="5.5" stroke="rgb(var(--color-accent))" stroke-width="2" stroke-linecap="round" />
                 <circle id="spatial-island-bot-orb" cx="22" cy="4.2" r="2.8" fill="rgb(var(--color-accent))" stroke="#141416" stroke-width="1" />
                 <path
                   d="M 9 20 C 9 13.5, 14.5 11, 22 11 C 29.5 11, 35 13.5, 35 20 C 38.5 20.5, 40 23.8, 39.2 28 C 38.4 31.8, 34.8 33.8, 30.2 34 L 27.6 38 C 26.9 38.9, 25.6 38.8, 25.1 37.7 L 23.7 34.3 C 16.5 34.5, 8 33, 5.2 28.8 C 3.2 25.6, 4.8 20.8, 9 20 Z"
@@ -6613,7 +6614,7 @@
                 </g>
               </svg>
             </span>
-            <p id="spatial-island-title" class="text-xs font-semibold text-primarytext truncate leading-snug">Added to Brain Dump</p>
+            <p id="spatial-island-title" class="text-xs font-semibold text-primarytext truncate leading-snug">Added to Dump</p>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -11578,7 +11579,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           expanded: false,
           driveFiles: [],
           steps: [
-            { id: 'rs-301', title: 'Clear Brain Dump inbox cards', duration: '5m', note: '', done: false },
+            { id: 'rs-301', title: 'Clear Dump inbox cards', duration: '5m', note: '', done: false },
             { id: 'rs-302', title: 'Set tomorrow Top 1 anchor', duration: '3m', note: '', done: false },
             { id: 'rs-303', title: 'Dim screens & warm lighting', duration: '30m', note: '', done: false },
           ],
@@ -11984,14 +11985,14 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         preview: ['#000000', '#0D0D0D', '#1A1A1A', '#FFFFFF'],
         vars: {
           '--color-outerbg': '0 0 0',
-          '--color-appbg': '6 6 6',
-          '--color-sheetbg': '13 13 13',
-          '--color-cardbg': '20 20 20',
-          '--color-pillbg': '30 30 30',
-          '--color-borderline': '48 48 48',
+          '--color-appbg': '8 8 8',
+          '--color-sheetbg': '14 14 14',
+          '--color-cardbg': '24 24 24',
+          '--color-pillbg': '34 34 34',
+          '--color-borderline': '50 50 50',
           '--color-primarytext': '255 255 255',
           '--color-secondarytext': '184 184 184',
-          '--color-mutedtext': '128 128 128',
+          '--color-mutedtext': '138 138 138',
           '--color-cal-hill-far': '38 38 38',
           '--color-cal-hill-near': '92 92 92',
           '--color-ring-physical': '#FFFFFF',
@@ -12575,7 +12576,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         group: 'Navigation',
         items: [
           { keys: ['1'], label: 'Open Timeline' },
-          { keys: ['2'], label: 'Open Brain Dump' },
+          { keys: ['2'], label: 'Open Dump' },
           { keys: ['3'], label: 'Open Habits' },
           { keys: ['4'], label: 'Open Journal' },
           { keys: ['5'], label: 'Open Profile' },
@@ -15274,8 +15275,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return `
           <g data-companion-animal="ant" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <!-- Antennae originating cleanly at head crown -->
-            <path d="M 14.6 16.4 L 12.0 10.2 L 7.2 7.4" stroke="#B8B8B8" stroke-width="1.55" />
-            <path d="M 17.2 16.5 L 20.0 10.6 L 25.4 9.4" stroke="#B8B8B8" stroke-width="1.55" />
+            <path d="M 14.6 16.4 L 12.0 10.2 L 7.2 7.4" stroke="rgb(var(--color-accent))" stroke-width="1.55" />
+            <path d="M 17.2 16.5 L 20.0 10.6 L 25.4 9.4" stroke="rgb(var(--color-accent))" stroke-width="1.55" />
             <!-- Mandibles projecting forward from head contour -->
             <path d="M 10.4 23.2 L 6.6 22.2 L 9.8 25.0" stroke="#B8B8B8" stroke-width="1.35" />
             <path d="M 10.8 25.8 L 7.4 26.8 L 10.9 27.2" stroke="#B8B8B8" stroke-width="1.35" />
@@ -15294,7 +15295,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             <!-- Side-Profile Visor & Expressive L-Eye -->
             <rect x="11.8" y="18.2" width="7.4" height="7.2" rx="3.6" stroke="#FFFFFF" stroke-width="1.4" />
             <g transform="translate(14.87, 21.80) scale(0.58, 0.58) translate(-28.2, -28.5)">
-              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
+              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
             </g>
           </g>
         `;
@@ -15315,10 +15316,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <circle cx="50.0" cy="36.0" r="1.6" stroke="#FFFFFF" stroke-width="1.25" />
             </g>
             <!-- Curled Feelers & Tips -->
-            <path d="M 29.5 11.4 C 27.5 6.8, 23.8 5.4, 22.8 7.0" stroke="#B8B8B8" stroke-width="1.55" />
-            <path d="M 34.5 11.4 C 36.5 6.8, 40.2 5.4, 41.2 7.0" stroke="#B8B8B8" stroke-width="1.55" />
-            <circle cx="22.2" cy="7.8" r="1.5" stroke="#FFFFFF" stroke-width="1.4" />
-            <circle cx="41.8" cy="7.8" r="1.5" stroke="#FFFFFF" stroke-width="1.4" />
+            <path d="M 29.5 11.4 C 27.5 6.8, 23.8 5.4, 22.8 7.0" stroke="rgb(var(--color-accent))" stroke-width="1.55" />
+            <path d="M 34.5 11.4 C 36.5 6.8, 40.2 5.4, 41.2 7.0" stroke="rgb(var(--color-accent))" stroke-width="1.55" />
+            <circle cx="22.2" cy="7.8" r="1.5" stroke="rgb(var(--color-accent))" stroke-width="1.4" />
+            <circle cx="41.8" cy="7.8" r="1.5" stroke="rgb(var(--color-accent))" stroke-width="1.4" />
             <!-- Slender Center Body -->
             <path
               d="M 26.00 18.00 C 26.00 12.80, 28.60 11.20, 32.00 11.20 C 35.40 11.20, 38.00 12.80, 38.00 18.00 C 38.00 20.50, 36.00 22.00, 36.50 24.50 C 37.20 28.50, 36.20 34.50, 34.50 39.50 C 33.80 41.20, 33.00 42.20, 32.00 42.20 C 31.00 42.20, 30.20 41.20, 29.50 39.50 C 27.80 34.50, 26.80 28.50, 27.50 24.50 C 28.00 22.00, 26.00 20.50, 26.00 18.00 Z"
@@ -15327,10 +15328,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             />
             <rect x="27.2" y="13.6" width="9.6" height="7.0" rx="3.5" stroke="#B8B8B8" stroke-width="1.35" />
             <g transform="translate(29.75, 17.10) scale(0.62, 0.54) translate(-28.2, -28.5)">
-              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
+              <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
             </g>
             <g transform="translate(34.25, 17.10) scale(0.62, 0.54) translate(-36.6, -28.5)">
-              <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
+              <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
             </g>
           </g>
         `;
@@ -15347,8 +15348,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             <!-- Stinger anchored strictly to lower abdomen rim (y=42.0) -->
             <path d="M 29.2 42.0 L 32.0 48.0 L 34.8 42.0" stroke="#FFFFFF" stroke-width="1.55" />
             <!-- Antennae -->
-            <path d="M 27.0 15.0 Q 24.0 8.2 19.8 8.2" stroke="#B8B8B8" stroke-width="1.6" />
-            <path d="M 37.0 15.0 Q 40.0 8.2 44.2 8.2" stroke="#B8B8B8" stroke-width="1.6" />
+            <path d="M 27.0 15.0 Q 24.0 8.2 19.8 8.2" stroke="rgb(var(--color-accent))" stroke-width="1.6" />
+            <path d="M 37.0 15.0 Q 40.0 8.2 44.2 8.2" stroke="rgb(var(--color-accent))" stroke-width="1.6" />
             <!-- Rounded Bee Torso -->
             <path
               d="M 16.50 24.00 C 16.50 17.50, 22.50 15.00, 32.00 15.00 C 41.50 15.00, 47.50 17.50, 47.50 24.00 C 47.50 27.00, 47.50 30.00, 47.50 33.00 C 47.50 39.50, 41.50 42.00, 36.50 42.00 C 35.00 42.00, 33.50 42.00, 32.00 42.00 C 30.50 42.00, 29.00 42.00, 27.50 42.00 C 22.50 42.00, 16.50 39.50, 16.50 33.00 C 16.50 30.00, 16.50 27.00, 16.50 24.00 Z"
@@ -15360,8 +15361,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             <path d="M 19.2 39.0 H 44.8" stroke="#B8B8B8" stroke-width="1.6" />
             <!-- Visor & Eyes -->
             <rect x="20.5" y="19.5" width="23" height="13.5" rx="6.75" stroke="#B8B8B8" stroke-width="1.4" />
-            <path class="bot-eye" d="M 26.8 23.8 V 29.8 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
-            <path class="bot-eye" d="M 35.2 23.8 V 29.8 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
+            <path class="bot-eye" d="M 26.8 23.8 V 29.8 H 29.6" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
+            <path class="bot-eye" d="M 35.2 23.8 V 29.8 H 38.0" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
           </g>
         `;
       }
@@ -15384,10 +15385,10 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           <!-- Perched Talons -->
           <path d="M 26.5 42.8 V 45.2 M 24.8 44.8 H 28.2 M 37.5 42.8 V 45.2 M 35.8 44.8 H 39.2" stroke="#FFFFFF" stroke-width="1.45" />
           <g transform="translate(27.20, 26.60) scale(1, 0.88) translate(-28.2, -28.5)">
-            <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="#FFFFFF" stroke-width="2.2" />
+            <path class="bot-eye" d="M 26.8 25.4 V 31.6 H 29.6" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
           </g>
           <g transform="translate(36.80, 26.60) scale(1, 0.88) translate(-36.6, -28.5)">
-            <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="#FFFFFF" stroke-width="2.2" />
+            <path class="bot-eye" d="M 35.2 25.4 V 31.6 H 38.0" stroke="rgb(var(--color-accent))" stroke-width="2.2" />
           </g>
         </g>
       `;
@@ -16058,7 +16059,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (state.unscheduledQueue.length > 0 && state.compartmentFilter !== 'completed') {
         const queueGroups = typeof getTimelineQueueBatchGroups === 'function'
           ? getTimelineQueueBatchGroups()
-          : [{ key: 'unsorted', label: 'Unsorted Queue', hint: 'Sort in Brain Dump', items: state.unscheduledQueue, isSorted: false }];
+          : [{ key: 'unsorted', label: 'Unsorted Queue', hint: 'Sort in Dump', items: state.unscheduledQueue, isSorted: false }];
         const batchedCount = state.unscheduledQueue.filter((q) => Boolean(q && q.batchKey)).length;
         const expandedMap = state.timelineExpandedBatchGroups || {};
 
@@ -20137,9 +20138,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         state.routines.unshift({
           id: noteId,
           title: item.text,
-          window: 'Brain Dump Note',
+          window: 'Dump Note',
           color: noteColor,
-          note: item.desc ? String(item.desc).trim() : 'Swiped from Brain Dump',
+          note: item.desc ? String(item.desc).trim() : 'Swiped from Dump',
           expanded: true,
           driveFiles: [],
           steps: [
@@ -20435,7 +20436,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           stage.style.height = '216px';
           stage.innerHTML = `
             <div class="w-full h-[212px] rounded-[24px] bg-cardbg/50 border border-dashed border-borderline/75 shadow-none flex flex-col items-center justify-center px-6 py-5 text-center space-y-2.5">
-              <p class="font-display text-[17px] font-bold text-primarytext tracking-tight">Brain Dump Cleared</p>
+              <p class="font-display text-[17px] font-bold text-primarytext tracking-tight">Dump Cleared</p>
               <p class="text-xs text-secondarytext max-w-[248px] leading-relaxed">
                 ${
                   queueCount > 0
@@ -20464,7 +20465,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               const scale = 1 - depth * 0.045;
               const offsetY = depth * 11;
               const descStr = item.desc ? String(item.desc).trim() : '';
-              const subLine = descStr || (item.added ? String(item.added) : 'Brain Dump');
+              const subLine = descStr || (item.added ? String(item.added) : 'Dump');
               return `
                 <div
                   ${
@@ -20669,7 +20670,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           label: 'Unsorted Queue',
           shortLabel: 'Unsorted',
           arrow: '•',
-          hint: 'Swipe in Schedule & Batch below Brain Dump',
+          hint: 'Swipe in Schedule & Batch below Dump',
           items: unsorted,
           isSorted: false,
         });
@@ -21010,7 +21011,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 ${
                   batched.length > 0
                     ? 'Your batch groups are ready in Timeline, or apply them directly below.'
-                    : 'Swipe any Brain Dump card right into Schedule to sort it into batches here.'
+                    : 'Swipe any Dump card right into Schedule to sort it into batches here.'
                 }
               </p>
               ${
@@ -21390,7 +21391,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                 ${
                   batchedCount > 0
                     ? 'Apply your batches to schedule them on today’s timeline.'
-                    : 'Add tasks in Timeline or swipe thoughts into Schedule from Brain Dump.'
+                    : 'Add tasks in Timeline or swipe thoughts into Schedule from Dump.'
                 }
               </p>
               ${
@@ -34146,10 +34147,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const nav = document.getElementById('primary-notched-nav');
       const svg = document.getElementById('nav-wave-svg');
       const strokePath = document.getElementById('nav-wave-stroke');
-      const glowPath = document.getElementById('nav-wave-glow');
       const fillPath = document.getElementById('nav-wave-fill');
       const strokeGrad = document.getElementById('nav-wave-stroke-grad');
-      if (!nav || !svg || !strokePath || !glowPath || !fillPath) return;
+      if (!nav || !svg || !strokePath || !fillPath) return;
 
       const W = nav.clientWidth;
       const H = nav.clientHeight;
@@ -34164,33 +34164,37 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const tabCount = 5;
       const innerPad = 14;
       const tabW = Math.max(52, (W - innerPad * 2) / tabCount);
-      const baseY = H - 4;
-      const topY = 4;
+      const baseY = H - 7;
+      const topY = 5;
+      const k = 0.55228475;
 
-      // Wide flat-crowned symmetric dome so icon, dot & label ALWAYS sit cleanly inside with generous clearance
-      const crownHalf = Math.min(tabW * 0.34, 24);
-      const shoulderW = Math.min(tabW * 0.38, 26);
-      const footHalf = crownHalf + shoulderW;
+      // Plush, generously rounded circular-fillet dome & sweeping bottom fillets matching the reference
+      const halfW = Math.min(tabW * 0.45, 31);
+      const maxSumR = Math.max(20, (baseY - topY) - 6);
+      const rawTopR = Math.min(halfW * 0.88, 27);
+      const rawBotR = Math.min(tabW * 0.34, 22);
+      const rScale = rawTopR + rawBotR > maxSumR ? maxSumR / (rawTopR + rawBotR) : 1;
+      const topR = rawTopR * rScale;
+      const botR = rawBotR * rScale;
 
-      const leftEdge = 16;
-      const rightEdge = W - 16;
+      const leftEdge = 6;
+      const rightEdge = W - 6;
 
-      // Never compress leftFoot/rightFoot inward on edge tabs (tab 0 & tab 4); let the pill overflow-hidden smoothly clip the outer tail
-      const leftFoot = cx - footHalf;
-      const rightFoot = cx + footHalf;
-      const cL1 = (cx - crownHalf - shoulderW * 0.44).toFixed(2);
-      const cL2 = (cx - crownHalf - shoulderW * 0.56).toFixed(2);
-      const crownL = (cx - crownHalf).toFixed(2);
-      const crownR = (cx + crownHalf).toFixed(2);
-      const cR1 = (cx + crownHalf + shoulderW * 0.56).toFixed(2);
-      const cR2 = (cx + crownHalf + shoulderW * 0.44).toFixed(2);
+      // Never compress feet inward on edge tabs; let pill overflow-hidden frame outer tails cleanly
+      const xWallL = cx - halfW;
+      const xWallR = cx + halfW;
+      const leftFoot = xWallL - botR;
+      const rightFoot = xWallR + botR;
+      const yBotArcEnd = baseY - botR;
+      const yTopArcStart = topY + topR;
+      const xCrownL = xWallL + topR;
+      const xCrownR = xWallR - topR;
 
-      const cxStr = cx.toFixed(2);
-      const lfStr = leftFoot.toFixed(2);
-      const rfStr = rightFoot.toFixed(2);
-      const bY = baseY.toFixed(2);
-      const tY = topY.toFixed(2);
-      const tCrown = (topY - 1.1).toFixed(2);
+      const f = (n) => n.toFixed(2);
+      const bY = f(baseY);
+      const tY = f(topY);
+      const lfStr = f(leftFoot);
+      const rfStr = f(rightFoot);
 
       const startSegment = leftFoot > leftEdge
         ? `M ${leftEdge} ${bY} L ${lfStr} ${bY} `
@@ -34200,16 +34204,70 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         : '';
 
       const archCore =
-        `C ${cL1} ${bY}, ${cL2} ${tY}, ${crownL} ${tY} ` +
-        `Q ${cxStr} ${tCrown}, ${crownR} ${tY} ` +
-        `C ${cR1} ${tY}, ${cR2} ${bY}, ${rfStr} ${bY}`;
+        `C ${f(leftFoot + botR * k)} ${bY}, ${f(xWallL)} ${f(yBotArcEnd + botR * k)}, ${f(xWallL)} ${f(yBotArcEnd)} ` +
+        `L ${f(xWallL)} ${f(yTopArcStart)} ` +
+        `C ${f(xWallL)} ${f(yTopArcStart - topR * k)}, ${f(xCrownL - topR * k)} ${tY}, ${f(xCrownL)} ${tY} ` +
+        `L ${f(xCrownR)} ${tY} ` +
+        `C ${f(xCrownR + topR * k)} ${tY}, ${f(xWallR)} ${f(yTopArcStart - topR * k)}, ${f(xWallR)} ${f(yTopArcStart)} ` +
+        `L ${f(xWallR)} ${f(yBotArcEnd)} ` +
+        `C ${f(xWallR)} ${f(yBotArcEnd + botR * k)}, ${f(rightFoot - botR * k)} ${bY}, ${rfStr} ${bY}`;
 
       const waveD = `${startSegment}${archCore}${endSegment}`;
-      const archFillD = `M ${lfStr} ${H} L ${lfStr} ${bY} ${archCore} L ${rfStr} ${H} Z`;
+
+      // Continuous matte-black region beneath the entire wave & inside the active arch
+      const minX = Math.min(0, leftFoot);
+      const maxX = Math.max(W, rightFoot);
+      const minXStr = f(minX);
+      const maxXStr = f(maxX);
+      const underWaveFillD =
+        `M ${minXStr} ${H} L ${minXStr} ${bY} ` +
+        (leftFoot > minX ? `L ${lfStr} ${bY} ` : '') +
+        `${archCore} ` +
+        (rightFoot < maxX ? `L ${maxXStr} ${bY} ` : '') +
+        `L ${maxXStr} ${H} Z`;
+
+      // Update dynamic fade stops so the line stays razor-sharp across the arch and gracefully dissolves into the far ends
+      const archLFrac = Math.max(0, leftFoot / W);
+      const archRFrac = Math.min(1, rightFoot / W);
+      const s0 = document.getElementById('nav-wave-stop-0');
+      const s1 = document.getElementById('nav-wave-stop-1');
+      const s2 = document.getElementById('nav-wave-stop-2');
+      const s3 = document.getElementById('nav-wave-stop-3');
+      const s4 = document.getElementById('nav-wave-stop-4');
+      const s5 = document.getElementById('nav-wave-stop-5');
+      if (s0 && s1 && s2 && s3 && s4 && s5) {
+        if (archLFrac > 0.14) {
+          const lFull = Math.min(archLFrac, 0.24);
+          const lMid = Math.max(0.05, lFull * 0.5);
+          s0.setAttribute('offset', '2.5%');
+          s1.setAttribute('offset', `${(lMid * 100).toFixed(1)}%`);
+          s1.setAttribute('stop-opacity', '0.42');
+          s2.setAttribute('offset', `${(lFull * 100).toFixed(1)}%`);
+        } else {
+          const lCrown = Math.max(0.085, xWallL / W);
+          s0.setAttribute('offset', '1%');
+          s1.setAttribute('offset', `${((lCrown * 0.52) * 100).toFixed(1)}%`);
+          s1.setAttribute('stop-opacity', '0.55');
+          s2.setAttribute('offset', `${(lCrown * 100).toFixed(1)}%`);
+        }
+        if (archRFrac < 0.86) {
+          const rFull = Math.max(archRFrac, 0.74);
+          const rMid = Math.min(0.95, rFull + (0.975 - rFull) * 0.5);
+          s3.setAttribute('offset', `${(rFull * 100).toFixed(1)}%`);
+          s4.setAttribute('offset', `${(rMid * 100).toFixed(1)}%`);
+          s4.setAttribute('stop-opacity', '0.42');
+          s5.setAttribute('offset', '97.5%');
+        } else {
+          const rCrown = Math.min(0.915, xWallR / W);
+          s3.setAttribute('offset', `${(rCrown * 100).toFixed(1)}%`);
+          s4.setAttribute('offset', `${((rCrown + (0.99 - rCrown) * 0.48) * 100).toFixed(1)}%`);
+          s4.setAttribute('stop-opacity', '0.55');
+          s5.setAttribute('offset', '99%');
+        }
+      }
 
       strokePath.setAttribute('d', waveD);
-      glowPath.setAttribute('d', waveD);
-      fillPath.setAttribute('d', archFillD);
+      fillPath.setAttribute('d', underWaveFillD);
     }
 
     function getNavTabCenterX(activeIdx) {
@@ -35599,12 +35657,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             `
             )
             .join('')
-        : `<p class="text-xs text-mutedtext leading-relaxed">Swipe thoughts right into Schedule, then sort them into Urgency, Energy, Route, or Time groups below Brain Dump.</p>`;
+        : `<p class="text-xs text-mutedtext leading-relaxed">Swipe thoughts right into Schedule, then sort them into Urgency, Energy, Route, or Time groups below Dump.</p>`;
 
       pane.innerHTML = `
         <div class="p-5 space-y-5 flex-1 flex flex-col">
           <div class="space-y-2.5">
-            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Brain Dump Overview</p>
+            <p class="font-display text-[13px] font-bold text-primarytext tracking-tight">Dump Overview</p>
             <div class="grid grid-cols-3 gap-2">
               <div class="rounded-xl bg-cardbg/90 border border-borderline/75 p-3 text-center">
                 <p class="font-display text-lg font-bold text-primarytext tabular-nums">${(state.inboxItems || []).length}</p>
@@ -35844,7 +35902,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         islandHandler: null,
         islandHistory: [
           { title: 'Deep Work Block in 12m', accent: 'rgb(var(--color-accent))' },
-          { title: 'Brain Dump Ready', accent: '#D4D4D4' },
+          { title: 'Dump Ready', accent: '#D4D4D4' },
         ],
         isRecording: false,
         recStart: 0,
@@ -36067,7 +36125,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       /* Dynamic Island Rectangular Card */
       function showIslandAlert(opts = {}) {
         const {
-          title = 'Added to Brain Dump',
+          title = 'Added to Dump',
           accent = 'coral',
           duration = 3600,
           actionLabel = 'Inbox',
@@ -36104,8 +36162,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         sp.islandHistory.unshift({ title, accent: accent === 'coral' ? 'rgb(var(--color-accent))' : barHex });
         if (sp.islandHistory.length > 5) sp.islandHistory.pop();
 
-        if (islandBotOrb) islandBotOrb.setAttribute('fill', barHex);
-        document.querySelectorAll('#spatial-bubble-island-card .spatial-bot-eye').forEach((eye) => eye.setAttribute('stroke', barHex));
+        if (islandBotOrb) islandBotOrb.setAttribute('fill', 'rgb(var(--color-accent))');
+        document.querySelectorAll('#spatial-bubble-island-card .spatial-bot-eye').forEach((eye) => eye.setAttribute('stroke', 'rgb(var(--color-accent))'));
         islandTitle.textContent = title;
         islandActionBtn.textContent = actionLabel;
 
@@ -36497,7 +36555,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
-          <textarea id="sp-pop-input" rows="3" placeholder="${isInbox ? 'Dump a thought straight to Brain Dump...' : 'Jot down a quick note...'}" class="w-full px-3.5 py-2.5 rounded-2xl bg-pillbg border border-borderline text-xs text-primarytext placeholder-mutedtext focus:outline-none focus:border-coral resize-none leading-relaxed"></textarea>
+          <textarea id="sp-pop-input" rows="3" placeholder="${isInbox ? 'Drop a thought straight to Dump...' : 'Jot down a quick note...'}" class="w-full px-3.5 py-2.5 rounded-2xl bg-pillbg border border-borderline text-xs text-primarytext placeholder-mutedtext focus:outline-none focus:border-coral resize-none leading-relaxed"></textarea>
           <div class="mt-3 flex items-center justify-end gap-2">
             <button type="button" id="sp-pop-cancel" class="px-3.5 py-2 rounded-full text-xs text-secondarytext hover:text-primarytext cursor-pointer">Cancel</button>
             <button type="button" id="sp-pop-save" class="px-4 py-2 rounded-full bg-coral text-onaccent text-xs font-bold cursor-pointer">
@@ -36513,9 +36571,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         card.querySelector('#sp-pop-save').onclick = () => {
           const val = inputEl.value.trim();
           if (!val) return;
-          pushToAppInbox(val, isInbox ? 'Brain Dump' : 'Quick Note');
+          pushToAppInbox(val, isInbox ? 'Dump' : 'Quick Note');
           closePopover();
-          showIslandAlert({ title: isInbox ? 'Added to Brain Dump' : 'Quick Note Saved', accent: 'coral' });
+          showIslandAlert({ title: isInbox ? 'Added to Dump' : 'Quick Note Saved', accent: 'coral' });
         };
       }
 
@@ -36822,7 +36880,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           key: 'owl',
           label: 'Owl',
           mode: 'Planning',
-          contextNote: 'Structuring Brain Dump, Projects & Horizon Goals',
+          contextNote: 'Structuring Dump, Projects & Horizon Goals',
           color: '#C8C8C8',
           aura: 'rgba(200, 200, 200, 0.22)',
           bodyFill: '#F2F2F2',
@@ -36917,24 +36975,31 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       };
 
       function syncSpatialBotWithPhase(snap, targetPhase) {
+        const accentColor = 'rgb(var(--color-accent))';
         const spatialOrb = document.getElementById('spatial-bot-antenna-orb');
+        const spatialStem = document.querySelector('#spatial-bot-antenna-group line');
         const spatialEyes = document.querySelectorAll('#spatial-bot-visor-eyes .spatial-bot-eye, #spatial-bubble-visor-eyes .spatial-bot-eye');
         const bubbleOrb = document.querySelector('#spatial-bubble-icon-bot circle');
-        if (spatialOrb) spatialOrb.setAttribute('fill', snap.color);
-        if (bubbleOrb) bubbleOrb.setAttribute('fill', snap.color);
-        spatialEyes.forEach((eye) => eye.setAttribute('stroke', snap.color));
+        const bubbleStem = document.querySelector('#spatial-bubble-icon-bot line');
+        if (spatialOrb) spatialOrb.setAttribute('fill', accentColor);
+        if (spatialStem) spatialStem.setAttribute('stroke', accentColor);
+        if (bubbleOrb) bubbleOrb.setAttribute('fill', accentColor);
+        if (bubbleStem) bubbleStem.setAttribute('stroke', accentColor);
+        spatialEyes.forEach((eye) => eye.setAttribute('stroke', accentColor));
       }
 
       function applyRenderSnapshot(snap, targetPhase) {
         syncSpatialBotWithPhase(snap, targetPhase);
         const bodyPath = document.getElementById('m-body-path');
         if (!bodyPath) return;
+        const accentColor = 'rgb(var(--color-accent))';
         const visor = document.getElementById('m-visor');
         const eyeL = document.getElementById('m-eye-l');
         const eyeR = document.getElementById('m-eye-r');
         const eyeLWrap = document.getElementById('m-eye-l-wrap');
         const eyeRWrap = document.getElementById('m-eye-r-wrap');
         const singleAnt = document.getElementById('m-single-antenna');
+        const singleStem = singleAnt ? singleAnt.querySelector('line') : null;
         const singleOrb = document.getElementById('m-single-orb');
         const dualAnt = document.getElementById('m-dual-antennae');
         const antLeft = document.getElementById('m-ant-left');
@@ -36959,8 +37024,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         visor.setAttribute('height', snap.visor.h.toFixed(2));
         visor.setAttribute('rx', snap.visor.rx.toFixed(2));
 
-        eyeL.setAttribute('stroke', snap.color);
-        eyeR.setAttribute('stroke', snap.color);
+        eyeL.setAttribute('stroke', accentColor);
+        eyeR.setAttribute('stroke', accentColor);
 
         const visorCenterX = snap.visor.x + snap.visor.w * 0.5;
         const visorCenterY = snap.visor.y + snap.visor.h * 0.5;
@@ -36986,12 +37051,15 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         singleAnt.style.display = showSinglePin ? '' : 'none';
         singleAnt.style.transform = `scale(${sa.toFixed(3)})`;
         singleAnt.style.opacity = String(clamp01(sa));
-        singleOrb.setAttribute('fill', snap.color);
+        if (singleStem) singleStem.setAttribute('stroke', accentColor);
+        singleOrb.setAttribute('fill', accentColor);
 
         const da = Math.max(0, snap.dualAntenna);
         dualAnt.style.transformOrigin = targetPhase.antOrigin || '32px 15px';
         dualAnt.style.transform = `scale(${da.toFixed(3)})`;
         dualAnt.style.opacity = String(clamp01(da * 1.3));
+        antLeft.setAttribute('stroke', accentColor);
+        antRight.setAttribute('stroke', accentColor);
         if (targetPhase.antLeftD && da > 0.05) {
           antLeft.setAttribute('d', targetPhase.antLeftD);
           antRight.setAttribute('d', targetPhase.antRightD);
@@ -37000,8 +37068,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         const tipScale = Math.max(0, snap.antTips);
         tipL.style.opacity = String(clamp01(tipScale));
         tipR.style.opacity = String(clamp01(tipScale));
-        tipL.setAttribute('fill', snap.color);
-        tipR.setAttribute('fill', snap.color);
+        tipL.setAttribute('fill', accentColor);
+        tipR.setAttribute('fill', accentColor);
         if (tipScale > 0.05 && targetPhase.key === 'butterfly') {
           tipL.setAttribute('cx', '22.2');
           tipL.setAttribute('cy', '7.6');
