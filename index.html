@@ -116,19 +116,39 @@
 
     .tactile-btn {
       transition:
-        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-        box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.16s ease,
-        background-color 0.16s ease,
-        border-color 0.16s ease;
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 140ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
     }
     .tactile-btn:active {
-      transform: scale(0.955) translateY(1px);
+      transform: scale(0.955) translate3d(0, 1px, 0);
+    }
+
+    @keyframes tabViewEnter {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    .tab-view-enter {
+      animation: tabViewEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: transform, opacity;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-view-enter {
+        animation: none !important;
+      }
     }
 
     /* Smooth Capsule Overlap & Depth Zoom Transitions */
     .timeline-capsule {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
     }
 
     /* Static Full-Month Grid Viewport Mask (Cropped to 1 week when collapsed, unmasked on pull-down) */
@@ -228,7 +248,8 @@
     .tinder-card {
       touch-action: pan-y;
       user-select: none;
-      will-change: transform;
+      will-change: transform, opacity;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
     }
 
     /* Hide scrollbars cleanly */
@@ -393,17 +414,18 @@
     .notched-nav-shell {
       --active-nav-idx: 1;
       position: relative;
-      height: 66px;
+      height: 70px;
       border-radius: 9999px;
-      background: linear-gradient(180deg, #1b1b1e 0%, #131316 100%);
-      border: 1px solid rgba(255, 255, 255, 0.075);
+      background: linear-gradient(180deg, #1a1a1d 0%, #121215 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow:
         0 14px 32px -6px rgba(0, 0, 0, 0.88),
-        0 2px 10px -2px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.075);
+        0 2px 10px -2px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
       overflow: hidden;
-      padding: 0 10px;
+      padding: 0 14px;
       isolation: isolate;
+      contain: layout style paint;
     }
     .nav-wave-svg {
       position: absolute;
@@ -421,10 +443,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      min-height: 48px;
       height: 100%;
-      padding: 7px 2px 6px;
+      padding: 8px 2px 11px;
       color: rgba(255, 255, 255, 0.56);
-      transition: color 200ms ease;
+      transition: color 180ms ease;
     }
     .notched-nav-tab:hover {
       color: rgba(255, 255, 255, 0.88);
@@ -433,55 +456,54 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
-      transform: translateY(1px) scale(0.96);
+      width: 22px;
+      height: 22px;
+      transform: translate3d(0, 2px, 0) scale(0.95);
       transition:
-        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        color 200ms ease,
-        filter 220ms ease;
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 180ms ease;
+      will-change: transform;
     }
     .notched-nav-tab .notched-nav-icon-wrap svg {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       display: block;
-      transition: fill 220ms ease, stroke-width 200ms ease;
+      transition: fill 180ms ease, stroke-width 180ms ease;
     }
     .notched-nav-tab.is-active .notched-nav-icon-wrap {
-      transform: translateY(-2px) scale(1.06);
+      transform: translate3d(0, -1px, 0) scale(1.06);
       color: rgb(var(--color-accent));
-      filter: drop-shadow(0 0 8px rgb(var(--color-accent) / 0.45));
     }
     .notched-nav-tab.is-active .notched-nav-icon-wrap svg {
       fill: rgb(var(--color-accent) / 0.22);
       stroke-width: 2.15;
     }
     .notched-nav-dot {
-      width: 4.5px;
-      height: 4.5px;
+      width: 4px;
+      height: 4px;
       border-radius: 9999px;
-      margin: 2px 0 3px;
+      margin: 2.5px 0 3px;
       background-color: rgb(var(--color-accent));
-      box-shadow: 0 0 8px rgb(var(--color-accent) / 0.85);
       opacity: 0;
       transform: scale(0);
       transition:
-        opacity 220ms ease,
-        transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        opacity 180ms ease,
+        transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
+      will-change: transform, opacity;
     }
     .notched-nav-tab.is-active .notched-nav-dot {
       opacity: 1;
       transform: scale(1);
     }
     .notched-nav-tab .notched-nav-label {
-      font-size: 10px;
+      font-size: 9.5px;
       line-height: 1.05;
       font-weight: 500;
       letter-spacing: -0.01em;
       white-space: nowrap;
       color: rgba(255, 255, 255, 0.52);
-      transition: color 200ms ease, font-weight 200ms ease, transform 220ms ease;
+      transition: color 180ms ease;
     }
     .notched-nav-tab.is-active .notched-nav-label {
       color: #ffffff;
@@ -1799,16 +1821,16 @@
       box-shadow: var(--neu-sheet-shadow);
     }
 
-    /* Extruded Neumorphic Cards, Bento Tiles, Habit Cards, Journal Cards & Modals */
+    /* Extruded Surface Cards (Single-Elevation, Excluding Flat/Dashed Empty States) */
     :is(div, section, article, aside, form):is(
       .bg-cardbg,
       .bg-cardbg\/95,
       .bg-cardbg\/90,
       .bg-cardbg\/85,
       .bg-cardbg\/80
-    ):not([role="tablist"]) {
+    ):not([role="tablist"]):not(.border-dashed):not(.shadow-none) {
       box-shadow: var(--neu-card-shadow);
-      border-color: rgb(var(--color-borderline) / 0.42);
+      border-color: rgb(var(--color-borderline) / 0.48);
     }
     button:is(
       .bg-cardbg,
@@ -2240,7 +2262,7 @@
         onpointermove="handleTimelineSwipeMove(event)"
         onpointerup="handleTimelineSwipeEnd(event)"
         onpointercancel="handleTimelineSwipeCancel(event)"
-        class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3 lg:px-8 pb-24 lg:pb-16 pt-1"
+        class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3 lg:px-8 pb-32 lg:pb-16 pt-1"
       >
         <div id="timeline-container" class="relative transition-transform duration-200 lg:max-w-[740px] lg:mx-auto"></div>
         <div id="projects-timeline-container" class="hidden relative"></div>
@@ -2248,19 +2270,19 @@
       </section>
 
       <!-- VIEW 2: BRAIN DUMP (4-Way Brain Dump Deck + Main Scheduling Cards Below + Collapsible Archive) -->
-      <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-14 pt-3 lg:pt-6">
-        <div class="max-w-[420px] mx-auto flex flex-col items-center pt-2 pb-2 space-y-6">
+      <section id="view-inbox" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-32 lg:pb-16 pt-3 lg:pt-6">
+        <div class="max-w-[400px] mx-auto flex flex-col items-center pt-1 pb-2 space-y-5">
           <!-- 1. Brain Dump 4-Way Swipe Card Stack -->
-          <div class="w-full flex flex-col items-center space-y-5">
-            <div class="w-full max-w-[360px] flex items-center justify-between gap-2 px-0.5">
-              <h2 class="font-display text-sm font-bold text-primarytext tracking-tight">Brain Dump</h2>
-              <span id="brain-dump-deck-status" class="text-xs font-medium text-secondarytext tabular-nums">0 thoughts</span>
+          <div class="w-full flex flex-col items-center space-y-4">
+            <div class="w-full max-w-[360px] flex items-center justify-between gap-3 px-0.5">
+              <h2 class="font-display text-[14px] font-bold text-primarytext tracking-tight">Brain Dump</h2>
+              <span id="brain-dump-deck-status" class="text-xs font-medium text-secondarytext tabular-nums tracking-[0.015em] whitespace-nowrap">0 thoughts</span>
             </div>
 
-            <div id="brain-dump-swipe-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
+            <div id="brain-dump-swipe-stage" class="relative w-full max-w-[360px] min-h-[216px] flex items-center justify-center"></div>
 
-            <!-- Minimal Circular Swipe Action Buttons (Monochrome Matte + Single Accent) -->
-            <div class="flex items-center justify-center gap-3.5 sm:gap-4">
+            <!-- Minimal Circular Swipe Action Buttons (Baseline-Aligned 5-Column Grid) -->
+            <div class="grid grid-cols-5 w-full max-w-[360px] items-end gap-1.5">
               <div class="flex flex-col items-center gap-1.5">
                 <button
                   type="button"
@@ -2275,7 +2297,7 @@
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                   </svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Journal</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Journal</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2294,24 +2316,26 @@
                     <line x1="8" y1="17" x2="13" y2="17"/>
                   </svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Notes</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Notes</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  id="inbox-swipe-undo-btn"
-                  onclick="undoLastBrainDumpSwipe()"
-                  disabled
-                  title="Undo last swipe (Z)"
-                  aria-label="Undo last swipe"
-                  class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
-                  </svg>
-                </button>
-                <span class="text-[11px] font-medium text-mutedtext">Undo</span>
+                <span class="h-12 flex items-center justify-center">
+                  <button
+                    type="button"
+                    id="inbox-swipe-undo-btn"
+                    onclick="undoLastBrainDumpSwipe()"
+                    disabled
+                    title="Undo last swipe (Z)"
+                    aria-label="Undo last swipe"
+                    class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                    </svg>
+                  </button>
+                </span>
+                <span class="text-[11px] leading-none font-medium text-mutedtext whitespace-nowrap">Undo</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2329,7 +2353,7 @@
                     <line x1="10" y1="12" x2="14" y2="12"/>
                   </svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Archive</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Archive</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2348,22 +2372,22 @@
                     <line x1="3" y1="10" x2="21" y2="10"/>
                   </svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Schedule</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Schedule</span>
               </div>
             </div>
           </div>
 
           <!-- 2. Main Scheduling Cards (4-Way Batch Deck Directly Below Brain Dump) -->
-          <div id="inbox-schedule-batch-section" class="w-full border-t border-borderline/65 pt-6 flex flex-col items-center space-y-5">
-            <div class="w-full max-w-[360px] flex items-center justify-between gap-2 px-0.5">
-              <h2 class="font-display text-sm font-bold text-primarytext tracking-tight">Schedule <span class="text-coral">&amp; Batch</span></h2>
-              <span id="inbox-schedule-batch-subtitle" class="text-xs font-medium text-secondarytext tabular-nums">0 to sort · 0 batched</span>
+          <div id="inbox-schedule-batch-section" class="w-full border-t border-borderline/60 pt-5 flex flex-col items-center space-y-4">
+            <div class="w-full max-w-[360px] flex items-center justify-between gap-3 px-0.5">
+              <h2 class="font-display text-[14px] font-bold text-primarytext tracking-tight">Schedule <span class="text-coral">&amp; Batch</span></h2>
+              <span id="inbox-schedule-batch-subtitle" class="text-xs font-medium text-secondarytext tabular-nums tracking-[0.015em] whitespace-nowrap">0 to sort · 0 batched</span>
             </div>
 
-            <div id="inbox-schedule-deck-stage" class="relative w-full max-w-[360px] h-[306px] flex items-center justify-center"></div>
+            <div id="inbox-schedule-deck-stage" class="relative w-full max-w-[360px] min-h-[216px] flex items-center justify-center"></div>
 
-            <!-- Scheduling Swipe Action Buttons -->
-            <div class="flex items-center justify-center gap-3.5 sm:gap-4">
+            <!-- Scheduling Swipe Action Buttons (Baseline-Aligned 5-Column Grid) -->
+            <div class="grid grid-cols-5 w-full max-w-[360px] items-end gap-1.5">
               <div class="flex flex-col items-center gap-1.5">
                 <button
                   type="button"
@@ -2375,7 +2399,7 @@
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Energy</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Energy</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2389,22 +2413,24 @@
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Urgency</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Urgency</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  id="inbox-schedule-undo-btn"
-                  onclick="undoLastInlineScheduleSwipe()"
-                  disabled
-                  title="Undo last batch swipe"
-                  aria-label="Undo last batch swipe"
-                  class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
-                </button>
-                <span class="text-[11px] font-medium text-mutedtext">Undo</span>
+                <span class="h-12 flex items-center justify-center">
+                  <button
+                    type="button"
+                    id="inbox-schedule-undo-btn"
+                    onclick="undoLastInlineScheduleSwipe()"
+                    disabled
+                    title="Undo last batch swipe"
+                    aria-label="Undo last batch swipe"
+                    class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                  </button>
+                </span>
+                <span class="text-[11px] leading-none font-medium text-mutedtext whitespace-nowrap">Undo</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2418,7 +2444,7 @@
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4.5l3 2"/></svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Time</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Time</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -2432,7 +2458,7 @@
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                 </button>
-                <span class="text-[11px] font-medium text-secondarytext">Route</span>
+                <span class="text-[11px] leading-none font-medium text-secondarytext whitespace-nowrap">Route</span>
               </div>
             </div>
 
@@ -2518,18 +2544,18 @@
       </section>
 
       <!-- VIEW 3: HABIT -->
-      <section id="view-habit" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-3 lg:pt-4 space-y-4">
+      <section id="view-habit" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-32 lg:pb-16 pt-3 lg:pt-4 space-y-4">
         <div id="habit-list-container" class="space-y-3 lg:space-y-5"></div>
         <div id="habit-routines-container" class="space-y-3 lg:space-y-4 pt-1"></div>
       </section>
 
       <!-- VIEW 4: JOURNAL TIMELINE -->
-      <section id="view-journal" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-24 lg:pb-16 pt-3.5 lg:pt-5 space-y-3">
+      <section id="view-journal" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 lg:px-8 pb-32 lg:pb-16 pt-3.5 lg:pt-5 space-y-3">
         <div id="journal-timeline-stream" class="flex flex-col lg:max-w-[740px] lg:mx-auto"></div>
       </section>
 
       <!-- VIEW 5: PROFILE -->
-      <section id="view-profile" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-24 lg:pb-16 pt-5 lg:pt-7 space-y-6 lg:max-w-[860px] lg:w-full lg:mx-auto">
+      <section id="view-profile" class="hidden relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 lg:px-8 pb-32 lg:pb-16 pt-5 lg:pt-7 space-y-6 lg:max-w-[860px] lg:w-full lg:mx-auto">
         <div id="profile-top-header" class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-full bg-cardbg border border-borderline flex items-center justify-center text-primarytext font-display font-bold text-base flex-shrink-0">
@@ -3611,12 +3637,12 @@
         type="button"
         onclick="if (!state.topicDragDidMove) openNewTopicModal()"
         title="New Skill Tree Topic"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center transition-all duration-200"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
-        <svg id="topics-list-fab-plus-icon" class="w-6 h-6 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <svg id="topics-list-fab-plus-icon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
-        <svg id="topics-list-fab-bin-icon" class="hidden w-6 h-6 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg id="topics-list-fab-bin-icon" class="hidden w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
         </svg>
       </button>
@@ -3627,9 +3653,9 @@
         type="button"
         onclick="openInventoryAddModal()"
         title="Add Inventory Item"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
       </button>
@@ -3640,9 +3666,9 @@
         type="button"
         onclick="openTopicAddModal()"
         title="Add to Skill Tree"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
       </button>
@@ -3653,9 +3679,9 @@
         type="button"
         onclick="handleRoutinesFabClick()"
         title="Add Sticky Note or Automation"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
       </button>
@@ -3666,9 +3692,9 @@
         type="button"
         onclick="openPromptAddModal()"
         title="Add Prompt"
-        class="hidden tactile-btn fab-teardrop absolute bottom-[78px] lg:bottom-6 right-5 lg:right-7 z-30 w-[54px] h-[54px] bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
+        class="hidden tactile-btn fab-teardrop absolute bottom-[96px] lg:bottom-6 right-4 lg:right-7 z-30 w-12 h-12 bg-coral text-onaccent theme-fab-shadow flex items-center justify-center"
       >
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
         </svg>
       </button>
@@ -3973,29 +3999,27 @@
       </div>
 
       <!-- Floating Pill Accent-Wave Navigation Bar (Habits Centered) -->
-      <div class="px-3 pb-3 pt-2 bg-sheetbg flex-shrink-0 z-20">
+      <div class="relative px-3 pb-3 pt-2 bg-sheetbg flex-shrink-0 z-20">
+        <div aria-hidden="true" class="pointer-events-none absolute -top-6 inset-x-0 h-6 bg-gradient-to-t from-sheetbg via-sheetbg/70 to-transparent"></div>
         <nav id="primary-notched-nav" style="--active-nav-idx: 1;" class="notched-nav-shell grid grid-cols-5 items-stretch" aria-label="Primary Navigation">
-          <!-- Continuous Accent Wave & Active Arch SVG -->
+          <!-- Continuous Pure-Vector Accent Wave & Active Arch SVG (Zero Filter Blur Lag) -->
           <svg id="nav-wave-svg" class="nav-wave-svg" style="color: rgb(var(--color-accent));" aria-hidden="true" fill="none">
             <defs>
-              <linearGradient id="nav-wave-stroke-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <linearGradient id="nav-wave-stroke-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0">
                 <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
-                <stop offset="3.5%" stop-color="currentColor" stop-opacity="0.96" />
-                <stop offset="96.5%" stop-color="currentColor" stop-opacity="0.96" />
+                <stop offset="5%" stop-color="currentColor" stop-opacity="0.96" />
+                <stop offset="95%" stop-color="currentColor" stop-opacity="0.96" />
                 <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
               </linearGradient>
               <linearGradient id="nav-wave-fill-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="currentColor" stop-opacity="0.15" />
-                <stop offset="65%" stop-color="currentColor" stop-opacity="0.04" />
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.14" />
+                <stop offset="65%" stop-color="currentColor" stop-opacity="0.035" />
                 <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
               </linearGradient>
-              <filter id="nav-wave-glow-filter" x="-10%" y="-30%" width="120%" height="160%">
-                <feGaussianBlur stdDeviation="2.6" />
-              </filter>
             </defs>
             <path id="nav-wave-fill" d="" fill="url(#nav-wave-fill-grad)" />
-            <path id="nav-wave-glow" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.34" filter="url(#nav-wave-glow-filter)" />
-            <path id="nav-wave-stroke" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="nav-wave-glow" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.14" />
+            <path id="nav-wave-stroke" d="" stroke="url(#nav-wave-stroke-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
 
           <button onclick="switchBottomTab('inbox')" id="nav-inbox" title="Brain Dump" aria-label="Brain Dump" class="notched-nav-tab tactile-btn">
@@ -4235,12 +4259,12 @@
       title="New Task or Project"
       aria-haspopup="menu"
       aria-expanded="false"
-      class="tactile-btn fab-teardrop absolute right-5 lg:right-7 bottom-[88px] lg:bottom-6 z-20 w-14 h-14 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow transition-all duration-150"
+      class="tactile-btn fab-teardrop absolute right-4 lg:right-7 bottom-[96px] lg:bottom-6 z-20 w-12 h-12 bg-coral text-onaccent flex items-center justify-center theme-fab-shadow"
     >
-      <svg id="fab-plus-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <svg id="fab-plus-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
       </svg>
-      <svg id="fab-trash-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <svg id="fab-trash-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
       </svg>
     </button>
@@ -5192,17 +5216,19 @@
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  id="task-swipe-undo-btn"
-                  onclick="undoLastTaskBatchSwipe()"
-                  disabled
-                  title="Undo last swipe"
-                  class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext flex items-center justify-center disabled:opacity-35"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
-                </button>
-                <span class="text-[10.5px] font-medium text-mutedtext">Undo</span>
+                <span class="h-12 flex items-center justify-center">
+                  <button
+                    type="button"
+                    id="task-swipe-undo-btn"
+                    onclick="undoLastTaskBatchSwipe()"
+                    disabled
+                    title="Undo last swipe"
+                    class="tactile-btn w-10 h-10 rounded-full bg-cardbg border border-borderline text-secondarytext hover:text-primarytext flex items-center justify-center disabled:opacity-35"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                  </button>
+                </span>
+                <span class="text-[10.5px] leading-none font-medium text-mutedtext">Undo</span>
               </div>
 
               <div class="flex flex-col items-center gap-1.5">
@@ -20406,21 +20432,22 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (stage) {
         if (items.length === 0) {
+          stage.style.height = '216px';
           stage.innerHTML = `
-            <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
-              <p class="font-display text-lg font-bold text-primarytext">Brain Dump Cleared</p>
-              <p class="text-xs text-secondarytext max-w-[240px] leading-relaxed">
+            <div class="w-full h-[212px] rounded-[24px] bg-cardbg/50 border border-dashed border-borderline/75 shadow-none flex flex-col items-center justify-center px-6 py-5 text-center space-y-2.5">
+              <p class="font-display text-[17px] font-bold text-primarytext tracking-tight">Brain Dump Cleared</p>
+              <p class="text-xs text-secondarytext max-w-[248px] leading-relaxed">
                 ${
                   queueCount > 0
                     ? `${queueCount} queued ${queueCount === 1 ? 'task is' : 'tasks are'} waiting in Schedule & Batch below.`
                     : 'Tap + to capture a thought, then swipe right to queue it for batch scheduling below.'
                 }
               </p>
-              <div class="pt-1 flex items-center justify-center gap-2">
+              <div class="pt-1.5 flex items-center justify-center gap-2">
                 <button
                   type="button"
                   onclick="openInboxQuickAddPanel()"
-                  class="tactile-btn min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap"
+                  class="tactile-btn min-h-[40px] px-5 py-2 rounded-full bg-coral text-onaccent text-xs font-bold whitespace-nowrap"
                 >
                   Add Thought
                 </button>
@@ -20428,6 +20455,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
             </div>
           `;
         } else {
+          stage.style.height = '296px';
           const visible = items.slice(0, 3).reverse();
           stage.innerHTML = visible
             .map((item, revIdx) => {
@@ -20444,9 +20472,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       ? `data-inbox-top-card="true" onpointerdown="handleInboxSwipeCardDown(event)" onpointermove="handleInboxSwipeCardMove(event)" onpointerup="handleInboxSwipeCardUp(event)" onpointercancel="handleInboxSwipeCardUp(event)"`
                       : ''
                   }
-                  style="touch-action: none; transform: translateY(${offsetY}px) scale(${scale}); z-index: ${20 - depth};"
-                  class="tinder-card absolute inset-x-0 top-1 h-[284px] rounded-[28px] bg-cardbg border ${
-                    isTop ? 'border-borderline cursor-grab active:cursor-grabbing shadow-xl' : 'border-borderline/60 opacity-70 pointer-events-none'
+                  style="touch-action: none; transform: translate3d(0, ${offsetY}px, 0) scale(${scale}); z-index: ${20 - depth};"
+                  class="tinder-card absolute inset-x-0 top-1 h-[274px] rounded-[24px] bg-cardbg border ${
+                    isTop ? 'border-borderline/80 cursor-grab active:cursor-grabbing' : 'border-borderline/50 opacity-70 pointer-events-none'
                   } p-6 flex flex-col justify-between select-none"
                 >
                   <div class="flex items-center justify-between gap-2 text-xs text-secondarytext">
@@ -20972,12 +21000,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
 
       if (stage) {
         if (!hasDeck) {
+          stage.style.height = '216px';
           stage.innerHTML = `
-            <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
-              <p class="font-display text-lg font-bold text-primarytext">
+            <div class="w-full h-[212px] rounded-[24px] bg-cardbg/50 border border-dashed border-borderline/75 shadow-none flex flex-col items-center justify-center px-6 py-5 text-center space-y-2.5">
+              <p class="font-display text-[17px] font-bold text-primarytext tracking-tight">
                 ${batched.length > 0 ? 'All Queued Tasks Batched' : 'No Scheduling Cards Yet'}
               </p>
-              <p class="text-xs text-secondarytext max-w-[240px] leading-relaxed">
+              <p class="text-xs text-secondarytext max-w-[248px] leading-relaxed">
                 ${
                   batched.length > 0
                     ? 'Your batch groups are ready in Timeline, or apply them directly below.'
@@ -20986,12 +21015,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
               </p>
               ${
                 batched.length > 0
-                  ? `<button type="button" onclick="applyAllBatchedQueueToTimeline()" class="tactile-btn mt-1 min-h-[40px] px-4 py-2 rounded-xl bg-coral text-onaccent text-xs font-bold whitespace-nowrap">Apply to Timeline</button>`
+                  ? `<button type="button" onclick="applyAllBatchedQueueToTimeline()" class="tactile-btn mt-1 min-h-[40px] px-5 py-2 rounded-full bg-coral text-onaccent text-xs font-bold whitespace-nowrap">Apply to Timeline</button>`
                   : ''
               }
             </div>
           `;
         } else {
+          stage.style.height = '296px';
           const visible = unbatched.slice(0, 3).reverse();
           stage.innerHTML = visible
             .map((item, revIdx) => {
@@ -21006,9 +21036,9 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
                       ? `data-inline-schedule-top-card="true" onpointerdown="handleInlineScheduleCardDown(event)" onpointermove="handleInlineScheduleCardMove(event)" onpointerup="handleInlineScheduleCardUp(event)" onpointercancel="handleInlineScheduleCardUp(event)"`
                       : ''
                   }
-                  style="touch-action: none; transform: translateY(${offsetY}px) scale(${scale}); z-index: ${20 - depth};"
-                  class="tinder-card absolute inset-x-0 top-1 h-[284px] rounded-[28px] bg-cardbg border ${
-                    isTop ? 'border-borderline cursor-grab active:cursor-grabbing shadow-xl' : 'border-borderline/60 opacity-70 pointer-events-none'
+                  style="touch-action: none; transform: translate3d(0, ${offsetY}px, 0) scale(${scale}); z-index: ${20 - depth};"
+                  class="tinder-card absolute inset-x-0 top-1 h-[274px] rounded-[24px] bg-cardbg border ${
+                    isTop ? 'border-borderline/80 cursor-grab active:cursor-grabbing' : 'border-borderline/50 opacity-70 pointer-events-none'
                   } p-6 flex flex-col justify-between select-none"
                 >
                   <div class="flex items-center justify-between gap-2 text-xs text-secondarytext">
@@ -21352,8 +21382,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (stage) {
         if (taskSwipeSession.deck.length === 0) {
           stage.innerHTML = `
-            <div class="w-full h-[284px] rounded-[28px] bg-cardbg border border-dashed border-borderline flex flex-col items-center justify-center p-6 text-center space-y-2.5">
-              <p class="font-display text-lg font-bold text-primarytext">
+            <div class="w-full h-[240px] rounded-[24px] bg-cardbg/50 border border-dashed border-borderline/75 shadow-none flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+              <p class="font-display text-[17px] font-bold text-primarytext tracking-tight">
                 ${batchedCount > 0 ? 'All Tasks Batched' : 'Nothing to Batch'}
               </p>
               <p class="text-xs text-secondarytext max-w-[220px]">
@@ -34118,6 +34148,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const strokePath = document.getElementById('nav-wave-stroke');
       const glowPath = document.getElementById('nav-wave-glow');
       const fillPath = document.getElementById('nav-wave-fill');
+      const strokeGrad = document.getElementById('nav-wave-stroke-grad');
       if (!nav || !svg || !strokePath || !glowPath || !fillPath) return;
 
       const W = nav.clientWidth;
@@ -34125,47 +34156,56 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       if (W <= 0 || H <= 0) return;
 
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      if (strokeGrad) {
+        strokeGrad.setAttribute('x1', '0');
+        strokeGrad.setAttribute('x2', String(W));
+      }
 
       const tabCount = 5;
-      const innerPad = 10;
-      const tabW = Math.max(48, (W - innerPad * 2) / tabCount);
-      const baseY = H - 4.5;
-      const topY = 4.5;
-      const halfSpan = Math.min(tabW * 0.68, 54);
+      const innerPad = 14;
+      const tabW = Math.max(52, (W - innerPad * 2) / tabCount);
+      const baseY = H - 4;
+      const topY = 4;
 
-      const leftEdge = Math.min(18, W * 0.05);
-      const rightEdge = Math.max(W - 18, W * 0.95);
+      // Wide flat-crowned symmetric dome so icon, dot & label ALWAYS sit cleanly inside with generous clearance
+      const crownHalf = Math.min(tabW * 0.34, 24);
+      const shoulderW = Math.min(tabW * 0.38, 26);
+      const footHalf = crownHalf + shoulderW;
 
-      const leftFoot = Math.max(leftEdge, cx - halfSpan);
-      const rightFoot = Math.min(rightEdge, cx + halfSpan);
-      const leftSpan = Math.max(18, cx - leftFoot);
-      const rightSpan = Math.max(18, rightFoot - cx);
+      const leftEdge = 16;
+      const rightEdge = W - 16;
 
-      const c1x = (cx - leftSpan * 0.62).toFixed(2);
-      const c2x = (cx - leftSpan * 0.62).toFixed(2);
-      const c3x = (cx + rightSpan * 0.62).toFixed(2);
-      const c4x = (cx + rightSpan * 0.62).toFixed(2);
+      // Never compress leftFoot/rightFoot inward on edge tabs (tab 0 & tab 4); let the pill overflow-hidden smoothly clip the outer tail
+      const leftFoot = cx - footHalf;
+      const rightFoot = cx + footHalf;
+      const cL1 = (cx - crownHalf - shoulderW * 0.44).toFixed(2);
+      const cL2 = (cx - crownHalf - shoulderW * 0.56).toFixed(2);
+      const crownL = (cx - crownHalf).toFixed(2);
+      const crownR = (cx + crownHalf).toFixed(2);
+      const cR1 = (cx + crownHalf + shoulderW * 0.56).toFixed(2);
+      const cR2 = (cx + crownHalf + shoulderW * 0.44).toFixed(2);
+
       const cxStr = cx.toFixed(2);
       const lfStr = leftFoot.toFixed(2);
       const rfStr = rightFoot.toFixed(2);
-      const leStr = leftEdge.toFixed(2);
-      const reStr = rightEdge.toFixed(2);
       const bY = baseY.toFixed(2);
       const tY = topY.toFixed(2);
+      const tCrown = (topY - 1.1).toFixed(2);
 
-      const waveD =
-        `M ${leStr} ${bY} ` +
-        `L ${lfStr} ${bY} ` +
-        `C ${c1x} ${bY}, ${c2x} ${tY}, ${cxStr} ${tY} ` +
-        `C ${c3x} ${tY}, ${c4x} ${bY}, ${rfStr} ${bY} ` +
-        `L ${reStr} ${bY}`;
+      const startSegment = leftFoot > leftEdge
+        ? `M ${leftEdge} ${bY} L ${lfStr} ${bY} `
+        : `M ${lfStr} ${bY} `;
+      const endSegment = rightFoot < rightEdge
+        ? ` L ${rightEdge} ${bY}`
+        : '';
 
-      const archFillD =
-        `M ${lfStr} ${H} ` +
-        `L ${lfStr} ${bY} ` +
-        `C ${c1x} ${bY}, ${c2x} ${tY}, ${cxStr} ${tY} ` +
-        `C ${c3x} ${tY}, ${c4x} ${bY}, ${rfStr} ${bY} ` +
-        `L ${rfStr} ${H} Z`;
+      const archCore =
+        `C ${cL1} ${bY}, ${cL2} ${tY}, ${crownL} ${tY} ` +
+        `Q ${cxStr} ${tCrown}, ${crownR} ${tY} ` +
+        `C ${cR1} ${tY}, ${cR2} ${bY}, ${rfStr} ${bY}`;
+
+      const waveD = `${startSegment}${archCore}${endSegment}`;
+      const archFillD = `M ${lfStr} ${H} L ${lfStr} ${bY} ${archCore} L ${rfStr} ${H} Z`;
 
       strokePath.setAttribute('d', waveD);
       glowPath.setAttribute('d', waveD);
@@ -34181,7 +34221,8 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         return tabBtn.offsetLeft + tabBtn.offsetWidth / 2;
       }
       const W = nav.clientWidth || 360;
-      return ((activeIdx + 0.5) / 5) * W;
+      const innerPad = 14;
+      return innerPad + ((activeIdx + 0.5) / 5) * (W - innerPad * 2);
     }
 
     function updateNavWavePosition(activeIdx, animate = true) {
@@ -34197,7 +34238,7 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
           navWaveAnimState.targetCx = nextCx;
           drawNavWaveAtCx(nextCx);
         };
-        window.addEventListener('resize', redrawCurrent);
+        window.addEventListener('resize', redrawCurrent, { passive: true });
         if (typeof ResizeObserver !== 'undefined') {
           const ro = new ResizeObserver(redrawCurrent);
           ro.observe(nav);
@@ -34210,7 +34251,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         navWaveAnimState.rafId = null;
       }
 
-      if (!animate || navWaveAnimState.currentCx === null || Math.abs(navWaveAnimState.currentCx - targetCx) < 0.5) {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (
+        !animate ||
+        reducedMotion ||
+        navWaveAnimState.currentCx === null ||
+        Math.abs(navWaveAnimState.currentCx - targetCx) < 0.5
+      ) {
         navWaveAnimState.currentCx = targetCx;
         navWaveAnimState.targetCx = targetCx;
         drawNavWaveAtCx(targetCx);
@@ -34220,11 +34267,12 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       const startCx = navWaveAnimState.currentCx;
       navWaveAnimState.targetCx = targetCx;
       const startTime = performance.now();
-      const duration = 290;
+      const duration = 280;
 
       const step = (now) => {
         const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
+        // Smooth exponential quintic settle (matches cubic-bezier(0.16, 1, 0.3, 1))
+        const eased = 1 - Math.pow(1 - t, 4);
         const cur = startCx + (targetCx - startCx) * eased;
         navWaveAnimState.currentCx = cur;
         drawNavWaveAtCx(cur);
@@ -34240,10 +34288,34 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
     }
 
     function switchBottomTab(tab) {
-      const changed = state.activeTab !== tab;
+      const prevTab = state.activeTab;
+      const changed = prevTab !== tab;
       state.activeTab = tab;
       if (changed) playSfx('tick');
       closeAllFabMenus({ silent: true });
+
+      const NAV_ORDER = ['inbox', 'timeline', 'habit', 'journal', 'profile'];
+      const activeNavIdx = Math.max(0, NAV_ORDER.indexOf(tab));
+      const notchedNavEl = document.getElementById('primary-notched-nav');
+      if (notchedNavEl) {
+        notchedNavEl.style.setProperty('--active-nav-idx', String(activeNavIdx));
+      }
+
+      NAV_ORDER.forEach((k) => {
+        const btn = document.getElementById(`nav-${k}`);
+        const pill = document.getElementById(`nav-pill-${k}`);
+        const active = k === tab;
+        if (btn) btn.classList.toggle('is-active', active);
+        if (pill) {
+          pill.classList.toggle('bg-coral', active);
+          pill.classList.toggle('bg-transparent', !active);
+        }
+      });
+
+      // Kick off the fluid 60fps wave glide immediately on tap before view content updates
+      if (notchedNavEl) {
+        updateNavWavePosition(activeNavIdx, changed && appBootReady);
+      }
 
       const views = {
         inbox: document.getElementById('view-inbox'),
@@ -34253,45 +34325,33 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
         profile: document.getElementById('view-profile'),
       };
       Object.entries(views).forEach(([k, el]) => {
-        if (el) el.classList.toggle('hidden', k !== tab);
-      });
-
-      const NAV_ORDER = ['inbox', 'timeline', 'habit', 'journal', 'profile'];
-      const activeNavIdx = Math.max(0, NAV_ORDER.indexOf(tab));
-      const notchedNavEl = document.getElementById('primary-notched-nav');
-      if (notchedNavEl) {
-        notchedNavEl.style.setProperty('--active-nav-idx', String(activeNavIdx));
-        updateNavWavePosition(activeNavIdx, changed && appBootReady);
-      }
-
-      NAV_ORDER.forEach((k) => {
-        const btn = document.getElementById(`nav-${k}`);
-        const pill = document.getElementById(`nav-pill-${k}`);
-        const active = k === tab;
-        if (btn) {
-          btn.classList.toggle('is-active', active);
-        }
-        if (pill) {
-          pill.classList.toggle('bg-coral', active);
-          pill.classList.toggle('bg-transparent', !active);
+        if (!el) return;
+        const show = k === tab;
+        el.classList.toggle('hidden', !show);
+        if (show && changed && appBootReady) {
+          el.classList.remove('tab-view-enter');
+          void el.offsetWidth;
+          el.classList.add('tab-view-enter');
         }
       });
 
       const compBar = document.getElementById('compartment-bar');
       if (compBar) compBar.classList.toggle('hidden', tab !== 'timeline' || state.timelineViewMode === 'projects');
-      if (typeof syncTimelineAmbientBackdrop === 'function') syncTimelineAmbientBackdrop();
 
       const headerZone = document.getElementById('calendar-header-zone');
       if (headerZone) headerZone.classList.toggle('hidden', tab === 'profile');
 
       const calContainer = document.getElementById('unified-calendar-container');
       const dragHandle = document.getElementById('calendar-drag-handle');
+      const prevHideCalendar = prevTab === 'habit' || prevTab === 'journal' || prevTab === 'profile';
       const hideCalendar = tab === 'habit' || tab === 'journal' || tab === 'profile';
       if (calContainer) calContainer.classList.toggle('hidden', hideCalendar);
       if (dragHandle) dragHandle.classList.toggle('hidden', hideCalendar);
 
       syncCalendarHeader();
-      if (!hideCalendar) renderUnifiedCalendar();
+      if (!hideCalendar && (prevHideCalendar || !appBootReady)) {
+        renderUnifiedCalendar();
+      }
 
       const statsBtn = document.getElementById('header-stats-btn');
       const filterBtn = document.getElementById('header-filter-btn');
@@ -34335,8 +34395,13 @@ window.MemoSpikePhysics = { computeMemoSpikeLayout, buildPaperPalette, projectPo
       } else {
         syncAllProfileFabs();
       }
-      if (typeof syncDesktopNavRail === 'function') syncDesktopNavRail();
-      if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+
+      // Defer secondary chrome updates off the critical tap frame to keep mobile transitions 60fps
+      requestAnimationFrame(() => {
+        if (typeof syncTimelineAmbientBackdrop === 'function') syncTimelineAmbientBackdrop();
+        if (typeof syncDesktopNavRail === 'function') syncDesktopNavRail();
+        if (typeof renderDesktopInspector === 'function') renderDesktopInspector();
+      });
     }
 
     // =========================================================================
